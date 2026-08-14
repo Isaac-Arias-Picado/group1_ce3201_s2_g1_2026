@@ -1,3 +1,8 @@
+# Integrantes
+
+* Isaac Andres Arias Picado 2025083674
+* Josue Adrian Perez Prez 2025078641
+
 # CE-3201 Taller de Diseño Digital
 
 Repositorio base para los sprints del curso CE-3201 Taller de Diseño Digital. Este repositorio centraliza el código fuente, la documentación y los flujos de integración continua (CI) organizados modularmente por sprints (`sprint0`, `sprint1`, etc.).
