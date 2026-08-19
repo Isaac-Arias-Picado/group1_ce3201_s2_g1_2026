@@ -6,8 +6,11 @@ module parity_checker_behavioral (
     output logic       error_odd,
     output logic       valid
 );
-    // TODO: Implemente el chequeo de paridad utilizando operadores lógicos.
-    
-    // TODO: Asegúrese de utilizar una única sentencia por línea.
-    
+
+    assign error_even = data[2] ^ data[0] ^ p_even;
+
+    assign error_odd = ~(data[3] ^ data[1] ^ p_odd);
+
+    assign valid = ~(error_odd | error_even);
+
 endmodule
