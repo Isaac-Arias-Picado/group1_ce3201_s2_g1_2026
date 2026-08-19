@@ -11,19 +11,14 @@ module parity_checker_structural (
     logic intermedio_odd2;
     logic intermedio_valid;
 
-    xor u1 (intermedio_even, data[0],data[2]);
+    xor u1 (intermedio_even, data[0], data[2]);
     xor u2 (error_even, intermedio_even, p_even);
 
-    xor u3 (intermedio_odd1, data[1],data[3]);
+    xor u3 (intermedio_odd1, data[1], data[3]);
     xor u4 (intermedio_odd2, intermedio_odd1, p_odd);
     not u5 (error_odd, intermedio_odd2);
 
     or u6 (intermedio_valid, error_even, error_odd);
-    not u7 (valid,intermedio_valid);
+    not u7 (valid, intermedio_valid);
 
-    // TODO: Implemente el chequeo de paridad utilizando ÚNICAMENTE 
-    // compuertas primitivas (and, or, not, xor).
-    
-    // TODO: Asegúrese de utilizar una única sentencia por línea.
-    
 endmodule
