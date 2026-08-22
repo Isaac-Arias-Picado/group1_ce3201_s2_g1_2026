@@ -11,9 +11,17 @@ simulate_questa:
 	vlib work
 	vlog -sv $(SRC_FILES) $(TB_NAME).sv -l $(LOG_FILE)
 	vsim -c -do "run -all; quit" work.$(TB_NAME) -l $(LOG_FILE) -appendlog
-#   python3 parse_logs.py $(LOG_FILE) ##TODO: Uncomment this line when parse_logs.py is implemented
+    python3 parse_logs.py $(LOG_FILE)
 
 clean:
 	rm -rf work
 	rm -f $(LOG_FILE)
 	rm -f vsim.wlf
+
+parse:
+	@echo "Ejecutando parser de logs..."
+	python3 parse_logs.py $(LOG_FILE)
+
+all: simulate_questa parse
+
+run: all
