@@ -153,36 +153,48 @@ I_carga = 2.621V / 1500Ω = 1.747 mA
 
 ### 4.2 Análisis de especificaciones según datasheets
 
-#### Datasheet 74HC00 (CMOS) - Salida
-
-| Parámetro | Condición | Mínimo | Típico | Máximo | Unidad |
-|-----------|-----------|--------|--------|--------|--------|
-| **IOL** | VCC = 4.5V, VOL = 0.33V | 4.0 | — | — | mA |
-| **IOL** | VCC = 6.0V, VOL = 0.33V | 5.2 | — | — | mA |
-| **VOL** | VCC = 4.5V, IOL = 4.0mA | — | 0.1 | 0.33 | V |
-| **VOH** | VCC = 4.5V, IOH = -4.0mA | 3.84 | — | — | V |
+#### Datasheet 74HC00 (CMOS) - Características de Salida
 
 *Fuente: Texas Instruments SN74HC00 Datasheet (SCLS181G)*
 
-#### Datasheet 74LS00 (TTL) - Entrada
+| Parámetro | Condición | Mínimo | Típico | Máximo | Unidad |
+|-----------|-----------|--------|--------|--------|--------|
+| **VOH** | VCC = 4.5V, IOH = -4.0mA | 3.84 | — | — | V |
+| **VOL** | VCC = 4.5V, IOL = 4.0mA | — | 0.1 | 0.33 | V |
+| **IOL** | VCC = 4.5V, VOL = 0.33V | 4.0 | — | — | mA |
+| **IOH** | VCC = 4.5V, VOH = 3.84V | -4.0 | — | — | mA |
+| **ICC** | VCC = MAX | — | — | 20 | µA |
+| **VIH** | — | 3.15 | — | — | V |
+| **VIL** | — | — | — | 1.35 | V |
+
+#### Datasheet 74LS00 (TTL) - Características de Entrada y Salida
+
+*Fuente: Texas Instruments SN74LS00 Datasheet (SCLS118C)*
 
 | Parámetro | Condición | Mínimo | Típico | Máximo | Unidad |
 |-----------|-----------|--------|--------|--------|--------|
-| **VIL** | — | — | — | 0.8 | V |
 | **VIH** | — | 2.0 | — | — | V |
+| **VIL** | — | — | — | 0.8 | V |
 | **IIL** | VIL = 0.4V | — | — | -0.4 | mA |
 | **IIH** | VIH = 2.7V | — | — | 20 | µA |
+| **VOH** | VCC = MIN, IOH = -0.4mA | 2.5 | 3.4 | — | V |
+| **VOL** | VCC = MIN, IOL = 8mA | — | 0.35 | 0.5 | V |
+| **IOL** | VOL = 0.5V | — | — | 8 | mA |
+| **IOH** | VOH = 2.7V | — | — | -0.4 | mA |
+| **ICC** | VCC = MAX | — | — | 4.4 | mA |
 
-*Fuente: Texas Instruments SN74LS00 Datasheet*
+#### Datasheet 74LS244 (Buffer) - Características de Salida
 
-#### Datasheet 74LS244 (Buffer) - Salida
+*Fuente: Texas Instruments SN74LS244 Datasheet (SCLS120B)*
 
 | Parámetro | Condición | Mínimo | Típico | Máximo | Unidad |
 |-----------|-----------|--------|--------|--------|--------|
 | **IOL** | VOL = 0.5V | 24 | — | — | mA |
 | **IOH** | VOH = 2.7V | -15 | — | — | mA |
-
-*Fuente: Texas Instruments SN74LS244 Datasheet*
+| **VOL** | VCC = MIN, IOL = 24mA | — | — | 0.5 | V |
+| **VOH** | VCC = MIN, IOH = -15mA | 2.0 | — | — | V |
+| **VIH** | — | 2.0 | — | — | V |
+| **VIL** | — | — | — | 0.8 | V |
 
 ### 4.3 Análisis Root Cause - Violación de especificaciones
 
