@@ -1,6 +1,6 @@
 Timing Analyzer report for parity_checker_top
-Tue Aug 18 21:06:25 2026
-Quartus Prime Version 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
+Thu Aug 20 17:30:49 2026
+Quartus Prime Version 20.1.1 Build 720 11/11/2020 Patches 1.02i SJ Lite Edition
 
 
 ---------------------
@@ -58,35 +58,35 @@ Quartus Prime Version 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
 ----------------
 ; Legal Notice ;
 ----------------
-Copyright (C) 2025  Altera Corporation. All rights reserved.
-Your use of Altera Corporation's design tools, logic functions 
+Copyright (C) 2020  Intel Corporation. All rights reserved.
+Your use of Intel Corporation's design tools, logic functions 
 and other software and tools, and any partner logic 
 functions, and any output files from any of the foregoing 
 (including device programming or simulation files), and any 
 associated documentation or information are expressly subject 
-to the terms and conditions of the Altera Program License 
-Subscription Agreement, the Altera Quartus Prime License Agreement,
-the Altera IP License Agreement, or other applicable license
+to the terms and conditions of the Intel Program License 
+Subscription Agreement, the Intel Quartus Prime License Agreement,
+the Intel FPGA IP License Agreement, or other applicable license
 agreement, including, without limitation, that your use is for
 the sole purpose of programming logic devices manufactured by
-Altera and sold by Altera or its authorized distributors.  Please
-refer to the Altera Software License Subscription Agreements 
-on the Quartus Prime software download page.
+Intel and sold by Intel or its authorized distributors.  Please
+refer to the applicable agreement for further details, at
+https://fpgasoftware.intel.com/eula.
 
 
 
-+---------------------------------------------------------------------------------+
-; Timing Analyzer Summary                                                         ;
-+-----------------------+---------------------------------------------------------+
-; Quartus Prime Version ; Version 25.1std.0 Build 1129 10/21/2025 SC Lite Edition ;
-; Timing Analyzer       ; Legacy Timing Analyzer                                  ;
-; Revision Name         ; parity_checker_top                                      ;
-; Device Family         ; Cyclone V                                               ;
-; Device Name           ; 5CSXFC6D6F31C6                                          ;
-; Timing Models         ; Final                                                   ;
-; Delay Model           ; Combined                                                ;
-; Rise/Fall Delays      ; Enabled                                                 ;
-+-----------------------+---------------------------------------------------------+
++-------------------------------------------------------------------------------------------+
+; Timing Analyzer Summary                                                                   ;
++-----------------------+-------------------------------------------------------------------+
+; Quartus Prime Version ; Version 20.1.1 Build 720 11/11/2020 Patches 1.02i SJ Lite Edition ;
+; Timing Analyzer       ; Legacy Timing Analyzer                                            ;
+; Revision Name         ; parity_checker_top                                                ;
+; Device Family         ; Cyclone V                                                         ;
+; Device Name           ; 5CSXFC6D6F31C6                                                    ;
+; Timing Models         ; Final                                                             ;
+; Delay Model           ; Combined                                                          ;
+; Rise/Fall Delays      ; Enabled                                                           ;
++-----------------------+-------------------------------------------------------------------+
 
 
 +------------------------------------------+
@@ -94,17 +94,17 @@ on the Quartus Prime software download page.
 +----------------------------+-------------+
 ; Processors                 ; Number      ;
 +----------------------------+-------------+
-; Number detected on machine ; 16          ;
-; Maximum allowed            ; 10          ;
+; Number detected on machine ; 20          ;
+; Maximum allowed            ; 16          ;
 ;                            ;             ;
-; Average used               ; 1.06        ;
-; Maximum used               ; 10          ;
+; Average used               ; 1.07        ;
+; Maximum used               ; 16          ;
 ;                            ;             ;
 ; Usage by Processor         ; % Time Used ;
 ;     Processor 1            ; 100.0%      ;
-;     Processor 2            ;   1.9%      ;
-;     Processor 3            ;   1.9%      ;
-;     Processors 4-10        ;   0.3%      ;
+;     Processor 2            ;   1.8%      ;
+;     Processor 3            ;   1.8%      ;
+;     Processors 4-16        ;   0.3%      ;
 +----------------------------+-------------+
 
 
@@ -113,7 +113,7 @@ on the Quartus Prime software download page.
 +------------------------+--------+--------------------------+
 ; SDC File Path          ; Status ; Read at                  ;
 +------------------------+--------+--------------------------+
-; parity_checker_top.sdc ; OK     ; Tue Aug 18 21:06:23 2026 ;
+; parity_checker_top.sdc ; OK     ; Thu Aug 20 17:30:47 2026 ;
 +------------------------+--------+--------------------------+
 
 
@@ -126,13 +126,13 @@ on the Quartus Prime software download page.
 +-------------+---------+--------+-----------+-------+-------+------------+-----------+-------------+-------+--------+-----------+------------+----------+--------+--------+---------+
 
 
-+---------------------------------------------------+
-; Slow 1100mV 85C Model Fmax Summary                ;
-+------------+-----------------+-------------+------+
-; Fmax       ; Restricted Fmax ; Clock Name  ; Note ;
-+------------+-----------------+-------------+------+
-; 103.44 MHz ; 103.44 MHz      ; virtual_clk ;      ;
-+------------+-----------------+-------------+------+
++---------------------------------------------------------------------------------------------+
+; Slow 1100mV 85C Model Fmax Summary                                                          ;
++------------+-----------------+-------------+------------------------------------------------+
+; Fmax       ; Restricted Fmax ; Clock Name  ; Note                                           ;
++------------+-----------------+-------------+------------------------------------------------+
+; 103.44 MHz ; 100.02 MHz      ; virtual_clk ; limit due to minimum period restriction (tmin) ;
++------------+-----------------+-------------+------------------------------------------------+
 This panel reports FMAX for every clock in the design, regardless of the user-specified clock periods.  FMAX is only computed for paths where the source and destination registers or ports are driven by the same clock.  Paths of different clocks, including generated clocks, are ignored.  For paths between a clock and its inversion, FMAX is computed as if the rising and falling edges are scaled along with FMAX, such that the duty cycle (in terms of a percentage) is maintained. Altera recommends that you always use clock constraints and other slack reports for sign-off analysis.
 
 
@@ -184,13 +184,13 @@ No paths to report.
 No synchronizer chains to report.
 
 
-+---------------------------------------------------+
-; Slow 1100mV 0C Model Fmax Summary                 ;
-+------------+-----------------+-------------+------+
-; Fmax       ; Restricted Fmax ; Clock Name  ; Note ;
-+------------+-----------------+-------------+------+
-; 108.11 MHz ; 108.11 MHz      ; virtual_clk ;      ;
-+------------+-----------------+-------------+------+
++---------------------------------------------------------------------------------------------+
+; Slow 1100mV 0C Model Fmax Summary                                                           ;
++------------+-----------------+-------------+------------------------------------------------+
+; Fmax       ; Restricted Fmax ; Clock Name  ; Note                                           ;
++------------+-----------------+-------------+------------------------------------------------+
+; 108.11 MHz ; 100.02 MHz      ; virtual_clk ; limit due to minimum period restriction (tmin) ;
++------------+-----------------+-------------+------------------------------------------------+
 This panel reports FMAX for every clock in the design, regardless of the user-specified clock periods.  FMAX is only computed for paths where the source and destination registers or ports are driven by the same clock.  Paths of different clocks, including generated clocks, are ignored.  For paths between a clock and its inversion, FMAX is computed as if the rising and falling edges are scaled along with FMAX, such that the duty cycle (in terms of a percentage) is maintained. Altera recommends that you always use clock constraints and other slack reports for sign-off analysis.
 
 
@@ -461,12 +461,12 @@ No non-DPA dedicated SERDES Receiver circuitry present in device or used in desi
 +--------------------------+
 Info: *******************************************************************
 Info: Running Quartus Prime Timing Analyzer
-    Info: Version 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
-    Info: Processing started: Tue Aug 18 21:06:21 2026
+    Info: Version 20.1.1 Build 720 11/11/2020 Patches 1.02i SJ Lite Edition
+    Info: Processing started: Thu Aug 20 17:30:45 2026
 Info: Command: quartus_sta parity_checker_top -c parity_checker_top
 Info: qsta_default_script.tcl version: #1
 Warning (18236): Number of processors has not been specified which may cause overloading on shared machines.  Set the global assignment NUM_PARALLEL_PROCESSORS in your QSF to an appropriate value for best performance.
-Info (20030): Parallel compilation is enabled and will use 10 of the 10 processors detected
+Info (20030): Parallel compilation is enabled and will use 16 of the 20 processors detected
 Info (21077): Low junction temperature is 0 degrees C
 Info (21077): High junction temperature is 85 degrees C
 Info (332104): Reading SDC File: 'parity_checker_top.sdc'
@@ -531,9 +531,9 @@ Info (332140): No Minimum Pulse Width paths to report
 Info (332101): Design is fully constrained for setup requirements
 Info (332101): Design is fully constrained for hold requirements
 Info: Quartus Prime Timing Analyzer was successful. 0 errors, 1 warning
-    Info: Peak virtual memory: 5380 megabytes
-    Info: Processing ended: Tue Aug 18 21:06:25 2026
+    Info: Peak virtual memory: 2102412 megabytes
+    Info: Processing ended: Thu Aug 20 17:30:49 2026
     Info: Elapsed time: 00:00:04
-    Info: Total CPU time (on all processors): 00:00:03
+    Info: Total CPU time (on all processors): 00:00:04
 
 
