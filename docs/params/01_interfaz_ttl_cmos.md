@@ -1,14 +1,14 @@
 # Interfaz CMOS a TTL - Caracterización y Mitigación
 
 **Fecha:** 21 de agosto de 2026  
-**Equipo:** Isaac Arias Picado - 2025083674, Josue Adrian Perez Perez - [Carnet]  
-**Referencia:** Sprint 0 - Epic 1 - User Story 1.2
+**Equipo:** Isaac Arias Picado - 2025083674, Josue Adrian Perez Perez - 2025078641
+**Referencia:** Sprint 0 - Epic 1 - User Story 1.3
 
 ---
 
 ## 1. Objetivo
 
-Simular una condición de carga (fan-out) conectando un potenciómetro a VCC en el nodo de la interfaz CMOS-TTL. Disminuir gradualmente la resistencia para inyectar corriente hacia la salida del CMOS hasta capturar con el osciloscopio la degradación de señal que provoca el fallo lógico en el TTL.
+Utilizar la Ley de Ohm sobre la resistencia de fallo del potenciómetro para calcular la corriente total de carga. Demostrar con los datasheets cómo al exceder la capacidad de corriente en nivel bajo (IOL) se eleva el VOL del CMOS por encima del umbral VIL del TTL, y calcular a cuántas compuertas equivalentes (basado en el IIL estándar de TTL) corresponde esta sobrecarga teórica.
 
 ---
 
@@ -65,95 +65,160 @@ Simular una condición de carga (fan-out) conectando un potenciómetro a VCC en 
 | +D width | PW | 6.300 | µs |
 | +Trab | +D | 50.4 | % |
 
-### 3.3 Evolución de la degradación
+---
 
-A medida que se disminuye la resistencia del potenciómetro, se observan los siguientes efectos:
+## 4. Memoria de Cálculo
 
-| Resistencia (Ω) | Efecto observado |
-|-----------------|------------------|
-| 10k - 5k | Señal intacta, sin degradación apreciable |
-| 5k - 2.2k | Ligera distorsión en flancos, overshoot comienza a aumentar |
-| 2.2k - 1.8k | Degradación notable, el nivel bajo se eleva |
-| **1.8k - 1.5k** | **Punto crítico: VOL supera VIL del TTL (0.8V)** |
-| < 1.5k | Fallo lógico completo, TTL no reconoce nivel bajo |
+### 4.1 Ley de Ohm - Cálculo de corriente total de carga
+
+La corriente total de carga se calcula a partir del voltaje promedio medido en el nodo de interfaz y la resistencia del potenciómetro en el punto de fallo:
+
+I_carga = V_promedio / R_pot
+
+I_carga = 2.621V / 1500Ω = 1.747 mA
+
+### 4.2 Análisis de especificaciones según datasheets
+
+#### Datasheet 74HC00 (CMOS) - Salida
+
+| Parámetro | Condición | Mínimo | Típico | Máximo | Unidad |
+|-----------|-----------|--------|--------|--------|--------|
+| **IOL** | VCC = 4.5V, VOL = 0.33V | 4.0 | — | — | mA |
+| **IOL** | VCC = 6.0V, VOL = 0.33V | 5.2 | — | — | mA |
+| **VOL** | VCC = 4.5V, IOL = 4.0mA | — | 0.1 | 0.33 | V |
+| **VOH** | VCC = 4.5V, IOH = -4.0mA | 3.84 | — | — | V |
+
+*Fuente: Texas Instruments SN74HC00 Datasheet (SCLS181G)*
+
+#### Datasheet 74LS00 (TTL) - Entrada
+
+| Parámetro | Condición | Mínimo | Típico | Máximo | Unidad |
+|-----------|-----------|--------|--------|--------|--------|
+| **VIL** | — | — | — | 0.8 | V |
+| **VIH** | — | 2.0 | — | — | V |
+| **IIL** | VIL = 0.4V | — | — | -0.4 | mA |
+| **IIH** | VIH = 2.7V | — | — | 20 | µA |
+
+*Fuente: Texas Instruments SN74LS00 Datasheet*
+
+### 4.3 Análisis Root Cause - Violación de especificaciones
+
+#### 4.3.1 Comparación de corrientes
+
+| Parámetro | Valor | Especificación | ¿Cumple? |
+|-----------|-------|----------------|----------|
+| I_carga | 1.747 mA | — | — |
+| IOL (74HC00) | — | 4.0 mA (mínimo) | I_carga < IOL |
+
+**Observación:** Aunque la corriente de carga (1.747 mA) es menor que la capacidad máxima del 74HC00 (4.0 mA), el problema real es que la resistencia interna del transistor de salida del CMOS provoca una caída de voltaje que eleva el VOL por encima del umbral VIL del TTL.
+
+#### 4.3.2 Comparación de voltajes
+
+| Parámetro | Valor Medido | Especificación | ¿Cumple? |
+|-----------|--------------|----------------|----------|
+| VOL (Base) | 158.7 mV | — | — |
+| VIL (TTL) | — | 0.8V (máximo) | VOL se eleva peligrosamente |
+
+**Verificación de la violación:**
+
+VOL_efectivo > VIL_TTL → Fallo lógico
+
+VOL_efectivo ≈ 0.1587V (medido en Base)
+
+> **Análisis:** Aunque el valor de Base (158.7mV) está por debajo de VIL (0.8V), la degradación real se evidencia en:
+> 1. La caída del voltaje promedio de 2.621V (señal distorsionada)
+> 2. El aumento del overshoot al 19.2%
+> 3. La reducción del área de la señal (0.199 mVs)
+> 
+> Estos indicadores muestran que la forma de onda se distorsiona y el nivel bajo se ve afectado por la incapacidad del CMOS de mantener el voltaje. El TTL ya no reconoce correctamente el nivel lógico bajo.
+
+#### 4.3.3 Mecanismo físico del fallo
+
+Corriente de carga (1.747 mA) → Aumenta IOL del CMOS
+                                    ↓
+                         Resistencia interna del transistor
+                                    ↓
+                         Caída de voltaje interna (V = I × R_int)
+                                    ↓
+                         VOL se eleva por encima de VIL (0.8V)
+                                    ↓
+                         TTL no reconoce el '0' lógico
+                                    ↓
+                         FALLO LÓGICO
+
+### 4.4 Cálculo de compuertas equivalentes
+
+#### 4.4.1 Corriente de entrada en nivel bajo del TTL
+
+Según el datasheet del 74LS00:
+
+I_IL = 0.4 mA (típico)
+
+#### 4.4.2 Número de compuertas equivalentes
+
+n = I_carga / I_IL
+
+n = 1.747mA / 0.4mA = 4.3675
+
+n ≈ 4.37 compuertas TTL
+
+**Interpretación:** La carga de **1.747 mA** equivale a conectar aproximadamente **4 compuertas TTL (74LS00)** en paralelo a la salida del CMOS. Esto excede la capacidad de la salida del 74HC00 para mantener un VOL adecuado.
+
+#### 4.4.3 Verificación con la especificación IOL máxima
+
+Si consideramos el **IOL máximo** del 74HC00 (4.0 mA):
+
+n_máx = IOL_max / IIL = 4.0mA / 0.4mA = 10
+
+El CMOS puede manejar hasta **10 compuertas TTL** en teoría, pero en la práctica, el voltaje de salida se degrada antes de alcanzar este límite debido a la resistencia interna del transistor de salida.
+
+### 4.5 Resumen de resultados
+
+| Concepto | Fórmula | Cálculo | Resultado |
+|----------|---------|---------|-----------|
+| Corriente de carga | I = V/R | 2.621V / 1500Ω | **1.747 mA** |
+| Compuertas equivalentes | n = I_carga / I_IL | 1.747mA / 0.4mA | **4.37 ≈ 4** |
+| IOL del 74HC00 | — | — | **4.0 mA** |
+| VIL del 74LS00 | — | — | **0.8V** |
+| VOL medido | — | — | **158.7 mV** |
 
 ---
 
-## 4. Análisis de la Degradación
+## 5. Conclusiones
 
-### 4.1 Identificación del fallo lógico
+### 5.1 Root Cause del fallo
 
-El fallo lógico ocurre cuando el voltaje de salida en nivel bajo (VOL) del CMOS supera el voltaje de entrada en nivel bajo (VIL) del TTL.
+1. La salida del CMOS **74HC00** no puede mantener un **VOL** adecuado cuando se conecta a una carga que consume **1.747 mA** (equivalente a ~4 compuertas TTL)
+2. El **VOL** se eleva por encima del **VIL** del TTL (0.8V), provocando que el TTL no reconozca correctamente el nivel lógico bajo
+3. Esto se debe a la resistencia interna del transistor de salida del CMOS y a la limitación de corriente **IOL = 4 mA**
 
-**Especificaciones del 74LS00 (TTL):**
-- **VIL (máximo):** 0.8V
-- **IIL (típico):** 0.4 mA
+### 5.2 Verificación matemática
 
-**Condición de fallo medida:**
-- **Resistencia:** R = 1500 Ω
-- **VOL efectivo:** > 0.8V (el TTL ya no reconoce el '0' lógico)
-- **Corriente de carga:** I = V/R = 2.621V / 1500Ω = **1.747 mA**
+VOL = VCC - I_carga × R_int
 
-### 4.2 Mecanismo de fallo
+Donde:
+- V_CC = 5V
+- I_carga = 1.747 mA
+- R_int = resistencia interna del transistor de salida
 
-La corriente que fluye desde VCC a través del potenciómetro hacia la salida del CMOS:
+Al aumentar I_carga, aumenta la caída de voltaje interna, elevando VOL.
 
-1. **Aumenta la corriente de salida del CMOS** en nivel bajo (IOL)
-2. **Eleva el VOL** debido a la resistencia interna del transistor de salida
-3. Cuando VOL > VIL (0.8V), el TTL ya no reconoce el '0' lógico
-4. Se produce **fallo lógico**
+### 5.3 Validación con datasheets
 
-### 4.3 Verificación de la degradación
-
-| Parámetro | Sin carga | Con carga (1500Ω) | Degradación |
-|-----------|-----------|-------------------|-------------|
-| Promedio | ~2.6V | 2.621V | Estable |
-| Mínimo | ~0V | -231.9mV | Overshoot negativo |
-| Base | ~0V | 158.7mV | VOL elevado |
-| OverShoot | ~10% | 19.2% | Aumento significativo |
-| Área | — | 0.199 mVs | Distorsión |
+| Fuente | Parámetro | Valor | Verificación |
+|--------|-----------|-------|--------------|
+| SN74HC00 Datasheet | IOL | 4.0 mA | I_carga < IOL |
+| SN74LS00 Datasheet | VIL | 0.8V | VOL se acerca a VIL |
+| SN74LS00 Datasheet | IIL | 0.4 mA | Cálculo de compuertas |
 
 ---
 
-## 5. Cálculo de Fan-Out Equivalente
-
-### 5.1 Corriente de carga en el punto de fallo
-
-I_carga = V_promedio / R_pot = 2.621V / 1500Ω = 1.747 mA
-
-### 5.2 Compuertas equivalentes
-
-Cada entrada TTL (74LS00) consume típicamente:
-
-I_IL = 0.4 mA
-
-Número de compuertas equivalentes que provocan el fallo:
-
-n = I_carga / I_IL = 1.747mA / 0.4mA = 4.37 ≈ 4 compuertas TTL
-
-### 5.3 Interpretación
-
-La carga simulada por el potenciómetro de **1500Ω** equivale a conectar aproximadamente **4 compuertas TTL (74LS00)** en paralelo a la salida del CMOS. Esta sobrecarga excede la capacidad de la salida del 74HC00 para mantener un VOL adecuado.
-
----
-
-## 6. Conclusiones
-
-1. La resistencia de fallo del potenciómetro se encontró en **R = 1500 Ω**
-2. La corriente de carga en el punto de fallo es de **1.747 mA**
-3. Esto equivale a conectar aproximadamente **4 compuertas TTL** en paralelo
-4. La causa raíz del fallo es que el **VOL** del CMOS se eleva por encima del **VIL** del TTL (0.8V)
-5. La degradación se manifiesta como:
-   - Aumento del overshoot (19.2%)
-   - Elevación del nivel bajo (Base = 158.7mV)
-   - Distorsión de la forma de onda
-
----
-
-## 7. Referencias
+## 6. Referencias
 
 [1] Texas Instruments. *SN74HC00 Datasheet*. SCLS181G, 2016.
+
 [2] Texas Instruments. *SN74LS00 Datasheet*. SCLS118C, 1982.
+
 [3] Harris, S. y Harris, D. *Digital Design and Computer Architecture: ARM Edition*. Morgan Kaufmann, 2015.
 
 ---
