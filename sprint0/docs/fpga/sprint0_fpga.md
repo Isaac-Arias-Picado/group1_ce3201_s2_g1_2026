@@ -1,4 +1,11 @@
-# Épica 3: Prototipado en FPGA — Validación Física
+# Prototipado en FPGA — Validación Física
+**Fecha:** 21 de agosto de 2026  
+
+**Equipo:** Isaac Arias Picado - 2025083674, Josue Adrian Perez Perez - 2025078641 
+
+**Referencia:** Sprint 0 - Epic 3 - User Stories 3.1 3.2
+
+---
 
 ## 1. Contexto y Hardware
 
@@ -9,11 +16,17 @@ La síntesis y validación se realizó sobre una tarjeta **Terasic DE10-Standard
 
 Se corrigió la configuración del dispositivo en Quartus (`Assignments > Device`) antes de continuar con la asignación de pines.
 
+---
+
 ### Voltaje de I/O (JP3)
 
 Se inspeccionó físicamente el jumper **JP3**, que define el voltaje de los switches de usuario (SW0-SW9). Se confirmó que está posicionado en **3.3V** (que corresponde a los pines 7-8), no en el valor default de fábrica (2.5V, que corresponde a los pines 5-6). Por lo tanto, todos los switches se configuraron con I/O Standard `3.3-V LVTTL`, igual que los LEDs.
 
-![JP3 en 3.3V](./img/JP3_3.3V.jpg)
+> **Fotografia 1:** Valor del voltaje de I/O
+>
+>![JP3 en 3.3V](./img/JP3_3.3V.jpg)
+>
+> *Figura 1: Estado del jumper JP3*
 
 ---
 
@@ -33,7 +46,7 @@ El módulo `parity_checker_top` (que instancia `parity_checker_structural` o `pa
 | `error_odd` | LEDR1 | PIN_AB23 | 3.3-V LVTTL |
 | `valid` | LEDR2 | PIN_AC23 | 3.3-V LVTTL |
 
-La asignación completa queda persistida en [`quartus/parity_checker_top.qsf`](../../quartus/parity_checker_top.qsf).
+La asignación completa queda en [`quartus/parity_checker_top.qsf`](../../quartus/parity_checker_top.qsf).
 
 Se detectó y corrigió una asignación redundante de I/O Standard aplicada al bus `data` completo (sin índice), que entraba en conflicto con las asignaciones individuales por bit y era descartada silenciosamente por el Fitter (`Warning 171167`). Se eliminó del `.qsf` para dejar la configuración limpia.
 
@@ -42,6 +55,8 @@ Se detectó y corrigió una asignación redundante de I/O Standard aplicada al b
 ## 3. Síntesis
 
 Se sintetizaron ambas implementaciones del módulo (alternando la macro `STRUCTURAL` en `Assignments > Settings > Compiler Settings > Verilog HDL Input > Verilog Macros`), ambas con resultado `Flow Status: Successful` y 0 errores.
+
+---
 
 ### Uso de recursos lógicos (Fitter Resource Usage Summary)
 
@@ -55,8 +70,17 @@ Se sintetizaron ambas implementaciones del módulo (alternando la macro `STRUCTU
 
 Ambas implementaciones son lógicamente equivalentes y el sintetizador las mapea a la misma cantidad de recursos físicos, siendo el resultado esperable debido a que ambas describen la misma función booleana, solo que con distinto nivel de abstracción en el código fuente.
 
-![Uso de recursos en el caso estructural](./img/resource_usage_structural.png)
-![Uso de recursos en el caso de comportamiento](./img/resource_usage_behavioural.png)
+> **Fotografia 2:** Uso de recursos en la implementación estructural
+>
+>![Uso de recursos en el caso estructural](./img/resource_usage_structural.png)
+> *Figura 2: Tabla de uso de recursos al compilar la implementación estructural*
+>
+
+> **Fotografia 3:** Uso de recursos en la implementación de comportamiento
+>
+>![Uso de recursos en el caso de comportamiento](./img/resource_usage_behavioural.png)
+>
+> *Figura 3: Tabla de uso de recursos al compilar la implementación de comportamiento*
 
 ---
 
@@ -86,8 +110,17 @@ Report Timing: Found 10 setup paths (0 violated). Worst case slack is 0.333
 
 Este es el camino más profundo del diseño porque `valid` depende de la resolución previa de ambos grupos de paridad (`error_even` y `error_odd`), mientras que caminos más directos (por ejemplo `data[2]` → `error_even`) presentan delays menores (7.698 ns).
 
-![Tiempos en el caso estructural](./img/time_statistics_structural.png)
-![Tiempos en el caso de comportamiento](./img/time_statistics_behavioural.png)
+>**Fotografia 4:** Tiempos en el caso estructural
+>
+>![Tiempos en el caso estructural](./img/time_statistics_structural.png)
+>
+>*Figura 4: Reporte de tiempos al compilar la implementación estructural*
+
+>**Fotografia 5:** Tiempos en el caso de comportamiento
+>
+>![Tiempos en el caso de comportamiento](./img/time_statistics_behavioural.png)
+>
+>*Figura 5: Reporte de tiempos al compilar la implementación de comportamiento* 
 
 Reportes completos disponibles en `output_files/structural_sta.rpt` y `output_files/behavioral_sta.rpt`.
 
@@ -106,8 +139,17 @@ Se programó la placa DE10-Standard con el archivo `.sof` generado para cada imp
 
 **Resultado:** LEDR1 encendido, LEDR0 y LEDR2 apagados.  Coincide en ambas implementaciones.
 
-![Prueba del script estructural con un caso erroneo](./img/structural_test_error_case.jpg)
-![Prueba del script de comportamiento con un caso erroneo](./img/behavioural_test_error_case.jpg)
+> **Fotografia 6:** Caso erróneo en implementación estructural
+>
+>![Prueba del script estructural con un caso erróneo](./img/structural_test_error_case.jpg)
+>
+> *Figura 6: Prueba de la FPGA utilizando un caso erróneo en la implementación estructural*
+
+> **Fotografia 7:** Caso erróneo en implementación de comportamiento
+>
+>![Prueba del script de comportamiento con un caso erróneo](./img/behavioural_test_error_case.jpg)
+>
+> *Figura 7: Prueba de la FPGA utilizando un caso erróneo en la implementación de comportamiento*
 
 ### Caso 2 — Bus válido
 
@@ -118,8 +160,17 @@ Se programó la placa DE10-Standard con el archivo `.sof` generado para cada imp
 
 **Resultado:** LEDR2 (`valid`) encendido, LEDR0 y LEDR1 apagados.  Coincide en ambas implementaciones.
 
-![Prueba del script estructural con un caso valido](./img/structural_test_valid_case.jpg)
-![Prueba del script de comportamiento con un caso valido](./img/bahevioural_test_valid_case.jpg)
+> **Fotografia 8:** Caso válido en implementación estructural
+>
+>![Prueba del script estructural con un caso válido](./img/structural_test_valid_case.jpg)
+>
+> *Figura 8: Prueba de la FPGA utilizando un caso válido en la implementación estructural*
+
+> **Fotografia 9:** Caso válido en implementación de comportamiento
+>
+>![Prueba del script de comportamiento con un caso válido](./img/bahevioural_test_valid_case.jpg)
+>
+> *Figura 9: Prueba de la FPGA utilizando un caso válido en la implementación de comportamiento*
 
 ---
 
@@ -131,4 +182,8 @@ Se programó la placa DE10-Standard con el archivo `.sof` generado para cada imp
 - `quartus/post_flow.tcl` — script post-compilación
 - `output_files/*_flow.rpt`, `*_map.rpt`, `*_sta.rpt` — reportes de síntesis y timing
 
+---
 
+**Elaborado por:** Isaac Arias Picado - 2025083674, Josue Adrian Perez Perez - 2025078641  
+**Fecha de entrega:** 21 de agosto de 2026  
+**Versión:** 1.0
