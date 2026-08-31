@@ -1,6 +1,6 @@
-import alu_types_pkg::*;
-
-module const_bank (
+module const_bank
+    import alu_types_pkg::*;
+(
     input  alu_op_t    op,
     output logic [7:0] const_out
 );

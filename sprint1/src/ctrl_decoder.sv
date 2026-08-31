@@ -1,6 +1,6 @@
-import alu_types_pkg::*;
-
-module ctrl_decoder (
+module ctrl_decoder
+    import alu_types_pkg::*;
+(
     input  logic [3:0] sw_ctrl,
     input  logic [2:0] src0_raw,
     input  logic [2:0] src1_raw,
