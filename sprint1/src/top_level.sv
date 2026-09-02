@@ -1,59 +1,154 @@
-// ============================================================================
-// top_level.sv - Versión Mínima para Desbloquear CI
-// 
-// Descripción: Módulo top-level placeholder para que Quartus compile
-//              y el gatekeeper del CI pase
-// ============================================================================
-
-import alu_types_pkg::*;
-
-module top_level (
-  // Entradas físicas 
-  input  logic [9:0] SW,
-  input  logic [3:0] KEY,
-  input  logic       CLOCK_50,
-  
-  // Salidas físicas
-  output logic [6:0] HEX0,
-  output logic [6:0] HEX1,
-  output logic [6:0] HEX2,
-  output logic [6:0] HEX3,
-  output logic [6:0] HEX4,
-  output logic [6:0] HEX5,
-  output logic [9:0] LEDR
+module top_level
+    import alu_types_pkg::*;
+(
+    input  logic [9:0] SW,
+    input  logic        KEY0,
+    output logic [6:0]  HEX0,
+    output logic [6:0]  HEX1,
+    output logic [6:0]  HEX2,
+    output logic [6:0]  HEX3,
+    output logic [6:0]  HEX4,
+    output logic [6:0]  HEX5,
+    output logic [9:0]  LEDR
 );
 
-  alu_op_t   current_op;
-  flags_t    status_flags;
-  
-  always_comb begin
-    // Mapear SW[9:7] a opcode 
-    case (SW[9:7])
-      3'b000: current_op = ADD;
-      3'b001: current_op = SUB;
-      3'b010: current_op = AND;
-      3'b011: current_op = OR;
-      3'b100: current_op = XOR;
-      3'b101: current_op = SLL;
-      3'b110: current_op = SRL;
-      3'b111: current_op = SRA;
-      default: current_op = ADD;
-    endcase
-    
-    // Flags en cero 
-    status_flags = 4'b0000;
-    
-    // Mostrar opcode en LEDs
-    LEDR[9:7] = current_op;
-    LEDR[6:0] = 7'b0000000;
-    
-    // Displays apagados 
-    HEX0 = 7'b1111111;
-    HEX1 = 7'b1111111;
-    HEX2 = 7'b1111111;
-    HEX3 = 7'b1111111;
-    HEX4 = 7'b1111111;
-    HEX5 = 7'b1111111;
-  end
+    logic [3:0] sw_ctrl;
+    logic [2:0] src0_raw;
+    logic [2:0] src1_raw;
 
-endmodule : top_level
+    assign sw_ctrl  = SW[9:6];
+    assign src1_raw = SW[5:3];
+    assign src0_raw = SW[2:0];
+
+    alu_op_t    op;
+    logic       modo;
+    logic [2:0] src_a_modo_a;
+    logic [2:0] src_b_modo_a;
+    logic [7:0] operand_8bit;
+
+    ctrl_decoder u_ctrl_decoder (
+        .sw_ctrl      (sw_ctrl),
+        .src0_raw     (src0_raw),
+        .src1_raw     (src1_raw),
+        .op           (op),
+        .modo         (modo),
+        .src_a_modo_a (src_a_modo_a),
+        .src_b_modo_a (src_b_modo_a),
+        .operand_8bit (operand_8bit)
+    );
+
+    logic [2:0] result_a;
+    flags_t     flags_a;
+
+    alu #(
+        .WIDTH(3)
+    ) u_alu_a (
+        .src_a  (src_a_modo_a),
+        .src_b  (src_b_modo_a),
+        .op     (op),
+        .result (result_a),
+        .flags  (flags_a)
+    );
+
+    logic [7:0] const_out;
+
+    const_bank u_const_bank (
+        .op        (op),
+        .const_out (const_out)
+    );
+
+    logic [7:0] result_b;
+    flags_t     flags_b;
+
+    alu #(
+        .WIDTH(8)
+    ) u_alu_b (
+        .src_a  (operand_8bit),
+        .src_b  (const_out),
+        .op     (op),
+        .result (result_b),
+        .flags  (flags_b)
+    );
+
+    logic [0:0][3:0] bcd_src_a_arr;
+    logic [0:0][3:0] bcd_src_b_arr;
+    logic [0:0][3:0] bcd_result_a_arr;
+
+    bin_to_bcd #(
+        .WIDTH(3),
+        .NUM_DIGITS(1)
+    ) u_bcd_src_a (
+        .bin_in  (src_a_modo_a),
+        .bcd_out (bcd_src_a_arr)
+    );
+
+    bin_to_bcd #(
+        .WIDTH(3),
+        .NUM_DIGITS(1)
+    ) u_bcd_src_b (
+        .bin_in  (src_b_modo_a),
+        .bcd_out (bcd_src_b_arr)
+    );
+
+    bin_to_bcd #(
+        .WIDTH(3),
+        .NUM_DIGITS(1)
+    ) u_bcd_result_a (
+        .bin_in  (result_a),
+        .bcd_out (bcd_result_a_arr)
+    );
+
+    logic [2:0][3:0] bcd_operand;
+    logic [2:0][3:0] bcd_const;
+    logic [2:0][3:0] bcd_result_b;
+
+    bin_to_bcd #(
+        .WIDTH(8),
+        .NUM_DIGITS(3)
+    ) u_bcd_operand (
+        .bin_in  (operand_8bit),
+        .bcd_out (bcd_operand)
+    );
+
+    bin_to_bcd #(
+        .WIDTH(8),
+        .NUM_DIGITS(3)
+    ) u_bcd_const (
+        .bin_in  (const_out),
+        .bcd_out (bcd_const)
+    );
+
+    bin_to_bcd #(
+        .WIDTH(8),
+        .NUM_DIGITS(3)
+    ) u_bcd_result_b (
+        .bin_in  (result_b),
+        .bcd_out (bcd_result_b)
+    );
+
+    logic [5:0][6:0] hex_array;
+
+    display_mux u_display_mux (
+        .modo         (modo),
+        .key0         (KEY0),
+        .op           (op),
+        .bcd_src_a    (bcd_src_a_arr[0]),
+        .bcd_src_b    (bcd_src_b_arr[0]),
+        .bcd_result_a (bcd_result_a_arr[0]),
+        .flags_a      (flags_a),
+        .bcd_operand  (bcd_operand),
+        .bcd_const    (bcd_const),
+        .bcd_result_b (bcd_result_b),
+        .flags_b      (flags_b),
+        .hex_out      (hex_array),
+        .ledr_out     (LEDR)
+    );
+
+    assign HEX0 = hex_array[0];
+    assign HEX1 = hex_array[1];
+    assign HEX2 = hex_array[2];
+    assign HEX3 = hex_array[3];
+    assign HEX4 = hex_array[4];
+    assign HEX5 = hex_array[5];
+
+endmodule
