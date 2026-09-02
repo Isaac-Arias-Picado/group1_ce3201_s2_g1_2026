@@ -1,6 +1,5 @@
-import alu_types_pkg::*;
 
-module alu #(
+module alu import alu_types_pkg::*; #(
   parameter WIDTH = 8
 ) (
   input  logic [WIDTH-1:0] src_a,
@@ -35,9 +34,9 @@ module alu #(
       AND:      result = src_a & src_b;
       OR:       result = src_a | src_b;
       XOR:      result = src_a ^ src_b;
-      SLL:      result = src_a << src_b[4:0];
-      SRL:      result = src_a >> src_b[4:0];
-      SRA:      result = $signed(src_a) >>> src_b[4:0];
+      SLL:      result = src_a << src_b[$clog2(WIDTH)-1:0];
+      SRL:      result = src_a >> src_b[$clog2(WIDTH)-1:0];
+      SRA:      result = $signed(src_a) >>> src_b[$clog2(WIDTH)-1:0];
       default:  result = {WIDTH{1'b0}};
     endcase
     
