@@ -17,6 +17,7 @@ coverage/
 obj_dir/
 sim_build/
 results.xml
+**/dump.vcd
 
 # Questa / vsim,vlog simulation artefacts (supports nested sprint directories)
 **/work/
