@@ -46,7 +46,7 @@ module alu import alu_types_pkg::*; #(
     
     if (op == ADD || op == SUB) begin
       flags.Carry    = sum_result[WIDTH];
-      flags.Overflow = detect_overflow(src_a[WIDTH-1], src_b[WIDTH-1], result[WIDTH-1]);
+      flags.Overflow = detect_overflow(src_a[WIDTH-1], operand_b[WIDTH-1], result[WIDTH-1]);
     end else begin
       flags.Carry    = 1'b0;
       flags.Overflow = 1'b0;

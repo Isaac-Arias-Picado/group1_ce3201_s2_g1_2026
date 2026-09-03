@@ -25,6 +25,13 @@ def to_signed(val, width):
 def to_unsigned(val, width):
     return val & ((1 << width) - 1)
 
+FLAG_OVERFLOW_BIT = 0
+FLAG_CARRY_BIT = 1
+FLAG_NEGATIVE_BIT = 2
+FLAG_ZERO_BIT = 3
+
+def get_flag(dut, bit_index):
+    return (int(dut.flags.value) >> bit_index) & 1
 
 @cocotb.test()
 async def test_add_opposite_signs_no_false_overflow(dut):
@@ -37,7 +44,7 @@ async def test_add_opposite_signs_no_false_overflow(dut):
         dut.src_b.value = to_unsigned(b, WIDTH)
         await Timer(1, units="ns")
 
-        assert dut.flags.value.Overflow == 0, (
+        assert get_flag(dut, FLAG_OVERFLOW_BIT)== 0, (
             f"Falso overflow: a={a}, b={b} (signos opuestos, ADD)"
         )
 
@@ -54,7 +61,7 @@ async def test_sub_equal_signs_no_false_overflow(dut):
         dut.src_b.value = to_unsigned(b, WIDTH)
         await Timer(1, units="ns")
 
-        assert dut.flags.value.Overflow == 0, (
+        assert get_flag(dut, FLAG_OVERFLOW_BIT) == 0, (
             f"Falso overflow: a={a}, b={b} (mismo signo, SUB)"
         )
 
@@ -68,7 +75,7 @@ async def test_add_real_overflow_detected(dut):
     dut.src_b.value = max_pos
     await Timer(1, units="ns")
 
-    assert dut.flags.value.Overflow == 1, (
+    assert get_flag(dut, FLAG_OVERFLOW_BIT)== 1, (
         "No se detecto overflow real al sumar dos positivos maximos"
     )
 
@@ -82,7 +89,7 @@ async def test_sub_real_overflow_detected(dut):
     dut.src_b.value = 1
     await Timer(1, units="ns")
 
-    assert dut.flags.value.Overflow == 1, (
+    assert get_flag(dut, FLAG_OVERFLOW_BIT) == 1, (
         "No se detecto overflow real al restar 1 del minimo negativo"
     )
 
