@@ -25,7 +25,6 @@ module ctrl_decoder
         unique case (sw_ctrl[3])
             1'b0:    modo = 1'b0;
             1'b1:    modo = 1'b1;
-            default: modo = 1'b0;
         endcase
     end
 
