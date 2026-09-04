@@ -165,7 +165,7 @@ jobs:
             if [ -d "${sprint}/src" ]
             then
               echo "Verificando ${sprint}/src (case-missing-default)..."
-              verible-verilog-lint "${sprint}"/src/*.sv --rules=+case-missing-default
+              verible-verilog-lint "${sprint}"/src/*.sv --rules=-all,+case-missing-default
             fi
           done
 
