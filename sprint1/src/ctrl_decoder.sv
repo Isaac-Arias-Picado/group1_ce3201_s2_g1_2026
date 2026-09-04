@@ -18,8 +18,7 @@ module ctrl_decoder
     assign src_a_modo_a = src0_raw;
     assign src_b_modo_a = src1_raw;
 
-    assign concat_6bit = {src1_raw, src0_raw};
-    assign operand_8bit = {{2{concat_6bit[5]}}, concat_6bit};
+    assign concat_6bit = {src1_raw, src0_raw}; assign operand_8bit = {{2{concat_6bit[5]}}, concat_6bit};
 
     always_comb begin
         unique case (sw_ctrl[3])
