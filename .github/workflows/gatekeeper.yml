@@ -136,3 +136,49 @@ jobs:
               fi
             done
           done
+        
+  style-and-safety-lint:
+    runs-on: ubuntu-latest
+    needs: detect-changes
+    if: ${{ needs.detect-changes.outputs.sprints != '' }}
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Install Verible
+        run: |
+          VERIBLE_URL=$(curl -s https://api.github.com/repos/chipsalliance/verible/releases/latest \
+            | grep browser_download_url \
+            | grep linux-static-x86_64 \
+            | cut -d '"' -f 4)
+          wget -q "$VERIBLE_URL" -O verible.tar.gz
+          tar -xzf verible.tar.gz
+          sudo cp verible-*/bin/verible-* /usr/local/bin/
+
+      - name: Lint para inferencia de latches (case-missing-default)
+        env:
+          CHANGED_SPRINTS: ${{ needs.detect-changes.outputs.sprints }}
+        run: |
+          set -e
+          for sprint in $CHANGED_SPRINTS
+          do
+            if [ -d "${sprint}/src" ]
+            then
+              echo "Verificando ${sprint}/src (case-missing-default)..."
+              verible-verilog-lint "${sprint}"/src/*.sv --ruleset=none --rules=+case-missing-default
+            fi
+          done
+
+      - name: Verificar una sentencia por linea
+        env:
+          CHANGED_SPRINTS: ${{ needs.detect-changes.outputs.sprints }}
+        run: |
+          set -e
+          for sprint in $CHANGED_SPRINTS
+          do
+            if [ -d "${sprint}/src" ]
+            then
+              echo "Verificando ${sprint}/src (una sentencia por linea)..."
+              python3 .github/scripts/check_line_style.py "${sprint}"/src/*.sv
+            fi
+          done
