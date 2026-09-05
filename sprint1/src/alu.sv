@@ -1,4 +1,3 @@
-
 module alu import alu_types_pkg::*; #(
   parameter WIDTH = 8
 ) (
@@ -21,14 +20,13 @@ module alu import alu_types_pkg::*; #(
     return ((~msb_a & ~msb_b & msb_result) | (msb_a & msb_b & ~msb_result));
   endfunction
 
-  //funciones
   always_comb begin
     unique case (op)
       SUB: operand_b = (~src_b + 1'b1);
       default: operand_b = src_b;
     endcase
     sum_result = src_a + operand_b;
-    
+
     unique case (op)
       ADD, SUB: result = sum_result[WIDTH-1:0];
       AND:      result = src_a & src_b;
@@ -39,11 +37,11 @@ module alu import alu_types_pkg::*; #(
       SRA:      result = $signed(src_a) >>> src_b[$clog2(WIDTH)-1:0];
       default:  result = {WIDTH{1'b0}};
     endcase
-    
-	 //flags
+
+    // flags
     flags.Zero     = (result == {WIDTH{1'b0}});
     flags.Negative = result[WIDTH-1];
-    
+
     if (op == ADD || op == SUB) begin
       flags.Carry    = sum_result[WIDTH];
       flags.Overflow = detect_overflow(src_a[WIDTH-1], operand_b[WIDTH-1], result[WIDTH-1]);
