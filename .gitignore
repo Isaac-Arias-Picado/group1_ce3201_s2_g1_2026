@@ -17,6 +17,7 @@ coverage/
 obj_dir/
 sim_build/
 results.xml
+**/dump.vcd
 
 # Questa / vsim,vlog simulation artefacts (supports nested sprint directories)
 **/work/
@@ -31,6 +32,7 @@ results.xml
 **/cov*/
 **/sc_dpiheader.h
 **/vsim.dbg
+**/tests/sv/sim_out
 !sprint*/tests/sv/questa_test_summary.log
 
 # Quartus / FPGA tooling artefacts (supports nested sprint directories)

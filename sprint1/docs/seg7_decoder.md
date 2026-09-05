@@ -16,24 +16,24 @@ estructural repetitiva dependiente de la cantidad de displays disponibles.
 |---|---|---|---|---|
 | `bcd_digit` | Entrada | 4 bits | `logic [3:0]` | Dígito decimal (0...9 válidos; 10...15 tratados como apagado, ver sección 4) |
 | `blank` | Entrada | 1 bit | `logic` | `1'b1` fuerza el display completo apagado, sin importar `bcd_digit` |
-| `seg_out` | Salida | 7 bits | `logic [6:0]` | Patrón de segmentos, orden `{g,f,e,d,c,b,a}`. |
+| `seg_out` | Salida | 7 bits | `logic [6:0]` | Patrón de segmentos. |
 
 ## 3. Tabla de Mapeo Dígito -> Segmentos
 
-Convención *active-low*, orden de bits `seg_out = {g,f,e,d,c,b,a}`:
+Convención *active-low*:
 
 | Dígito | `seg_out` (binario) | Hex |
 |---|---|---|
-| 0 | `1000000` | `0x40` |
-| 1 | `1111001` | `0x79` |
-| 2 | `0100100` | `0x24` |
-| 3 | `0110000` | `0x30` |
-| 4 | `0011001` | `0x19` |
-| 5 | `0010010` | `0x12` |
-| 6 | `0000010` | `0x02` |
-| 7 | `1111000` | `0x78` |
+| 0 | `0000001` | `0x01` |
+| 1 | `1001111` | `0x4F` |
+| 2 | `0010010` | `0x12` |
+| 3 | `0000110` | `0x06` |
+| 4 | `1001100` | `0x4C` |
+| 5 | `0100100` | `0x24` |
+| 6 | `0100000` | `0x20` |
+| 7 | `0001111` | `0x0F` |
 | 8 | `0000000` | `0x00` |
-| 9 | `0010000` | `0x10` |
+| 9 | `0000100` | `0x04` |
 | apagado | `1111111` | `0x7F` |
 
 
