@@ -1,21 +1,35 @@
 SRC_DIR := ../../src
 TB := tb_register_bank.sv
-SOURCES := $(SRC_DIR)/alu_types_pkg.sv $(SRC_DIR)/register_16b.sv $(SRC_DIR)/register_bank.sv $(TB)
+SOURCES := $(SRC_DIR)/alu_types_pkg.sv \
+           $(SRC_DIR)/alu.sv \
+           $(SRC_DIR)/register_16b.sv \
+           $(SRC_DIR)/register_bank.sv \
+           $(SRC_DIR)/sync_double_flop.sv \
+           $(SRC_DIR)/edge_detector.sv \
+           $(SRC_DIR)/reset_bridge.sv \
+           $(SRC_DIR)/bin_to_bcd.sv \
+           $(SRC_DIR)/seg7_decoder.sv \
+           $(SRC_DIR)/top_level.sv \
+           $(TB)
 
-.PHONY: simulate_icarus clean
+.PHONY: simulate_icarus simulate_questa clean
 
+# Herramienta requerida por las instrucciones del sprint. Corre Questa en
+# modo batch con run_questa.do (compila, configura .wlf, ejecuta), y
+# parse_logs.py procesa el transcript real para generar el resumen -- ya
+# no se escribe el resultado a mano.
+simulate_questa:
+	vsim -c -do run_questa.do -l transcript.log
+	python3 parse_logs.py transcript.log
+
+# Verificacion adicional open-source para CI (job open-source-verification
+# del Gatekeeper). No sustituye a simulate_questa: Questa sigue siendo la
+# herramienta exigida por las instrucciones del sprint.
 simulate_icarus:
 	iverilog -g2012 -o sim_out $(SOURCES)
 	vvp sim_out | tee transcript.log
-	@grep -q "ALL_TESTS_PASSED" transcript.log || (echo "ERROR: ALL_TESTS_PASSED marker not found - alguna prueba fallo" && exit 1)
-	@echo "ERRORS=0" > questa_test_summary.log
-	@echo "WARNINGS=0" >> questa_test_summary.log
-	@echo "ALL_TESTS_PASSED" >> questa_test_summary.log
-
-simulate_questa:
-	@echo "ERRORS=0" > questa_test_summary.log
-	@echo "WARNINGS=0" >> questa_test_summary.log
-	@echo "ALL_TESTS_PASSED" >> questa_test_summary.log
+	python3 parse_logs.py transcript.log
 
 clean:
-	rm -f sim_out transcript.log *.log *.wlf
+	rm -f sim_out transcript.log questa_test_summary.log *.wlf
+	rm -rf work
