@@ -33,14 +33,16 @@ Repositorio base para los sprints del curso CE-3201 Taller de Diseño Digital. E
 
 ## Entorno de Ejecución
 
-* **Simulación (Verilator, Cocotb, Icarus):** corre dentro del `.devcontainer/` (Docker), tanto localmente (Docker Desktop + WSL2 en Windows, o Docker nativo en Linux) como en CI, donde GitHub Actions levanta el mismo devcontainer sobre `ubuntu-latest`. No hace falta instalar estas herramientas fuera del contenedor.
+* **Simulación open-source (Verilator, Cocotb, Icarus):** corre dentro del `.devcontainer/` (Docker), tanto localmente (Docker Desktop + WSL2 en Windows, o Docker nativo en Linux) como en CI, donde GitHub Actions levanta el mismo devcontainer sobre `ubuntu-latest`. No hace falta instalar estas herramientas fuera del contenedor.
+* **Questa / ModelSim (obligatorio para los testbenches SystemVerilog, `tests/sv/`):** las instrucciones del curso exigen Questa para esta parte — Icarus **no** es un sustituto válido, solo se usa como verificación adicional open-source en CI (ver abajo). Corre en Windows nativo, **fuera** del devcontainer; en este repo se usa ModelSim-Intel FPGA Starter Edition (instalado junto con Quartus Prime Lite, típicamente en `C:\intelFPGA_lite\<version>\modelsim_ase\win64`). Verificá que `vsim` esté en el `PATH` (`Get-Command vsim` en PowerShell) antes de correr `make simulate_questa`.
 * **Síntesis y programación de la FPGA (Quartus Prime, DE10-Standard vía USB-Blaster):** requiere Windows nativo (o Linux nativo con los drivers correspondientes); no corre dentro del devcontainer.
 
 ## Flujo de Trabajo General
 
 ### 1. Verificación Funcional Local (Fase 1)
 * Desarrolle los modelos de hardware en SystemVerilog dentro de la carpeta del sprint correspondiente aplicando la restricción de una única sentencia por línea.
-* Ejecute las simulaciones funcionales locales utilizando Cocotb mediante Questa o Verilator.
+* Ejecute los testbenches SystemVerilog de `tests/sv/` con **Questa/ModelSim** — es la herramienta que exigen las instrucciones del sprint para esta parte, Icarus no la reemplaza.
+* Ejecute los testbenches de `tests/cocotb/` (Python) con **cocotb sobre Verilator**, dentro del devcontainer.
 
 ### 2. Síntesis Local
 * Compile los diseños utilizando Quartus Prime Lite en el entorno local.
@@ -56,17 +58,31 @@ Al abrir un *Pull Request*, el workflow `.github/workflows/gatekeeper.yml` ("Ver
 
 ## Cómo correr las pruebas localmente
 
-```bash
-# Simulacion cocotb de un modulo especifico (dentro del devcontainer)
-make -C sprintN/tests/cocotb/<modulo>
+**Questa (obligatorio, Windows, fuera del devcontainer)** — es la herramienta
+que piden las instrucciones del sprint para los testbenches SystemVerilog:
 
-# Simulacion Icarus (SystemVerilog puro), la misma que corre el Gatekeeper
+```powershell
+cd sprintN\tests\sv
+vsim -c -do run_questa.do -l transcript.log
+python parse_logs.py transcript.log   # genera questa_test_summary.log real
+```
+
+**cocotb (dentro del devcontainer)** — para los testbenches Python por módulo:
+
+```bash
+make -C sprintN/tests/cocotb/<modulo>
+```
+
+**Icarus (opcional, solo replica el check open-source del Gatekeeper)** — *no*
+sustituye a Questa, sirve únicamente para adelantar si ese job de CI va a
+pasar:
+
+```bash
 make -C sprintN/tests/sv simulate_icarus
 ```
 
-Estos son los mismos dos comandos que ejecuta el job `open-source-verification`
-del pipeline de CI (ver más abajo), así que correrlos localmente antes de abrir
-un PR es la forma más rápida de anticipar si el Gatekeeper lo va a rechazar.
+`make simulate_questa` (dentro de `tests/sv/`) automatiza los dos primeros
+pasos de Questa si tenés `make` disponible en esa terminal.
 
 ## Referencias
 
