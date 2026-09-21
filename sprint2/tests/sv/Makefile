@@ -1,7 +1,12 @@
+SPRINT1_SRC_DIR := ../../../sprint1/src
 SRC_DIR := ../../src
 TB := tb_register_bank.sv
-SOURCES := $(SRC_DIR)/alu_types_pkg.sv \
-           $(SRC_DIR)/alu.sv \
+
+# alu.sv y alu_types_pkg.sv NO se copian a sprint2/src: se reutilizan
+# directamente desde sprint1 (instrucciones del sprint: "se reutiliza la
+# ALU del Sprint 1"). Todo lo demas es propio de sprint2.
+SOURCES := $(SPRINT1_SRC_DIR)/alu_types_pkg.sv \
+           $(SPRINT1_SRC_DIR)/alu.sv \
            $(SRC_DIR)/register_16b.sv \
            $(SRC_DIR)/register_bank.sv \
            $(SRC_DIR)/sync_double_flop.sv \
@@ -16,8 +21,7 @@ SOURCES := $(SRC_DIR)/alu_types_pkg.sv \
 
 # Herramienta requerida por las instrucciones del sprint. Corre Questa en
 # modo batch con run_questa.do (compila, configura .wlf, ejecuta), y
-# parse_logs.py procesa el transcript real para generar el resumen -- ya
-# no se escribe el resultado a mano.
+# parse_logs.py procesa el transcript real para generar el resumen.
 simulate_questa:
 	vsim -c -do run_questa.do -l transcript.log
 	python3 parse_logs.py transcript.log

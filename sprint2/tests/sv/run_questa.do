@@ -14,8 +14,8 @@ if {[file exists work]} {
 }
 vlib work
 
-vlog -sv ../../src/alu_types_pkg.sv
-vlog -sv ../../src/alu.sv
+vlog -sv ../../../sprint1/src/alu_types_pkg.sv
+vlog -sv ../../../sprint1/src/alu.sv
 vlog -sv ../../src/register_16b.sv
 vlog -sv ../../src/register_bank.sv
 vlog -sv ../../src/sync_double_flop.sv
