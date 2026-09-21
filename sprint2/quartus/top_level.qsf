@@ -59,8 +59,8 @@ set_global_assignment -name PARTITION_COLOR 16764057 -section_id Top
 set_global_assignment -name POWER_PRESET_COOLING_SOLUTION "23 MM HEAT SINK WITH 200 LFPM AIRFLOW"
 set_global_assignment -name POWER_BOARD_THERMAL_MODEL "NONE (CONSERVATIVE)"
 set_global_assignment -name SYSTEMVERILOG_FILE ../../sprint1/src/alu_types_pkg.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../src/bin_to_bcd.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../src/seg7_decoder.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../sprint1/src/bin_to_bcd.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../sprint1/src/seg7_decoder.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../../sprint1/src/alu.sv
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to SW[0]
 set_location_assignment PIN_AB30 -to SW[0]

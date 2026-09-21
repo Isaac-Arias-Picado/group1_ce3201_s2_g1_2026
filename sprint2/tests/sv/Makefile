@@ -2,18 +2,18 @@ SPRINT1_SRC_DIR := ../../../sprint1/src
 SRC_DIR := ../../src
 TB := tb_register_bank.sv
 
-# alu.sv y alu_types_pkg.sv NO se copian a sprint2/src: se reutilizan
-# directamente desde sprint1 (instrucciones del sprint: "se reutiliza la
-# ALU del Sprint 1"). Todo lo demas es propio de sprint2.
+# alu.sv, alu_types_pkg.sv, bin_to_bcd.sv y seg7_decoder.sv NO se copian a
+# sprint2/src: se reutilizan directamente desde sprint1 (instrucciones del
+# sprint: se reutilizan los componentes ya construidos, no se duplican).
 SOURCES := $(SPRINT1_SRC_DIR)/alu_types_pkg.sv \
            $(SPRINT1_SRC_DIR)/alu.sv \
+           $(SPRINT1_SRC_DIR)/bin_to_bcd.sv \
+           $(SPRINT1_SRC_DIR)/seg7_decoder.sv \
            $(SRC_DIR)/register_16b.sv \
            $(SRC_DIR)/register_bank.sv \
            $(SRC_DIR)/sync_double_flop.sv \
            $(SRC_DIR)/edge_detector.sv \
            $(SRC_DIR)/reset_bridge.sv \
-           $(SRC_DIR)/bin_to_bcd.sv \
-           $(SRC_DIR)/seg7_decoder.sv \
            $(SRC_DIR)/top_level.sv \
            $(TB)
 

@@ -21,8 +21,8 @@ vlog -sv ../../src/register_bank.sv
 vlog -sv ../../src/sync_double_flop.sv
 vlog -sv ../../src/edge_detector.sv
 vlog -sv ../../src/reset_bridge.sv
-vlog -sv ../../src/bin_to_bcd.sv
-vlog -sv ../../src/seg7_decoder.sv
+vlog -sv ../../../sprint1/src/bin_to_bcd.sv
+vlog -sv ../../../sprint1/src/seg7_decoder.sv
 vlog -sv ../../src/top_level.sv
 vlog -sv tb_register_bank.sv
 
