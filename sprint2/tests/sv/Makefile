@@ -1,14 +1,19 @@
+SPRINT1_SRC_DIR := ../../../sprint1/src
 SRC_DIR := ../../src
 TB := tb_register_bank.sv
-SOURCES := $(SRC_DIR)/alu_types_pkg.sv \
-           $(SRC_DIR)/alu.sv \
+
+# alu.sv, alu_types_pkg.sv, bin_to_bcd.sv y seg7_decoder.sv NO se copian a
+# sprint2/src: se reutilizan directamente desde sprint1 (instrucciones del
+# sprint: se reutilizan los componentes ya construidos, no se duplican).
+SOURCES := $(SPRINT1_SRC_DIR)/alu_types_pkg.sv \
+           $(SPRINT1_SRC_DIR)/alu.sv \
+           $(SPRINT1_SRC_DIR)/bin_to_bcd.sv \
+           $(SPRINT1_SRC_DIR)/seg7_decoder.sv \
            $(SRC_DIR)/register_16b.sv \
            $(SRC_DIR)/register_bank.sv \
            $(SRC_DIR)/sync_double_flop.sv \
            $(SRC_DIR)/edge_detector.sv \
            $(SRC_DIR)/reset_bridge.sv \
-           $(SRC_DIR)/bin_to_bcd.sv \
-           $(SRC_DIR)/seg7_decoder.sv \
            $(SRC_DIR)/top_level.sv \
            $(TB)
 
@@ -16,8 +21,7 @@ SOURCES := $(SRC_DIR)/alu_types_pkg.sv \
 
 # Herramienta requerida por las instrucciones del sprint. Corre Questa en
 # modo batch con run_questa.do (compila, configura .wlf, ejecuta), y
-# parse_logs.py procesa el transcript real para generar el resumen -- ya
-# no se escribe el resultado a mano.
+# parse_logs.py procesa el transcript real para generar el resumen.
 simulate_questa:
 	vsim -c -do run_questa.do -l transcript.log
 	python3 parse_logs.py transcript.log

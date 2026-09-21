@@ -1,12 +1,9 @@
-.PHONY: all alu const_bank ctrl_decoder
+.PHONY: all input_FSM exec_fsm
 
-all: alu const_bank ctrl_decoder
+all: input_FSM exec_fsm
 
-alu:
-	$(MAKE) -C alu
+input_FSM:
+	$(MAKE) -C input_FSM
 
-const_bank:
-	$(MAKE) -C const_bank
-
-ctrl_decoder:
-	$(MAKE) -C ctrl_decoder
+exec_fsm:
+	$(MAKE) -C exec_fsm
