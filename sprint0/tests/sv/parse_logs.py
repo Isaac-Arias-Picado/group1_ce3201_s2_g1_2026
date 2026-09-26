@@ -60,6 +60,7 @@ def write_summary(summary, output_file):
         f.write(f"Pruebas con Z:    {summary['z_tests']}\n")
         f.write(f"Pruebas con X:    {summary['x_tests']}\n")
         f.write("--------------------------------------------------\n")
+        f.write(f"ERRORS={summary['tests_failed']}\n")
         f.write(f"Estado: {'PASSED' if summary['all_passed'] else 'FAILED'}\n")
         f.write("==================================================\n")
 
@@ -80,6 +81,7 @@ def main():
     write_summary(summary, output_file)
     print(f"Resumen escrito en: {output_file}")
     print(f"Total: {summary['total_tests']}, Pasadas: {summary['tests_passed']}, Fallidas: {summary['tests_failed']}")
+    print(f"ERRORS={summary['tests_failed']}")  # línea visible en stdout también
     
     if summary['all_passed']:
         print("Estado: PASSED")
