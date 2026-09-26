@@ -1,7 +1,7 @@
 SIM ?= verilator
 TOPLEVEL_LANG ?= verilog
 
-VERILOG_SOURCES += $(PWD)/../../../src/input_fsm.sv
+VERILOG_SOURCES += $(CURDIR)/../../../src/input_fsm.sv
 
 TOPLEVEL := input_fsm
 MODULE := test_input_fsm
