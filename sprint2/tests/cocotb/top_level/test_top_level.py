@@ -23,7 +23,10 @@ KEY_MODE  = 3
 
 IDLE_KEYS = 0b1111  # los 4 botones en reposo
 
-
+def bcd_digit(dut, idx):
+    """Devuelve el dígito BCD `idx` (0 = unidades) del vector empaquetado bcd_digits[4:0][3:0]."""
+    return (int(dut.bcd_digits.value) >> (4 * idx)) & 0xF
+    
 async def start_clock(dut):
     clock = Clock(dut.CLOCK_50, 20, units="ns")
     cocotb.start_soon(clock.start())
@@ -186,11 +189,11 @@ async def test_full_execution_negative_sign(dut):
         f"magnitude deberia ser 2, fue {int(dut.magnitude.value)}"
     )
     assert dut.HEX5.value == 0b0111111, "resultado negativo, HEX5 deberia mostrar el guion"
-    assert int(dut.bcd_digits[0].value) == 2, "unidades del BCD deberian ser 2"
-    assert int(dut.bcd_digits[1].value) == 0
-    assert int(dut.bcd_digits[2].value) == 0
-    assert int(dut.bcd_digits[3].value) == 0
-    assert int(dut.bcd_digits[4].value) == 0
+    assert bcd_digit(dut, 0) == 2, f"unidades del BCD deberian ser 2, fueron {bcd_digit(dut, 0)}"
+    assert bcd_digit(dut, 1) == 0
+    assert bcd_digit(dut, 2) == 0
+    assert bcd_digit(dut, 3) == 0
+    assert bcd_digit(dut, 4) == 0
 
 @cocotb.test()
 async def test_display_freezes_until_write_in_step_mode(dut):

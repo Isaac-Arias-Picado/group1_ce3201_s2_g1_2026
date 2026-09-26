@@ -1,0 +1,8 @@
+# ** Warning: (vsim-12019) Incorrectly (or incompletely) specified option '-l': (Argument '-appendlog' appears to be a simulator switch).
+# vsim -c -do "run -all; quit" work. -l -appendlog 
+# Start time: 02:34:52 on Sep 26,2026
+# ** Error (suppressible): (vsim-19) Failed to access library 'work' at "work".
+# No such file or directory. (errno = ENOENT)
+# Error loading design
+# End time: 02:34:52 on Sep 26,2026, Elapsed time: 0:00:00
+# Errors: 1, Warnings: 1
