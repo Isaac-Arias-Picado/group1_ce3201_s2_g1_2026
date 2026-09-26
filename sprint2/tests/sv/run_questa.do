@@ -7,6 +7,8 @@
 # (antes el Makefile escribia questa_test_summary.log a mano, sin correr
 # esto -- ese era el problema que senalo el reviewer).
 
+onerror {quit -f -code 1}
+
 quit -sim
 
 if {[file exists work]} {
@@ -16,27 +18,29 @@ vlib work
 
 vlog -sv ../../../sprint1/src/alu_types_pkg.sv
 vlog -sv ../../../sprint1/src/alu.sv
+vlog -sv ../../../sprint1/src/bin_to_bcd.sv
+vlog -sv ../../../sprint1/src/seg7_decoder.sv
 vlog -sv ../../src/register_16b.sv
 vlog -sv ../../src/register_bank.sv
 vlog -sv ../../src/sync_double_flop.sv
 vlog -sv ../../src/edge_detector.sv
 vlog -sv ../../src/reset_bridge.sv
-vlog -sv ../../../sprint1/src/bin_to_bcd.sv
-vlog -sv ../../../sprint1/src/seg7_decoder.sv
+vlog -sv ../../src/input_fsm.sv
+vlog -sv ../../src/exec_fsm.sv
 vlog -sv ../../src/top_level.sv
 vlog -sv tb_register_bank.sv
+vlog -sv tb_top_level.sv
 
-vsim -wlf questa_waves.wlf work.tb_register_bank
-
-# Todas las senales de la testbench top, en hexadecimal, agregadas de
-# forma recursiva en vez de listar cada path a mano. ModelSim-Intel FPGA
-# Starter Edition no trae vopt/-voptargs (esas son features de Questa/SE
-# completo), asi que se simula sin optimizar -- por defecto en ASE eso
-# significa visibilidad completa de todas las senales sin flags extra.
-add wave -r -hex /tb_register_bank/*
-
+# Testbench 1: banco de registros
+vsim -onfinish stop -voptargs="+acc -suppress 10908" -wlf questa_waves.wlf work.tb_register_bank
 log -r /*
-
 run -all
+quit -sim
+
+# Testbench 2: integracion completa
+vsim -onfinish stop -voptargs="+acc -suppress 10908" -wlf top_level.wlf work.tb_top_level
+log -r /*
+run -all
+quit -sim
 
 quit -f
