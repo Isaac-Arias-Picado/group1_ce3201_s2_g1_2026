@@ -1,0 +1,517 @@
+Analysis & Synthesis report for top_level
+Fri Sep 25 21:58:48 2026
+Quartus Prime Version 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
+
+
+---------------------
+; Table of Contents ;
+---------------------
+  1. Legal Notice
+  2. Analysis & Synthesis Summary
+  3. Analysis & Synthesis Settings
+  4. Parallel Compilation
+  5. Analysis & Synthesis Source Files Read
+  6. Analysis & Synthesis Resource Usage Summary
+  7. Analysis & Synthesis Resource Utilization by Entity
+  8. State Machine - |top_level|exec_fsm:u_exec_fsm|state
+  9. State Machine - |top_level|input_fsm:u_input_fsm|state
+ 10. Registers Removed During Synthesis
+ 11. General Register Statistics
+ 12. Multiplexer Restructuring Statistics (Restructuring Performed)
+ 13. Parameter Settings for User Entity Instance: alu:u_alu
+ 14. Parameter Settings for User Entity Instance: bin_to_bcd:u_bcd_display
+ 15. Port Connectivity Checks: "seg7_decoder:u_seg7_4"
+ 16. Port Connectivity Checks: "seg7_decoder:u_seg7_3"
+ 17. Port Connectivity Checks: "seg7_decoder:u_seg7_2"
+ 18. Port Connectivity Checks: "seg7_decoder:u_seg7_1"
+ 19. Port Connectivity Checks: "seg7_decoder:u_seg7_0"
+ 20. Port Connectivity Checks: "sync_double_flop:u_sync_key0"
+ 21. Post-Synthesis Netlist Statistics for Top Partition
+ 22. Elapsed Time Per Partition
+ 23. Analysis & Synthesis Messages
+
+
+
+----------------
+; Legal Notice ;
+----------------
+Copyright (C) 2025  Altera Corporation. All rights reserved.
+Your use of Altera Corporation's design tools, logic functions 
+and other software and tools, and any partner logic 
+functions, and any output files from any of the foregoing 
+(including device programming or simulation files), and any 
+associated documentation or information are expressly subject 
+to the terms and conditions of the Altera Program License 
+Subscription Agreement, the Altera Quartus Prime License Agreement,
+the Altera IP License Agreement, or other applicable license
+agreement, including, without limitation, that your use is for
+the sole purpose of programming logic devices manufactured by
+Altera and sold by Altera or its authorized distributors.  Please
+refer to the Altera Software License Subscription Agreements 
+on the Quartus Prime software download page.
+
+
+
++-----------------------------------------------------------------------------------+
+; Analysis & Synthesis Summary                                                      ;
++---------------------------------+-------------------------------------------------+
+; Analysis & Synthesis Status     ; Successful - Fri Sep 25 21:58:48 2026           ;
+; Quartus Prime Version           ; 25.1std.0 Build 1129 10/21/2025 SC Lite Edition ;
+; Revision Name                   ; top_level                                       ;
+; Top-level Entity Name           ; top_level                                       ;
+; Family                          ; Cyclone V                                       ;
+; Logic utilization (in ALMs)     ; N/A                                             ;
+; Total registers                 ; 112                                             ;
+; Total pins                      ; 67                                              ;
+; Total virtual pins              ; 0                                               ;
+; Total block memory bits         ; 0                                               ;
+; Total DSP Blocks                ; 0                                               ;
+; Total HSSI RX PCSs              ; 0                                               ;
+; Total HSSI PMA RX Deserializers ; 0                                               ;
+; Total HSSI TX PCSs              ; 0                                               ;
+; Total HSSI PMA TX Serializers   ; 0                                               ;
+; Total PLLs                      ; 0                                               ;
+; Total DLLs                      ; 0                                               ;
++---------------------------------+-------------------------------------------------+
+
+
++---------------------------------------------------------------------------------------------------------------------------+
+; Analysis & Synthesis Settings                                                                                             ;
++---------------------------------------------------------------------------------+--------------------+--------------------+
+; Option                                                                          ; Setting            ; Default Value      ;
++---------------------------------------------------------------------------------+--------------------+--------------------+
+; Device                                                                          ; 5CSXFC6D6F31C6     ;                    ;
+; Top-level entity name                                                           ; top_level          ; top_level          ;
+; Family name                                                                     ; Cyclone V          ; Cyclone V          ;
+; Use smart compilation                                                           ; Off                ; Off                ;
+; Enable parallel Assembler and Timing Analyzer during compilation                ; On                 ; On                 ;
+; Enable compact report table                                                     ; Off                ; Off                ;
+; Restructure Multiplexers                                                        ; Auto               ; Auto               ;
+; MLAB Add Timing Constraints For Mixed-Port Feed-Through Mode Setting Don't Care ; Off                ; Off                ;
+; Create Debugging Nodes for IP Cores                                             ; Off                ; Off                ;
+; Preserve fewer node names                                                       ; On                 ; On                 ;
+; Intel FPGA IP Evaluation Mode                                                   ; Enable             ; Enable             ;
+; Verilog Version                                                                 ; Verilog_2001       ; Verilog_2001       ;
+; VHDL Version                                                                    ; VHDL_1993          ; VHDL_1993          ;
+; State Machine Processing                                                        ; Auto               ; Auto               ;
+; Safe State Machine                                                              ; Off                ; Off                ;
+; Extract Verilog State Machines                                                  ; On                 ; On                 ;
+; Extract VHDL State Machines                                                     ; On                 ; On                 ;
+; Ignore Verilog initial constructs                                               ; Off                ; Off                ;
+; Iteration limit for constant Verilog loops                                      ; 5000               ; 5000               ;
+; Iteration limit for non-constant Verilog loops                                  ; 250                ; 250                ;
+; Add Pass-Through Logic to Inferred RAMs                                         ; On                 ; On                 ;
+; Infer RAMs from Raw Logic                                                       ; On                 ; On                 ;
+; Parallel Synthesis                                                              ; On                 ; On                 ;
+; DSP Block Balancing                                                             ; Auto               ; Auto               ;
+; NOT Gate Push-Back                                                              ; On                 ; On                 ;
+; Power-Up Don't Care                                                             ; On                 ; On                 ;
+; Remove Redundant Logic Cells                                                    ; Off                ; Off                ;
+; Remove Duplicate Registers                                                      ; On                 ; On                 ;
+; Ignore CARRY Buffers                                                            ; Off                ; Off                ;
+; Ignore CASCADE Buffers                                                          ; Off                ; Off                ;
+; Ignore GLOBAL Buffers                                                           ; Off                ; Off                ;
+; Ignore ROW GLOBAL Buffers                                                       ; Off                ; Off                ;
+; Ignore LCELL Buffers                                                            ; Off                ; Off                ;
+; Ignore SOFT Buffers                                                             ; On                 ; On                 ;
+; Limit AHDL Integers to 32 Bits                                                  ; Off                ; Off                ;
+; Optimization Technique                                                          ; Balanced           ; Balanced           ;
+; Carry Chain Length                                                              ; 70                 ; 70                 ;
+; Auto Carry Chains                                                               ; On                 ; On                 ;
+; Auto Open-Drain Pins                                                            ; On                 ; On                 ;
+; Perform WYSIWYG Primitive Resynthesis                                           ; Off                ; Off                ;
+; Auto ROM Replacement                                                            ; On                 ; On                 ;
+; Auto RAM Replacement                                                            ; On                 ; On                 ;
+; Auto DSP Block Replacement                                                      ; On                 ; On                 ;
+; Auto Shift Register Replacement                                                 ; Auto               ; Auto               ;
+; Allow Shift Register Merging across Hierarchies                                 ; Auto               ; Auto               ;
+; Auto Clock Enable Replacement                                                   ; On                 ; On                 ;
+; Strict RAM Replacement                                                          ; Off                ; Off                ;
+; Allow Synchronous Control Signals                                               ; On                 ; On                 ;
+; Force Use of Synchronous Clear Signals                                          ; Off                ; Off                ;
+; Auto Resource Sharing                                                           ; Off                ; Off                ;
+; Allow Any RAM Size For Recognition                                              ; Off                ; Off                ;
+; Allow Any ROM Size For Recognition                                              ; Off                ; Off                ;
+; Allow Any Shift Register Size For Recognition                                   ; Off                ; Off                ;
+; Use LogicLock Constraints during Resource Balancing                             ; On                 ; On                 ;
+; Ignore translate_off and synthesis_off directives                               ; Off                ; Off                ;
+; Timing-Driven Synthesis                                                         ; On                 ; On                 ;
+; Report Parameter Settings                                                       ; On                 ; On                 ;
+; Report Source Assignments                                                       ; On                 ; On                 ;
+; Report Connectivity Checks                                                      ; On                 ; On                 ;
+; Ignore Maximum Fan-Out Assignments                                              ; Off                ; Off                ;
+; Synchronization Register Chain Length                                           ; 3                  ; 3                  ;
+; Power Optimization During Synthesis                                             ; Normal compilation ; Normal compilation ;
+; HDL message level                                                               ; Level2             ; Level2             ;
+; Suppress Register Optimization Related Messages                                 ; Off                ; Off                ;
+; Number of Removed Registers Reported in Synthesis Report                        ; 5000               ; 5000               ;
+; Number of Swept Nodes Reported in Synthesis Report                              ; 5000               ; 5000               ;
+; Number of Inverted Registers Reported in Synthesis Report                       ; 100                ; 100                ;
+; Clock MUX Protection                                                            ; On                 ; On                 ;
+; Auto Gated Clock Conversion                                                     ; Off                ; Off                ;
+; Block Design Naming                                                             ; Auto               ; Auto               ;
+; SDC constraint protection                                                       ; Off                ; Off                ;
+; Synthesis Effort                                                                ; Auto               ; Auto               ;
+; Shift Register Replacement - Allow Asynchronous Clear Signal                    ; On                 ; On                 ;
+; Pre-Mapping Resynthesis Optimization                                            ; Off                ; Off                ;
+; Analysis & Synthesis Message Level                                              ; Medium             ; Medium             ;
+; Disable Register Merging Across Hierarchies                                     ; Auto               ; Auto               ;
+; Resource Aware Inference For Block RAM                                          ; On                 ; On                 ;
+; Automatic Parallel Synthesis                                                    ; On                 ; On                 ;
+; Partial Reconfiguration Bitstream ID                                            ; Off                ; Off                ;
++---------------------------------------------------------------------------------+--------------------+--------------------+
+
+
++------------------------------------------+
+; Parallel Compilation                     ;
++----------------------------+-------------+
+; Processors                 ; Number      ;
++----------------------------+-------------+
+; Number detected on machine ; 16          ;
+; Maximum allowed            ; 10          ;
+;                            ;             ;
+; Average used               ; 1.00        ;
+; Maximum used               ; 10          ;
+;                            ;             ;
+; Usage by Processor         ; % Time Used ;
+;     Processor 1            ; 100.0%      ;
+;     Processors 2-10        ;   0.0%      ;
++----------------------------+-------------+
+
+
++--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; Analysis & Synthesis Source Files Read                                                                                                                                               ;
++------------------------------------+-----------------+------------------------------+--------------------------------------------------------------------------------------+---------+
+; File Name with User-Entered Path   ; Used in Netlist ; File Type                    ; File Name with Absolute Path                                                         ; Library ;
++------------------------------------+-----------------+------------------------------+--------------------------------------------------------------------------------------+---------+
+; ../../sprint1/src/alu_types_pkg.sv ; yes             ; User SystemVerilog HDL File  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint1/src/alu_types_pkg.sv    ;         ;
+; ../../sprint1/src/bin_to_bcd.sv    ; yes             ; User SystemVerilog HDL File  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint1/src/bin_to_bcd.sv       ;         ;
+; ../../sprint1/src/seg7_decoder.sv  ; yes             ; User SystemVerilog HDL File  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint1/src/seg7_decoder.sv     ;         ;
+; ../../sprint1/src/alu.sv           ; yes             ; User SystemVerilog HDL File  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint1/src/alu.sv              ;         ;
+; ../src/register_16b.sv             ; yes             ; User SystemVerilog HDL File  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint2/src/register_16b.sv     ;         ;
+; ../src/register_bank.sv            ; yes             ; User SystemVerilog HDL File  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint2/src/register_bank.sv    ;         ;
+; ../src/sync_double_flop.sv         ; yes             ; User SystemVerilog HDL File  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint2/src/sync_double_flop.sv ;         ;
+; ../src/edge_detector.sv            ; yes             ; User SystemVerilog HDL File  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint2/src/edge_detector.sv    ;         ;
+; ../src/reset_bridge.sv             ; yes             ; User SystemVerilog HDL File  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint2/src/reset_bridge.sv     ;         ;
+; ../src/input_fsm.sv                ; yes             ; User SystemVerilog HDL File  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint2/src/input_fsm.sv        ;         ;
+; ../src/exec_fsm.sv                 ; yes             ; User SystemVerilog HDL File  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint2/src/exec_fsm.sv         ;         ;
+; ../src/top_level.sv                ; yes             ; User SystemVerilog HDL File  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint2/src/top_level.sv        ;         ;
++------------------------------------+-----------------+------------------------------+--------------------------------------------------------------------------------------+---------+
+
+
++--------------------------------------------------------------+
+; Analysis & Synthesis Resource Usage Summary                  ;
++---------------------------------------------+----------------+
+; Resource                                    ; Usage          ;
++---------------------------------------------+----------------+
+; Estimate of Logic utilization (ALMs needed) ; 263            ;
+;                                             ;                ;
+; Combinational ALUT usage for logic          ; 388            ;
+;     -- 7 input functions                    ; 10             ;
+;     -- 6 input functions                    ; 119            ;
+;     -- 5 input functions                    ; 83             ;
+;     -- 4 input functions                    ; 71             ;
+;     -- <=3 input functions                  ; 105            ;
+;                                             ;                ;
+; Dedicated logic registers                   ; 112            ;
+;                                             ;                ;
+; I/O pins                                    ; 67             ;
+;                                             ;                ;
+; Total DSP Blocks                            ; 0              ;
+;                                             ;                ;
+; Maximum fan-out node                        ; CLOCK_50~input ;
+; Maximum fan-out                             ; 112            ;
+; Total fan-out                               ; 2295           ;
+; Average fan-out                             ; 3.62           ;
++---------------------------------------------+----------------+
+
+
++----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; Analysis & Synthesis Resource Utilization by Entity                                                                                                                                                                                          ;
++------------------------------------+---------------------+---------------------------+-------------------+------------+------+--------------+--------------------------------------------------------------+------------------+--------------+
+; Compilation Hierarchy Node         ; Combinational ALUTs ; Dedicated Logic Registers ; Block Memory Bits ; DSP Blocks ; Pins ; Virtual Pins ; Full Hierarchy Name                                          ; Entity Name      ; Library Name ;
++------------------------------------+---------------------+---------------------------+-------------------+------------+------+--------------+--------------------------------------------------------------+------------------+--------------+
+; |top_level                         ; 388 (59)            ; 112 (27)                  ; 0                 ; 0          ; 67   ; 0            ; |top_level                                                   ; top_level        ; work         ;
+;    |alu:u_alu|                     ; 162 (162)           ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|alu:u_alu                                         ; alu              ; work         ;
+;    |bin_to_bcd:u_bcd_display|      ; 74 (74)             ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|bin_to_bcd:u_bcd_display                          ; bin_to_bcd       ; work         ;
+;    |edge_detector:u_edge_key1|     ; 0 (0)               ; 1 (1)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|edge_detector:u_edge_key1                         ; edge_detector    ; work         ;
+;    |edge_detector:u_edge_key2|     ; 0 (0)               ; 1 (1)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|edge_detector:u_edge_key2                         ; edge_detector    ; work         ;
+;    |exec_fsm:u_exec_fsm|           ; 8 (8)               ; 4 (4)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|exec_fsm:u_exec_fsm                               ; exec_fsm         ; work         ;
+;    |input_fsm:u_input_fsm|         ; 11 (11)             ; 21 (21)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|input_fsm:u_input_fsm                             ; input_fsm        ; work         ;
+;    |register_bank:u_register_bank| ; 35 (35)             ; 48 (0)                    ; 0                 ; 0          ; 0    ; 0            ; |top_level|register_bank:u_register_bank                     ; register_bank    ; work         ;
+;       |register_16b:reg_x1|        ; 0 (0)               ; 16 (16)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|register_bank:u_register_bank|register_16b:reg_x1 ; register_16b     ; work         ;
+;       |register_16b:reg_x2|        ; 0 (0)               ; 16 (16)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|register_bank:u_register_bank|register_16b:reg_x2 ; register_16b     ; work         ;
+;       |register_16b:reg_x3|        ; 0 (0)               ; 16 (16)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|register_bank:u_register_bank|register_16b:reg_x3 ; register_16b     ; work         ;
+;    |reset_bridge:u_reset_bridge|   ; 0 (0)               ; 2 (2)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|reset_bridge:u_reset_bridge                       ; reset_bridge     ; work         ;
+;    |seg7_decoder:u_seg7_0|         ; 7 (7)               ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|seg7_decoder:u_seg7_0                             ; seg7_decoder     ; work         ;
+;    |seg7_decoder:u_seg7_1|         ; 7 (7)               ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|seg7_decoder:u_seg7_1                             ; seg7_decoder     ; work         ;
+;    |seg7_decoder:u_seg7_2|         ; 7 (7)               ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|seg7_decoder:u_seg7_2                             ; seg7_decoder     ; work         ;
+;    |seg7_decoder:u_seg7_3|         ; 7 (7)               ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|seg7_decoder:u_seg7_3                             ; seg7_decoder     ; work         ;
+;    |seg7_decoder:u_seg7_4|         ; 7 (7)               ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|seg7_decoder:u_seg7_4                             ; seg7_decoder     ; work         ;
+;    |sync_double_flop:u_sync_key0|  ; 1 (1)               ; 2 (2)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|sync_double_flop:u_sync_key0                      ; sync_double_flop ; work         ;
+;    |sync_double_flop:u_sync_key1|  ; 1 (1)               ; 2 (2)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|sync_double_flop:u_sync_key1                      ; sync_double_flop ; work         ;
+;    |sync_double_flop:u_sync_key2|  ; 1 (1)               ; 2 (2)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|sync_double_flop:u_sync_key2                      ; sync_double_flop ; work         ;
+;    |sync_double_flop:u_sync_key3|  ; 1 (1)               ; 2 (2)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|sync_double_flop:u_sync_key3                      ; sync_double_flop ; work         ;
++------------------------------------+---------------------+---------------------------+-------------------+------------+------+--------------+--------------------------------------------------------------+------------------+--------------+
+Note: For table entries with two numbers listed, the numbers in parentheses indicate the number of resources of the given type used by the specific entity alone. The numbers listed outside of parentheses indicate the total resources of the given type used by the specific entity and all of its sub-entities in the hierarchy.
+
+
+Encoding Type:  One-Hot
++-----------------------------------------------------------------------+
+; State Machine - |top_level|exec_fsm:u_exec_fsm|state                  ;
++---------------+------------+-------------+---------------+------------+
+; Name          ; state.DONE ; state.WRITE ; state.COMPUTE ; state.IDLE ;
++---------------+------------+-------------+---------------+------------+
+; state.IDLE    ; 0          ; 0           ; 0             ; 0          ;
+; state.COMPUTE ; 0          ; 0           ; 1             ; 1          ;
+; state.WRITE   ; 0          ; 1           ; 0             ; 1          ;
+; state.DONE    ; 1          ; 0           ; 0             ; 1          ;
++---------------+------------+-------------+---------------+------------+
+
+
+Encoding Type:  One-Hot
++-----------------------------------------------------------------------------+
+; State Machine - |top_level|input_fsm:u_input_fsm|state                      ;
++------------+------------+------------+------------+------------+------------+
+; Name       ; state.NIB0 ; state.NIB1 ; state.NIB2 ; state.NIB3 ; state.DONE ;
++------------+------------+------------+------------+------------+------------+
+; state.NIB3 ; 0          ; 0          ; 0          ; 0          ; 0          ;
+; state.NIB2 ; 0          ; 0          ; 1          ; 1          ; 0          ;
+; state.NIB1 ; 0          ; 1          ; 0          ; 1          ; 0          ;
+; state.NIB0 ; 1          ; 0          ; 0          ; 1          ; 0          ;
+; state.DONE ; 0          ; 0          ; 0          ; 1          ; 1          ;
++------------+------------+------------+------------+------------+------------+
+
+
++------------------------------------------------------------+
+; Registers Removed During Synthesis                         ;
++---------------------------------------+--------------------+
+; Register name                         ; Reason for Removal ;
++---------------------------------------+--------------------+
+; exec_fsm:u_exec_fsm|state~4           ; Lost fanout        ;
+; exec_fsm:u_exec_fsm|state~5           ; Lost fanout        ;
+; input_fsm:u_input_fsm|state~4         ; Lost fanout        ;
+; input_fsm:u_input_fsm|state~5         ; Lost fanout        ;
+; Total Number of Removed Registers = 4 ;                    ;
++---------------------------------------+--------------------+
+
+
++------------------------------------------------------+
+; General Register Statistics                          ;
++----------------------------------------------+-------+
+; Statistic                                    ; Value ;
++----------------------------------------------+-------+
+; Total registers                              ; 112   ;
+; Number of registers using Synchronous Clear  ; 0     ;
+; Number of registers using Synchronous Load   ; 0     ;
+; Number of registers using Asynchronous Clear ; 110   ;
+; Number of registers using Asynchronous Load  ; 0     ;
+; Number of registers using Clock Enable       ; 95    ;
+; Number of registers using Preset             ; 0     ;
++----------------------------------------------+-------+
+
+
++--------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; Multiplexer Restructuring Statistics (Restructuring Performed)                                                                                               ;
++--------------------+-----------+---------------+----------------------+------------------------+------------+------------------------------------------------+
+; Multiplexer Inputs ; Bus Width ; Baseline Area ; Area if Restructured ; Saving if Restructured ; Registered ; Example Multiplexer Output                     ;
++--------------------+-----------+---------------+----------------------+------------------------+------------+------------------------------------------------+
+; 4:1                ; 16 bits   ; 32 LEs        ; 32 LEs               ; 0 LEs                  ; No         ; |top_level|register_bank:u_register_bank|Mux0  ;
+; 4:1                ; 16 bits   ; 32 LEs        ; 32 LEs               ; 0 LEs                  ; No         ; |top_level|register_bank:u_register_bank|Mux27 ;
+; 4:1                ; 2 bits    ; 4 LEs         ; 4 LEs                ; 0 LEs                  ; No         ; |top_level|alu:u_alu|ShiftRight0               ;
+; 4:1                ; 17 bits   ; 34 LEs        ; 34 LEs               ; 0 LEs                  ; No         ; |top_level|alu:u_alu|ShiftRight1               ;
+; 16:1               ; 2 bits    ; 20 LEs        ; 20 LEs               ; 0 LEs                  ; No         ; |top_level|alu:u_alu|Selector2                 ;
+; 15:1               ; 2 bits    ; 20 LEs        ; 16 LEs               ; 4 LEs                  ; No         ; |top_level|alu:u_alu|Selector6                 ;
+; 17:1               ; 2 bits    ; 22 LEs        ; 16 LEs               ; 6 LEs                  ; No         ; |top_level|alu:u_alu|Selector9                 ;
+; 17:1               ; 3 bits    ; 33 LEs        ; 27 LEs               ; 6 LEs                  ; No         ; |top_level|alu:u_alu|Selector14                ;
++--------------------+-----------+---------------+----------------------+------------------------+------------+------------------------------------------------+
+
+
++--------------------------------------------------------+
+; Parameter Settings for User Entity Instance: alu:u_alu ;
++----------------+-------+-------------------------------+
+; Parameter Name ; Value ; Type                          ;
++----------------+-------+-------------------------------+
+; WIDTH          ; 16    ; Signed Integer                ;
++----------------+-------+-------------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++-----------------------------------------------------------------------+
+; Parameter Settings for User Entity Instance: bin_to_bcd:u_bcd_display ;
++----------------+-------+----------------------------------------------+
+; Parameter Name ; Value ; Type                                         ;
++----------------+-------+----------------------------------------------+
+; WIDTH          ; 16    ; Signed Integer                               ;
+; NUM_DIGITS     ; 5     ; Signed Integer                               ;
++----------------+-------+----------------------------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++---------------------------------------------------+
+; Port Connectivity Checks: "seg7_decoder:u_seg7_4" ;
++-------+-------+----------+------------------------+
+; Port  ; Type  ; Severity ; Details                ;
++-------+-------+----------+------------------------+
+; blank ; Input ; Info     ; Stuck at GND           ;
++-------+-------+----------+------------------------+
+
+
++---------------------------------------------------+
+; Port Connectivity Checks: "seg7_decoder:u_seg7_3" ;
++-------+-------+----------+------------------------+
+; Port  ; Type  ; Severity ; Details                ;
++-------+-------+----------+------------------------+
+; blank ; Input ; Info     ; Stuck at GND           ;
++-------+-------+----------+------------------------+
+
+
++---------------------------------------------------+
+; Port Connectivity Checks: "seg7_decoder:u_seg7_2" ;
++-------+-------+----------+------------------------+
+; Port  ; Type  ; Severity ; Details                ;
++-------+-------+----------+------------------------+
+; blank ; Input ; Info     ; Stuck at GND           ;
++-------+-------+----------+------------------------+
+
+
++---------------------------------------------------+
+; Port Connectivity Checks: "seg7_decoder:u_seg7_1" ;
++-------+-------+----------+------------------------+
+; Port  ; Type  ; Severity ; Details                ;
++-------+-------+----------+------------------------+
+; blank ; Input ; Info     ; Stuck at GND           ;
++-------+-------+----------+------------------------+
+
+
++---------------------------------------------------+
+; Port Connectivity Checks: "seg7_decoder:u_seg7_0" ;
++-------+-------+----------+------------------------+
+; Port  ; Type  ; Severity ; Details                ;
++-------+-------+----------+------------------------+
+; blank ; Input ; Info     ; Stuck at GND           ;
++-------+-------+----------+------------------------+
+
+
++----------------------------------------------------------+
+; Port Connectivity Checks: "sync_double_flop:u_sync_key0" ;
++-------+-------+----------+-------------------------------+
+; Port  ; Type  ; Severity ; Details                       ;
++-------+-------+----------+-------------------------------+
+; rst_n ; Input ; Info     ; Stuck at VCC                  ;
++-------+-------+----------+-------------------------------+
+
+
++-----------------------------------------------------+
+; Post-Synthesis Netlist Statistics for Top Partition ;
++-----------------------+-----------------------------+
+; Type                  ; Count                       ;
++-----------------------+-----------------------------+
+; arriav_ff             ; 112                         ;
+;     CLR               ; 15                          ;
+;     ENA CLR           ; 95                          ;
+;     plain             ; 2                           ;
+; arriav_lcell_comb     ; 407                         ;
+;     arith             ; 49                          ;
+;         0 data inputs ; 1                           ;
+;         1 data inputs ; 16                          ;
+;         2 data inputs ; 32                          ;
+;     extend            ; 10                          ;
+;         7 data inputs ; 10                          ;
+;     normal            ; 348                         ;
+;         0 data inputs ; 2                           ;
+;         1 data inputs ; 21                          ;
+;         2 data inputs ; 14                          ;
+;         3 data inputs ; 38                          ;
+;         4 data inputs ; 71                          ;
+;         5 data inputs ; 83                          ;
+;         6 data inputs ; 119                         ;
+; boundary_port         ; 67                          ;
+;                       ;                             ;
+; Max LUT depth         ; 11.50                       ;
+; Average LUT depth     ; 7.28                        ;
++-----------------------+-----------------------------+
+
+
++-------------------------------+
+; Elapsed Time Per Partition    ;
++----------------+--------------+
+; Partition Name ; Elapsed Time ;
++----------------+--------------+
+; Top            ; 00:00:01     ;
++----------------+--------------+
+
+
++-------------------------------+
+; Analysis & Synthesis Messages ;
++-------------------------------+
+Info: *******************************************************************
+Info: Running Quartus Prime Analysis & Synthesis
+    Info: Version 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
+    Info: Processing started: Fri Sep 25 21:58:39 2026
+Info: Command: quartus_map --read_settings_files=on --write_settings_files=off top_level -c top_level
+Warning (18236): Number of processors has not been specified which may cause overloading on shared machines.  Set the global assignment NUM_PARALLEL_PROCESSORS in your QSF to an appropriate value for best performance.
+Info (20030): Parallel compilation is enabled and will use 10 of the 10 processors detected
+Info (12021): Found 1 design units, including 0 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint1/src/alu_types_pkg.sv
+    Info (12022): Found design unit 1: alu_types_pkg (SystemVerilog) File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint1/src/alu_types_pkg.sv Line: 1
+Info (12021): Found 1 design units, including 1 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint1/src/bin_to_bcd.sv
+    Info (12023): Found entity 1: bin_to_bcd File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint1/src/bin_to_bcd.sv Line: 1
+Info (12021): Found 1 design units, including 1 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint1/src/seg7_decoder.sv
+    Info (12023): Found entity 1: seg7_decoder File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint1/src/seg7_decoder.sv Line: 1
+Info (12021): Found 1 design units, including 1 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint1/src/alu.sv
+    Info (12023): Found entity 1: alu File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint1/src/alu.sv Line: 1
+Info (12021): Found 1 design units, including 1 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint2/src/register_16b.sv
+    Info (12023): Found entity 1: register_16b File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint2/src/register_16b.sv Line: 1
+Info (12021): Found 1 design units, including 1 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint2/src/register_bank.sv
+    Info (12023): Found entity 1: register_bank File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint2/src/register_bank.sv Line: 1
+Info (12021): Found 1 design units, including 1 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint2/src/sync_double_flop.sv
+    Info (12023): Found entity 1: sync_double_flop File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint2/src/sync_double_flop.sv Line: 1
+Info (12021): Found 1 design units, including 1 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint2/src/edge_detector.sv
+    Info (12023): Found entity 1: edge_detector File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint2/src/edge_detector.sv Line: 1
+Info (12021): Found 1 design units, including 1 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint2/src/reset_bridge.sv
+    Info (12023): Found entity 1: reset_bridge File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint2/src/reset_bridge.sv Line: 1
+Info (12021): Found 1 design units, including 1 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint2/src/input_fsm.sv
+    Info (12023): Found entity 1: input_fsm File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint2/src/input_fsm.sv Line: 1
+Info (12021): Found 1 design units, including 1 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint2/src/exec_fsm.sv
+    Info (12023): Found entity 1: exec_fsm File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint2/src/exec_fsm.sv Line: 1
+Info (12021): Found 1 design units, including 1 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint2/src/top_level.sv
+    Info (12023): Found entity 1: top_level File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint2/src/top_level.sv Line: 1
+Info (12127): Elaborating entity "top_level" for the top level hierarchy
+Info (10264): Verilog HDL Case Statement information at top_level.sv(113): all case item expressions in this case statement are onehot File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint2/src/top_level.sv Line: 113
+Info (12128): Elaborating entity "sync_double_flop" for hierarchy "sync_double_flop:u_sync_key0" File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint2/src/top_level.sv Line: 58
+Info (12128): Elaborating entity "reset_bridge" for hierarchy "reset_bridge:u_reset_bridge" File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint2/src/top_level.sv Line: 64
+Info (12128): Elaborating entity "edge_detector" for hierarchy "edge_detector:u_edge_key1" File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint2/src/top_level.sv Line: 79
+Info (12128): Elaborating entity "input_fsm" for hierarchy "input_fsm:u_input_fsm" File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint2/src/top_level.sv Line: 155
+Info (10264): Verilog HDL Case Statement information at input_fsm.sv(91): all case item expressions in this case statement are onehot File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint2/src/input_fsm.sv Line: 91
+Info (12128): Elaborating entity "exec_fsm" for hierarchy "exec_fsm:u_exec_fsm" File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint2/src/top_level.sv Line: 165
+Info (12128): Elaborating entity "register_bank" for hierarchy "register_bank:u_register_bank" File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint2/src/top_level.sv Line: 194
+Info (12128): Elaborating entity "register_16b" for hierarchy "register_bank:u_register_bank|register_16b:reg_x1" File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint2/src/register_bank.sv Line: 26
+Info (12128): Elaborating entity "alu" for hierarchy "alu:u_alu" File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint2/src/top_level.sv Line: 204
+Info (12128): Elaborating entity "bin_to_bcd" for hierarchy "bin_to_bcd:u_bcd_display" File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint2/src/top_level.sv Line: 233
+Info (12128): Elaborating entity "seg7_decoder" for hierarchy "seg7_decoder:u_seg7_0" File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint2/src/top_level.sv Line: 239
+Warning (13024): Output pins are stuck at VCC or GND
+    Warning (13410): Pin "HEX5[0]" is stuck at VCC File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint2/src/top_level.sv Line: 15
+    Warning (13410): Pin "HEX5[1]" is stuck at VCC File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint2/src/top_level.sv Line: 15
+    Warning (13410): Pin "HEX5[2]" is stuck at VCC File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint2/src/top_level.sv Line: 15
+    Warning (13410): Pin "HEX5[3]" is stuck at VCC File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint2/src/top_level.sv Line: 15
+    Warning (13410): Pin "HEX5[4]" is stuck at VCC File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint2/src/top_level.sv Line: 15
+    Warning (13410): Pin "HEX5[5]" is stuck at VCC File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint2/src/top_level.sv Line: 15
+    Warning (13410): Pin "LEDR[8]" is stuck at GND File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint2/src/top_level.sv Line: 17
+Info (286030): Timing-Driven Synthesis is running
+Info (17049): 4 registers lost all their fanouts during netlist optimizations.
+Info (16010): Generating hard_block partition "hard_block:auto_generated_inst"
+    Info (16011): Adding 0 node(s), including 0 DDIO, 0 PLL, 0 transceiver and 0 LCELL
+Warning (21074): Design contains 2 input pin(s) that do not drive logic
+    Warning (15610): No output dependent on input pin "SW[8]" File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint2/src/top_level.sv Line: 6
+    Warning (15610): No output dependent on input pin "SW[9]" File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint2/src/top_level.sv Line: 6
+Info (21057): Implemented 556 device resources after synthesis - the final resource count might be different
+    Info (21058): Implemented 15 input pins
+    Info (21059): Implemented 52 output pins
+    Info (21061): Implemented 489 logic cells
+Info: Quartus Prime Analysis & Synthesis was successful. 0 errors, 12 warnings
+    Info: Peak virtual memory: 4900 megabytes
+    Info: Processing ended: Fri Sep 25 21:58:48 2026
+    Info: Elapsed time: 00:00:09
+    Info: Total CPU time (on all processors): 00:00:16
+
+
