@@ -3,6 +3,8 @@ import re
 import sys
 from datetime import datetime
 
+EXPECTED_TESTBENCHES = 2
+
 
 def parse_log(log_file_path):
     try:
@@ -12,15 +14,16 @@ def parse_log(log_file_path):
         print(f"Error: No se encontro el archivo {log_file_path}")
         return None
 
-    compile_match = re.search(r"Errors:\s+(\d+),\s+Warnings:\s+(\d+)", content)
-    compile_errors = int(compile_match.group(1)) if compile_match else 0
-    compile_warnings = int(compile_match.group(2)) if compile_match else 0
+    compile_matches = re.findall(r"Errors:\s+(\d+),\s+Warnings:\s+(\d+)", content)
+    compile_errors = sum(int(e) for e, _ in compile_matches)
+    compile_warnings = sum(int(w) for _, w in compile_matches)
 
-    tb_match = re.search(r"Tests:\s+(\d+),\s+Errors:\s+(\d+)", content)
-    tests_total = int(tb_match.group(1)) if tb_match else 0
-    tests_failed = int(tb_match.group(2)) if tb_match else 0
+    tb_matches = re.findall(r"Tests:\s+(\d+),\s+Errors:\s+(\d+)", content)
+    tests_total = sum(int(t) for t, _ in tb_matches)
+    tests_failed = sum(int(e) for _, e in tb_matches)
+    testbenches_run = len(tb_matches)
 
-    all_tests_passed_marker = "ALL_TESTS_PASSED" in content
+    passed_markers = content.count("ALL_TESTS_PASSED")
 
     total_errors = compile_errors + tests_failed
     total_warnings = compile_warnings
@@ -29,22 +32,23 @@ def parse_log(log_file_path):
         total_errors == 0
         and total_warnings == 0
         and tests_total > 0
-        and all_tests_passed_marker
+        and testbenches_run == EXPECTED_TESTBENCHES
+        and passed_markers == EXPECTED_TESTBENCHES
     )
 
-    summary = {
+    return {
         'timestamp': datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         'log_file': log_file_path,
         'compile_errors': compile_errors,
         'compile_warnings': compile_warnings,
+        'testbenches_run': testbenches_run,
         'tests_total': tests_total,
         'tests_failed': tests_failed,
+        'passed_markers': passed_markers,
         'total_errors': total_errors,
         'total_warnings': total_warnings,
-        'all_tests_passed_marker': all_tests_passed_marker,
         'all_passed': all_passed
     }
-    return summary
 
 
 def write_summary(summary, output_file):
@@ -55,11 +59,12 @@ def write_summary(summary, output_file):
         f.write(f"Fecha: {summary['timestamp']}\n")
         f.write(f"Archivo de log: {summary['log_file']}\n")
         f.write("--------------------------------------------------\n")
-        f.write(f"Compilacion - Errores: {summary['compile_errors']}\n")
-        f.write(f"Compilacion - Warnings: {summary['compile_warnings']}\n")
-        f.write(f"Testbench - Tests totales: {summary['tests_total']}\n")
-        f.write(f"Testbench - Tests fallidos: {summary['tests_failed']}\n")
-        f.write(f"Marca ALL_TESTS_PASSED encontrada: {summary['all_tests_passed_marker']}\n")
+        f.write(f"Compilacion/simulacion - Errores: {summary['compile_errors']}\n")
+        f.write(f"Compilacion/simulacion - Warnings: {summary['compile_warnings']}\n")
+        f.write(f"Testbenches ejecutados: {summary['testbenches_run']}/{EXPECTED_TESTBENCHES}\n")
+        f.write(f"Tests totales: {summary['tests_total']}\n")
+        f.write(f"Tests fallidos: {summary['tests_failed']}\n")
+        f.write(f"Marcas ALL_TESTS_PASSED: {summary['passed_markers']}/{EXPECTED_TESTBENCHES}\n")
         f.write("--------------------------------------------------\n")
         f.write(f"ERRORS={summary['total_errors']}\n")
         f.write(f"WARNINGS={summary['total_warnings']}\n")
