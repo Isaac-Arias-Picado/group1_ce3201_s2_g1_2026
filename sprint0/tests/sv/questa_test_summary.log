@@ -1,16 +1,16 @@
 ==================================================
 QUESTA TEST SUMMARY
 ==================================================
-Fecha: 2026-09-26 02:54:25
+Fecha: 2026-09-26 02:58:09
 Archivo de log: transcript.log
 --------------------------------------------------
-Total de pruebas: 16
-Pruebas pasadas:  16
-Pruebas fallidas: 0
-Pruebas con Z:    3
-Pruebas con X:    3
+Compilacion - Errores: 0
+Compilacion - Warnings: 0
+Testbench - Tests totales: 16
+Testbench - Tests fallidos: 0
+Marca ALL_TESTS_PASSED encontrada: True
 --------------------------------------------------
 ERRORS=0
 WARNINGS=0
-Estado: PASSED
+ALL_TESTS_PASSED
 ==================================================
