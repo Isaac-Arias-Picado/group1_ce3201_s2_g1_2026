@@ -99,17 +99,17 @@ module tb_parity_checker();
         verificar(1, 1, 0, "Caso 6: Todos unos incorrecto");
         
         test_count++;
-        data = 4'b1010; p_even = 1; p_odd = 0;
+        data = 4'b1010; p_even = 0; p_odd = 1;
         #10;
         verificar(0, 0, 1, "Caso 7: 1010 correcto");
         
         test_count++;
-        data = 4'b0101; p_even = 1; p_odd = 0;
+        data = 4'b0101; p_even = 0; p_odd = 1;
         #10;
         verificar(0, 0, 1, "Caso 8: 0101 correcto");
         
         test_count++;
-        data = 4'b1100; p_even = 0; p_odd = 1;
+        data = 4'b1100; p_even = 1; p_odd = 0;
         #10;
         verificar(0, 0, 1, "Caso 9: 1100 correcto");
         
