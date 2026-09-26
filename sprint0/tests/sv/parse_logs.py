@@ -34,15 +34,24 @@ def parse_log(log_file_path):
     z_tests = len(re.findall(r"Z Test", content))
     x_tests = len(re.findall(r"X Test", content))
     
+    # Extraer Errors y Warnings del log de Questa
+    # Aparecen líneas como "Errors: 0, Warnings: 0" (dos veces: vlog y vsim)
+    qa_pattern = r"Errors:\s*(\d+),\s*Warnings:\s*(\d+)"
+    qa_matches = re.findall(qa_pattern, content)
+    tool_errors = sum(int(e) for e, _ in qa_matches) if qa_matches else 0
+    warnings = sum(int(w) for _, w in qa_matches) if qa_matches else 0
+    
     summary = {
         'timestamp': datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         'log_file': log_file_path,
         'total_tests': tests_total,
         'tests_passed': tests_passed,
         'tests_failed': tests_failed,
+        'tool_errors': tool_errors,
+        'warnings': warnings,
         'z_tests': z_tests,
         'x_tests': x_tests,
-        'all_passed': (tests_failed == 0 and tests_total > 0)
+        'all_passed': (tests_failed == 0 and tool_errors == 0 and tests_total > 0)
     }
     return summary
 
@@ -61,6 +70,7 @@ def write_summary(summary, output_file):
         f.write(f"Pruebas con X:    {summary['x_tests']}\n")
         f.write("--------------------------------------------------\n")
         f.write(f"ERRORS={summary['tests_failed']}\n")
+        f.write(f"WARNINGS={summary['warnings']}\n")
         f.write(f"Estado: {'PASSED' if summary['all_passed'] else 'FAILED'}\n")
         f.write("==================================================\n")
 
@@ -81,7 +91,8 @@ def main():
     write_summary(summary, output_file)
     print(f"Resumen escrito en: {output_file}")
     print(f"Total: {summary['total_tests']}, Pasadas: {summary['tests_passed']}, Fallidas: {summary['tests_failed']}")
-    print(f"ERRORS={summary['tests_failed']}")  # línea visible en stdout también
+    print(f"ERRORS={summary['tests_failed']}")
+    print(f"WARNINGS={summary['warnings']}")
     
     if summary['all_passed']:
         print("Estado: PASSED")
