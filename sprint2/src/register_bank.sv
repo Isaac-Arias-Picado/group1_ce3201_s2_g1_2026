@@ -51,6 +51,7 @@ module register_bank (
             2'b01: read_data1 = x1_out;
             2'b10: read_data1 = x2_out;
             2'b11: read_data1 = x3_out;
+            default: read_data1 = 16'h0000;
         endcase
 
         unique case (rs2)
@@ -58,6 +59,7 @@ module register_bank (
             2'b01: read_data2 = x1_out;
             2'b10: read_data2 = x2_out;
             2'b11: read_data2 = x3_out;
+            default: read_data2 = 16'h0000;
         endcase
     end
 
