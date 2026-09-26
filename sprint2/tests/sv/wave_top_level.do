@@ -1,3 +1,4 @@
+configure wave -signalnamewidth 1
 add wave -divider "Entradas"
 add wave -radix binary /tb_top_level/SW
 add wave -radix binary /tb_top_level/KEY

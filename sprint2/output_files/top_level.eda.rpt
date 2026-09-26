@@ -1,5 +1,5 @@
 EDA Netlist Writer report for top_level
-Thu Sep 24 22:33:41 2026
+Thu Sep 24 23:35:12 2026
 Quartus Prime Version 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
 
 
@@ -35,7 +35,7 @@ on the Quartus Prime software download page.
 +----------------------------------------------------------------------------------+
 ; EDA Netlist Writer Summary                                                       ;
 +---------------------------+------------------------------------------------------+
-; EDA Netlist Writer Status ; No Output Files Generated - Thu Sep 24 22:33:41 2026 ;
+; EDA Netlist Writer Status ; No Output Files Generated - Thu Sep 24 23:35:12 2026 ;
 ; Revision Name             ; top_level                                            ;
 ; Top-level Entity Name     ; top_level                                            ;
 ; Family                    ; Cyclone V                                            ;
@@ -48,13 +48,13 @@ on the Quartus Prime software download page.
 Info: *******************************************************************
 Info: Running Quartus Prime EDA Netlist Writer
     Info: Version 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
-    Info: Processing started: Thu Sep 24 22:33:41 2026
+    Info: Processing started: Thu Sep 24 23:35:12 2026
 Info: Command: quartus_eda --read_settings_files=on --write_settings_files=off top_level -c top_level
 Warning (18236): Number of processors has not been specified which may cause overloading on shared machines.  Set the global assignment NUM_PARALLEL_PROCESSORS in your QSF to an appropriate value for best performance.
 Warning (199027): Can't generate output files. Specify command-line options to generate output files, or update EDA tool settings using GUI or Tcl script.
 Info: Quartus Prime EDA Netlist Writer was successful. 0 errors, 2 warnings
     Info: Peak virtual memory: 4754 megabytes
-    Info: Processing ended: Thu Sep 24 22:33:41 2026
+    Info: Processing ended: Thu Sep 24 23:35:12 2026
     Info: Elapsed time: 00:00:00
     Info: Total CPU time (on all processors): 00:00:01
 
