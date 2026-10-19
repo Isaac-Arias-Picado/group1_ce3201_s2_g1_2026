@@ -42,7 +42,7 @@ module custom_logic
     output logic [DATA_W-1:0] alu_src_b,
     output alu_op_t           alu_op,
     input  logic [DATA_W-1:0] alu_result,
-    input  flags_t            alu_flags
+    input  var flags_t        alu_flags
 );
 
     // ============ Convención de registros RISC-V ============

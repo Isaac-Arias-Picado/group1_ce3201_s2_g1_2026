@@ -165,7 +165,7 @@ async def test_alu_below_threshold(dut):
     await RisingEdge(dut.clk)
     # En ALU: la ALU externa calcula 50 - 128 = -78, N=1
     dut.alu_result.value = 0xFFFFFFB2  # -78 en 32 bits
-    dut.alu_flags.value  = 0x8         # Negative bit = 1
+    dut.alu_flags.value  = 0x4         # N=1 (bit 2 del struct Zero,Neg,Carry,Ovf)
     await RisingEdge(dut.clk)
     await Timer(1, unit="ns")
 
@@ -217,10 +217,17 @@ async def test_timeout_aborts(dut):
     await RisingEdge(dut.clk)
     # READ_REQ
     await RisingEdge(dut.clk)
+    
     # Forzar timeout
     dut.timeout.value = 1
     await Timer(1, unit="ns")
 
+    # busy cae combinacionalmente
     assert dut.busy.value  == 0
+    
+    # La FSM necesita un flanco para pasar a ABORT y apagar valid/we
+    await RisingEdge(dut.clk)
+    await Timer(1, unit="ns")
+
     assert dut.valid.value == 0
     assert dut.we.value    == 0

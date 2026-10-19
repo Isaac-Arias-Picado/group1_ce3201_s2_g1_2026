@@ -29,18 +29,23 @@ module ram_128kb #(
 
   assign a_word = a_addr[16:2];
 
+  // Puerto A: Escritura síncrona, lectura síncrona
   always_ff @(posedge clk) begin
     if (a_valid && a_we) begin
       mem[a_word] <= a_wdata;
     end
     a_rdata <= mem[a_word];
+  end
 
+  // Puerto B: Escritura síncrona, lectura síncrona
+  always_ff @(posedge clk) begin
     if (b_we) begin
       mem[b_waddr_raddr] <= b_wdata;
     end
     b_rdata <= mem[b_waddr_raddr];
   end
 
+  // Lógica de ready para el bus
   always_ff @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
       a_rd_done <= 1'b0;
