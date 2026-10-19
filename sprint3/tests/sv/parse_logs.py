@@ -3,7 +3,7 @@ import re
 import sys
 from datetime import datetime
 
-EXPECTED_TESTBENCHES = 1
+EXPECTED_TESTBENCHES = 4
 
 
 def parse_log(log_file_path):

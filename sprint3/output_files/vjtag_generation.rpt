@@ -1,0 +1,28 @@
+Info: Starting: Create block symbol file (.bsf)
+Info: qsys-generate C:\group1_ce3201_s2_g1_2026\sprint3\quartus\vjtag.qsys --block-symbol-file --output-directory=C:\group1_ce3201_s2_g1_2026\sprint3\quartus\vjtag --family="Cyclone V" --part=5CSXFC6D6F31C6
+Progress: Loading quartus/vjtag.qsys
+Progress: Reading input file
+Progress: Adding virtual_jtag_0 [altera_virtual_jtag 20.1]
+Progress: Parameterizing module virtual_jtag_0
+Progress: Building connections
+Progress: Parameterizing connections
+Progress: Validating
+Progress: Done reading input file
+Info: qsys-generate succeeded.
+Info: Finished: Create block symbol file (.bsf)
+Info: 
+Info: Starting: Create HDL design files for synthesis
+Info: qsys-generate C:\group1_ce3201_s2_g1_2026\sprint3\quartus\vjtag.qsys --synthesis=VERILOG --output-directory=C:\group1_ce3201_s2_g1_2026\sprint3\quartus\vjtag\synthesis --family="Cyclone V" --part=5CSXFC6D6F31C6
+Progress: Loading quartus/vjtag.qsys
+Progress: Reading input file
+Progress: Adding virtual_jtag_0 [altera_virtual_jtag 20.1]
+Progress: Parameterizing module virtual_jtag_0
+Progress: Building connections
+Progress: Parameterizing connections
+Progress: Validating
+Progress: Done reading input file
+Info: vjtag: Generating vjtag "vjtag" for QUARTUS_SYNTH
+Info: virtual_jtag_0: "vjtag" instantiated altera_virtual_jtag "virtual_jtag_0"
+Info: vjtag: Done "vjtag" with 2 modules, 1 files
+Info: qsys-generate succeeded.
+Info: Finished: Create HDL design files for synthesis

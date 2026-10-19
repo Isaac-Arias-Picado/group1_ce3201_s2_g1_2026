@@ -1,0 +1,576 @@
+Analysis & Synthesis report for vjtag_demo_top
+Mon Oct 19 08:29:14 2026
+Quartus Prime Version 20.1.1 Build 720 11/11/2020 Patches 1.02i SJ Lite Edition
+
+
+---------------------
+; Table of Contents ;
+---------------------
+  1. Legal Notice
+  2. Analysis & Synthesis Summary
+  3. Analysis & Synthesis Settings
+  4. Parallel Compilation
+  5. Analysis & Synthesis Source Files Read
+  6. Analysis & Synthesis Resource Usage Summary
+  7. Analysis & Synthesis Resource Utilization by Entity
+  8. Registers Removed During Synthesis
+  9. Removed Registers Triggering Further Register Optimizations
+ 10. General Register Statistics
+ 11. Multiplexer Restructuring Statistics (Restructuring Performed)
+ 12. Parameter Settings for User Entity Instance: bin2bcd_decoder_double_dabble:u_bin2bcd_decoder
+ 13. Parameter Settings for User Entity Instance: vjtag_interface:u_vjtag_interface
+ 14. Port Connectivity Checks: "vjtag_interface:u_vjtag_interface"
+ 15. Port Connectivity Checks: "vjtag:u_vjtag"
+ 16. Post-Synthesis Netlist Statistics for Top Partition
+ 17. Elapsed Time Per Partition
+ 18. Analysis & Synthesis Messages
+
+
+
+----------------
+; Legal Notice ;
+----------------
+Copyright (C) 2020  Intel Corporation. All rights reserved.
+Your use of Intel Corporation's design tools, logic functions 
+and other software and tools, and any partner logic 
+functions, and any output files from any of the foregoing 
+(including device programming or simulation files), and any 
+associated documentation or information are expressly subject 
+to the terms and conditions of the Intel Program License 
+Subscription Agreement, the Intel Quartus Prime License Agreement,
+the Intel FPGA IP License Agreement, or other applicable license
+agreement, including, without limitation, that your use is for
+the sole purpose of programming logic devices manufactured by
+Intel and sold by Intel or its authorized distributors.  Please
+refer to the applicable agreement for further details, at
+https://fpgasoftware.intel.com/eula.
+
+
+
++---------------------------------------------------------------------------------------------+
+; Analysis & Synthesis Summary                                                                ;
++---------------------------------+-----------------------------------------------------------+
+; Analysis & Synthesis Status     ; Successful - Mon Oct 19 08:29:14 2026                     ;
+; Quartus Prime Version           ; 20.1.1 Build 720 11/11/2020 Patches 1.02i SJ Lite Edition ;
+; Revision Name                   ; vjtag_demo_top                                            ;
+; Top-level Entity Name           ; vjtag_demo_top                                            ;
+; Family                          ; Cyclone V                                                 ;
+; Logic utilization (in ALMs)     ; N/A                                                       ;
+; Total registers                 ; 45                                                        ;
+; Total pins                      ; 53                                                        ;
+; Total virtual pins              ; 0                                                         ;
+; Total block memory bits         ; 0                                                         ;
+; Total DSP Blocks                ; 0                                                         ;
+; Total HSSI RX PCSs              ; 0                                                         ;
+; Total HSSI PMA RX Deserializers ; 0                                                         ;
+; Total HSSI TX PCSs              ; 0                                                         ;
+; Total HSSI PMA TX Serializers   ; 0                                                         ;
+; Total PLLs                      ; 0                                                         ;
+; Total DLLs                      ; 0                                                         ;
++---------------------------------+-----------------------------------------------------------+
+
+
++---------------------------------------------------------------------------------------------------------------------------+
+; Analysis & Synthesis Settings                                                                                             ;
++---------------------------------------------------------------------------------+--------------------+--------------------+
+; Option                                                                          ; Setting            ; Default Value      ;
++---------------------------------------------------------------------------------+--------------------+--------------------+
+; Device                                                                          ; 5CSXFC6D6F31C6     ;                    ;
+; Top-level entity name                                                           ; vjtag_demo_top     ; vjtag_demo_top     ;
+; Family name                                                                     ; Cyclone V          ; Cyclone V          ;
+; Use smart compilation                                                           ; Off                ; Off                ;
+; Enable parallel Assembler and Timing Analyzer during compilation                ; On                 ; On                 ;
+; Enable compact report table                                                     ; Off                ; Off                ;
+; Restructure Multiplexers                                                        ; Auto               ; Auto               ;
+; MLAB Add Timing Constraints For Mixed-Port Feed-Through Mode Setting Don't Care ; Off                ; Off                ;
+; Create Debugging Nodes for IP Cores                                             ; Off                ; Off                ;
+; Preserve fewer node names                                                       ; On                 ; On                 ;
+; Intel FPGA IP Evaluation Mode                                                   ; Enable             ; Enable             ;
+; Verilog Version                                                                 ; Verilog_2001       ; Verilog_2001       ;
+; VHDL Version                                                                    ; VHDL_1993          ; VHDL_1993          ;
+; State Machine Processing                                                        ; Auto               ; Auto               ;
+; Safe State Machine                                                              ; Off                ; Off                ;
+; Extract Verilog State Machines                                                  ; On                 ; On                 ;
+; Extract VHDL State Machines                                                     ; On                 ; On                 ;
+; Ignore Verilog initial constructs                                               ; Off                ; Off                ;
+; Iteration limit for constant Verilog loops                                      ; 5000               ; 5000               ;
+; Iteration limit for non-constant Verilog loops                                  ; 250                ; 250                ;
+; Add Pass-Through Logic to Inferred RAMs                                         ; On                 ; On                 ;
+; Infer RAMs from Raw Logic                                                       ; On                 ; On                 ;
+; Parallel Synthesis                                                              ; On                 ; On                 ;
+; DSP Block Balancing                                                             ; Auto               ; Auto               ;
+; NOT Gate Push-Back                                                              ; On                 ; On                 ;
+; Power-Up Don't Care                                                             ; On                 ; On                 ;
+; Remove Redundant Logic Cells                                                    ; Off                ; Off                ;
+; Remove Duplicate Registers                                                      ; On                 ; On                 ;
+; Ignore CARRY Buffers                                                            ; Off                ; Off                ;
+; Ignore CASCADE Buffers                                                          ; Off                ; Off                ;
+; Ignore GLOBAL Buffers                                                           ; Off                ; Off                ;
+; Ignore ROW GLOBAL Buffers                                                       ; Off                ; Off                ;
+; Ignore LCELL Buffers                                                            ; Off                ; Off                ;
+; Ignore SOFT Buffers                                                             ; On                 ; On                 ;
+; Limit AHDL Integers to 32 Bits                                                  ; Off                ; Off                ;
+; Optimization Technique                                                          ; Balanced           ; Balanced           ;
+; Carry Chain Length                                                              ; 70                 ; 70                 ;
+; Auto Carry Chains                                                               ; On                 ; On                 ;
+; Auto Open-Drain Pins                                                            ; On                 ; On                 ;
+; Perform WYSIWYG Primitive Resynthesis                                           ; Off                ; Off                ;
+; Auto ROM Replacement                                                            ; On                 ; On                 ;
+; Auto RAM Replacement                                                            ; On                 ; On                 ;
+; Auto DSP Block Replacement                                                      ; On                 ; On                 ;
+; Auto Shift Register Replacement                                                 ; Auto               ; Auto               ;
+; Allow Shift Register Merging across Hierarchies                                 ; Auto               ; Auto               ;
+; Auto Clock Enable Replacement                                                   ; On                 ; On                 ;
+; Strict RAM Replacement                                                          ; Off                ; Off                ;
+; Allow Synchronous Control Signals                                               ; On                 ; On                 ;
+; Force Use of Synchronous Clear Signals                                          ; Off                ; Off                ;
+; Auto Resource Sharing                                                           ; Off                ; Off                ;
+; Allow Any RAM Size For Recognition                                              ; Off                ; Off                ;
+; Allow Any ROM Size For Recognition                                              ; Off                ; Off                ;
+; Allow Any Shift Register Size For Recognition                                   ; Off                ; Off                ;
+; Use LogicLock Constraints during Resource Balancing                             ; On                 ; On                 ;
+; Ignore translate_off and synthesis_off directives                               ; Off                ; Off                ;
+; Timing-Driven Synthesis                                                         ; On                 ; On                 ;
+; Report Parameter Settings                                                       ; On                 ; On                 ;
+; Report Source Assignments                                                       ; On                 ; On                 ;
+; Report Connectivity Checks                                                      ; On                 ; On                 ;
+; Ignore Maximum Fan-Out Assignments                                              ; Off                ; Off                ;
+; Synchronization Register Chain Length                                           ; 3                  ; 3                  ;
+; Power Optimization During Synthesis                                             ; Normal compilation ; Normal compilation ;
+; HDL message level                                                               ; Level2             ; Level2             ;
+; Suppress Register Optimization Related Messages                                 ; Off                ; Off                ;
+; Number of Removed Registers Reported in Synthesis Report                        ; 5000               ; 5000               ;
+; Number of Swept Nodes Reported in Synthesis Report                              ; 5000               ; 5000               ;
+; Number of Inverted Registers Reported in Synthesis Report                       ; 100                ; 100                ;
+; Clock MUX Protection                                                            ; On                 ; On                 ;
+; Auto Gated Clock Conversion                                                     ; Off                ; Off                ;
+; Block Design Naming                                                             ; Auto               ; Auto               ;
+; SDC constraint protection                                                       ; Off                ; Off                ;
+; Synthesis Effort                                                                ; Auto               ; Auto               ;
+; Shift Register Replacement - Allow Asynchronous Clear Signal                    ; On                 ; On                 ;
+; Pre-Mapping Resynthesis Optimization                                            ; Off                ; Off                ;
+; Analysis & Synthesis Message Level                                              ; Medium             ; Medium             ;
+; Disable Register Merging Across Hierarchies                                     ; Auto               ; Auto               ;
+; Resource Aware Inference For Block RAM                                          ; On                 ; On                 ;
+; Automatic Parallel Synthesis                                                    ; On                 ; On                 ;
+; Partial Reconfiguration Bitstream ID                                            ; Off                ; Off                ;
++---------------------------------------------------------------------------------+--------------------+--------------------+
+
+
++------------------------------------------+
+; Parallel Compilation                     ;
++----------------------------+-------------+
+; Processors                 ; Number      ;
++----------------------------+-------------+
+; Number detected on machine ; 20          ;
+; Maximum allowed            ; 16          ;
+;                            ;             ;
+; Average used               ; 1.00        ;
+; Maximum used               ; 16          ;
+;                            ;             ;
+; Usage by Processor         ; % Time Used ;
+;     Processor 1            ; 100.0%      ;
+;     Processors 2-16        ;   0.0%      ;
++----------------------------+-------------+
+
+
++-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; Analysis & Synthesis Source Files Read                                                                                                                                                              ;
++----------------------------------------------------+-----------------+------------------------------+-------------------------------------------------------------------------------------+---------+
+; File Name with User-Entered Path                   ; Used in Netlist ; File Type                    ; File Name with Absolute Path                                                        ; Library ;
++----------------------------------------------------+-----------------+------------------------------+-------------------------------------------------------------------------------------+---------+
+; vjtag/synthesis/vjtag.v                            ; yes             ; User Verilog HDL File        ; C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag/synthesis/vjtag.v                 ; vjtag   ;
+; ../blocks/bin2bcd/bin2bcd_pkg.sv                   ; yes             ; User SystemVerilog HDL File  ; C:/group1_ce3201_s2_g1_2026/sprint3/blocks/bin2bcd/bin2bcd_pkg.sv                   ;         ;
+; ../blocks/bin2bcd/bin2bcd_decoder_double_dabble.sv ; yes             ; User SystemVerilog HDL File  ; C:/group1_ce3201_s2_g1_2026/sprint3/blocks/bin2bcd/bin2bcd_decoder_double_dabble.sv ;         ;
+; ../blocks/bcd2seven/bcd2seven_seg_decoder.sv       ; yes             ; User SystemVerilog HDL File  ; C:/group1_ce3201_s2_g1_2026/sprint3/blocks/bcd2seven/bcd2seven_seg_decoder.sv       ;         ;
+; ../blocks/bcd2seven/bcd2seven_seg_pkg.sv           ; yes             ; User SystemVerilog HDL File  ; C:/group1_ce3201_s2_g1_2026/sprint3/blocks/bcd2seven/bcd2seven_seg_pkg.sv           ;         ;
+; ../blocks/vjtag_interface/vjtag_interface.sv       ; yes             ; User SystemVerilog HDL File  ; C:/group1_ce3201_s2_g1_2026/sprint3/blocks/vjtag_interface/vjtag_interface.sv       ;         ;
+; vjtag_demo_top.sv                                  ; yes             ; User SystemVerilog HDL File  ; C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv                       ;         ;
+; ../src/vjtag_stub.sv                               ; yes             ; User SystemVerilog HDL File  ; C:/group1_ce3201_s2_g1_2026/sprint3/src/vjtag_stub.sv                               ;         ;
++----------------------------------------------------+-----------------+------------------------------+-------------------------------------------------------------------------------------+---------+
+
+
++--------------------------------------------------------------+
+; Analysis & Synthesis Resource Usage Summary                  ;
++---------------------------------------------+----------------+
+; Resource                                    ; Usage          ;
++---------------------------------------------+----------------+
+; Estimate of Logic utilization (ALMs needed) ; 92             ;
+;                                             ;                ;
+; Combinational ALUT usage for logic          ; 141            ;
+;     -- 7 input functions                    ; 0              ;
+;     -- 6 input functions                    ; 42             ;
+;     -- 5 input functions                    ; 31             ;
+;     -- 4 input functions                    ; 38             ;
+;     -- <=3 input functions                  ; 30             ;
+;                                             ;                ;
+; Dedicated logic registers                   ; 45             ;
+;                                             ;                ;
+; I/O pins                                    ; 53             ;
+;                                             ;                ;
+; Total DSP Blocks                            ; 0              ;
+;                                             ;                ;
+; Maximum fan-out node                        ; CLOCK_50~input ;
+; Maximum fan-out                             ; 45             ;
+; Total fan-out                               ; 906            ;
+; Average fan-out                             ; 3.10           ;
++---------------------------------------------+----------------+
+
+
++--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; Analysis & Synthesis Resource Utilization by Entity                                                                                                                                                                                                                            ;
++------------------------------------------------------+---------------------+---------------------------+-------------------+------------+------+--------------+-----------------------------------------------------------------+-------------------------------+--------------+
+; Compilation Hierarchy Node                           ; Combinational ALUTs ; Dedicated Logic Registers ; Block Memory Bits ; DSP Blocks ; Pins ; Virtual Pins ; Full Hierarchy Name                                             ; Entity Name                   ; Library Name ;
++------------------------------------------------------+---------------------+---------------------------+-------------------+------------+------+--------------+-----------------------------------------------------------------+-------------------------------+--------------+
+; |vjtag_demo_top                                      ; 141 (51)            ; 45 (45)                   ; 0                 ; 0          ; 53   ; 0            ; |vjtag_demo_top                                                 ; vjtag_demo_top                ; work         ;
+;    |bcd2seven_seg_decoder:u_bcd2seven_seg_0|         ; 7 (7)               ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |vjtag_demo_top|bcd2seven_seg_decoder:u_bcd2seven_seg_0         ; bcd2seven_seg_decoder         ; work         ;
+;    |bcd2seven_seg_decoder:u_bcd2seven_seg_1|         ; 7 (7)               ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |vjtag_demo_top|bcd2seven_seg_decoder:u_bcd2seven_seg_1         ; bcd2seven_seg_decoder         ; work         ;
+;    |bcd2seven_seg_decoder:u_bcd2seven_seg_2|         ; 7 (7)               ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |vjtag_demo_top|bcd2seven_seg_decoder:u_bcd2seven_seg_2         ; bcd2seven_seg_decoder         ; work         ;
+;    |bcd2seven_seg_decoder:u_bcd2seven_seg_3|         ; 7 (7)               ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |vjtag_demo_top|bcd2seven_seg_decoder:u_bcd2seven_seg_3         ; bcd2seven_seg_decoder         ; work         ;
+;    |bin2bcd_decoder_double_dabble:u_bin2bcd_decoder| ; 62 (62)             ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |vjtag_demo_top|bin2bcd_decoder_double_dabble:u_bin2bcd_decoder ; bin2bcd_decoder_double_dabble ; work         ;
++------------------------------------------------------+---------------------+---------------------------+-------------------+------------+------+--------------+-----------------------------------------------------------------+-------------------------------+--------------+
+Note: For table entries with two numbers listed, the numbers in parentheses indicate the number of resources of the given type used by the specific entity alone. The numbers listed outside of parentheses indicate the total resources of the given type used by the specific entity and all of its sub-entities in the hierarchy.
+
+
++--------------------------------------------------------------------------------------------+
+; Registers Removed During Synthesis                                                         ;
++-----------------------------------------------------+--------------------------------------+
+; Register name                                       ; Reason for Removal                   ;
++-----------------------------------------------------+--------------------------------------+
+; vjtag_interface:u_vjtag_interface|addr_out[2]       ; Stuck at GND due to stuck port clock ;
+; vjtag_interface:u_vjtag_interface|DR_ADDR[0..31]    ; Stuck at GND due to stuck port clock ;
+; vjtag_interface:u_vjtag_interface|DR1[1..15]        ; Stuck at GND due to stuck port clock ;
+; vjtag_interface:u_vjtag_interface|addr_out[1]       ; Stuck at GND due to stuck port clock ;
+; scratchpad[1..15]                                   ; Lost fanout                          ;
+; we_sync[0..2]                                       ; Lost fanout                          ;
+; vjtag_interface:u_vjtag_interface|DR1[0]            ; Stuck at GND due to stuck port clock ;
+; vjtag_interface:u_vjtag_interface|DR2[1..15]        ; Stuck at GND due to stuck port clock ;
+; vjtag_interface:u_vjtag_interface|addr_out[0]       ; Stuck at GND due to stuck port clock ;
+; vjtag_interface:u_vjtag_interface|jtag_write_toggle ; Stuck at GND due to stuck port clock ;
+; vjtag_interface:u_vjtag_interface|addr_out[3..31]   ; Stuck at GND due to stuck port clock ;
+; vjtag_interface:u_vjtag_interface|data_out[0..15]   ; Stuck at GND due to stuck port clock ;
+; Total Number of Removed Registers = 130             ;                                      ;
++-----------------------------------------------------+--------------------------------------+
+
+
++---------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; Removed Registers Triggering Further Register Optimizations                                                                                                   ;
++-----------------------------------------------+-------------------------+-------------------------------------------------------------------------------------+
+; Register name                                 ; Reason for Removal      ; Registers Removed due to This Register                                              ;
++-----------------------------------------------+-------------------------+-------------------------------------------------------------------------------------+
+; vjtag_interface:u_vjtag_interface|DR_ADDR[31] ; Stuck at GND            ; vjtag_interface:u_vjtag_interface|DR_ADDR[30],                                      ;
+;                                               ; due to stuck port clock ; vjtag_interface:u_vjtag_interface|DR_ADDR[29],                                      ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[28],                                      ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[27],                                      ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[26],                                      ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[25],                                      ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[24],                                      ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[23],                                      ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[22],                                      ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[21],                                      ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[20],                                      ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[19],                                      ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[18],                                      ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[17],                                      ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[16],                                      ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[15],                                      ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[14],                                      ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[13],                                      ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[12],                                      ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[11],                                      ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[10],                                      ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[9],                                       ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[8],                                       ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[7],                                       ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[6],                                       ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[5],                                       ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[4],                                       ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[3],                                       ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[2],                                       ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[1],                                       ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[0],                                       ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[1],                                      ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[0],                                      ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[3],                                      ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[4],                                      ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[5],                                      ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[6],                                      ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[7],                                      ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[8],                                      ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[9],                                      ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[10],                                     ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[11],                                     ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[12],                                     ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[13],                                     ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[14],                                     ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[15],                                     ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[16],                                     ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[17],                                     ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[18],                                     ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[19],                                     ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[20],                                     ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[21],                                     ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[22],                                     ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[23],                                     ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[24],                                     ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[25],                                     ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[26],                                     ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[27],                                     ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[28],                                     ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[29],                                     ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[30],                                     ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[31]                                      ;
+; vjtag_interface:u_vjtag_interface|DR1[15]     ; Stuck at GND            ; vjtag_interface:u_vjtag_interface|DR1[14],                                          ;
+;                                               ; due to stuck port clock ; vjtag_interface:u_vjtag_interface|DR1[13],                                          ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR1[12],                                          ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR1[11],                                          ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR1[10],                                          ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR1[9], vjtag_interface:u_vjtag_interface|DR1[8], ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR1[7], vjtag_interface:u_vjtag_interface|DR1[6], ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR1[5], vjtag_interface:u_vjtag_interface|DR1[4], ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR1[3], vjtag_interface:u_vjtag_interface|DR1[2], ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR1[1], vjtag_interface:u_vjtag_interface|DR1[0], ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|data_out[0],                                      ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|data_out[1],                                      ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|data_out[2],                                      ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|data_out[3],                                      ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|data_out[4],                                      ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|data_out[5],                                      ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|data_out[6],                                      ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|data_out[7],                                      ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|data_out[8],                                      ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|data_out[9],                                      ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|data_out[10],                                     ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|data_out[11],                                     ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|data_out[12],                                     ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|data_out[13],                                     ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|data_out[14],                                     ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|data_out[15]                                      ;
+; vjtag_interface:u_vjtag_interface|addr_out[2] ; Stuck at GND            ; scratchpad[13], we_sync[2], we_sync[1], we_sync[0],                                 ;
+;                                               ; due to stuck port clock ; vjtag_interface:u_vjtag_interface|DR2[15],                                          ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR2[14],                                          ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR2[13],                                          ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR2[12],                                          ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR2[11],                                          ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR2[10],                                          ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR2[9], vjtag_interface:u_vjtag_interface|DR2[8], ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR2[7], vjtag_interface:u_vjtag_interface|DR2[6], ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR2[5], vjtag_interface:u_vjtag_interface|DR2[4], ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR2[3], vjtag_interface:u_vjtag_interface|DR2[2], ;
+;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR2[1]                                            ;
++-----------------------------------------------+-------------------------+-------------------------------------------------------------------------------------+
+
+
++------------------------------------------------------+
+; General Register Statistics                          ;
++----------------------------------------------+-------+
+; Statistic                                    ; Value ;
++----------------------------------------------+-------+
+; Total registers                              ; 45    ;
+; Number of registers using Synchronous Clear  ; 42    ;
+; Number of registers using Synchronous Load   ; 0     ;
+; Number of registers using Asynchronous Clear ; 45    ;
+; Number of registers using Asynchronous Load  ; 0     ;
+; Number of registers using Clock Enable       ; 16    ;
+; Number of registers using Preset             ; 0     ;
++----------------------------------------------+-------+
+
+
++-------------------------------------------------------------------------------------------------------------------------------------------+
+; Multiplexer Restructuring Statistics (Restructuring Performed)                                                                            ;
++--------------------+-----------+---------------+----------------------+------------------------+------------+-----------------------------+
+; Multiplexer Inputs ; Bus Width ; Baseline Area ; Area if Restructured ; Saving if Restructured ; Registered ; Example Multiplexer Output  ;
++--------------------+-----------+---------------+----------------------+------------------------+------------+-----------------------------+
+; 4:1                ; 16 bits   ; 32 LEs        ; 0 LEs                ; 32 LEs                 ; Yes        ; |vjtag_demo_top|counter[14] ;
++--------------------+-----------+---------------+----------------------+------------------------+------------+-----------------------------+
+
+
++----------------------------------------------------------------------------------------------+
+; Parameter Settings for User Entity Instance: bin2bcd_decoder_double_dabble:u_bin2bcd_decoder ;
++----------------+-------+---------------------------------------------------------------------+
+; Parameter Name ; Value ; Type                                                                ;
++----------------+-------+---------------------------------------------------------------------+
+; BIN_WIDTH      ; 16    ; Signed Integer                                                      ;
+; NUM_DIGITS     ; 4     ; Signed Integer                                                      ;
++----------------+-------+---------------------------------------------------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++--------------------------------------------------------------------------------+
+; Parameter Settings for User Entity Instance: vjtag_interface:u_vjtag_interface ;
++----------------+-------+-------------------------------------------------------+
+; Parameter Name ; Value ; Type                                                  ;
++----------------+-------+-------------------------------------------------------+
+; AW             ; 32    ; Signed Integer                                        ;
+; DW             ; 16    ; Signed Integer                                        ;
++----------------+-------+-------------------------------------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++----------------------------------------------------------------------------------------------------------------------------+
+; Port Connectivity Checks: "vjtag_interface:u_vjtag_interface"                                                              ;
++------------------+--------+----------+-------------------------------------------------------------------------------------+
+; Port             ; Type   ; Severity ; Details                                                                             ;
++------------------+--------+----------+-------------------------------------------------------------------------------------+
+; debug_dr1        ; Output ; Info     ; Explicitly unconnected                                                              ;
+; debug_dr2[15..8] ; Output ; Info     ; Connected to dangling logic. Logic that only feeds a dangling port will be removed. ;
+; debug_dr2[0]     ; Output ; Info     ; Connected to dangling logic. Logic that only feeds a dangling port will be removed. ;
++------------------+--------+----------+-------------------------------------------------------------------------------------+
+
+
++-----------------------------------------------------------------+
+; Port Connectivity Checks: "vjtag:u_vjtag"                       ;
++--------------------+--------+----------+------------------------+
+; Port               ; Type   ; Severity ; Details                ;
++--------------------+--------+----------+------------------------+
+; ir_out             ; Input  ; Info     ; Explicitly unconnected ;
+; virtual_state_e1dr ; Output ; Info     ; Explicitly unconnected ;
+; virtual_state_pdr  ; Output ; Info     ; Explicitly unconnected ;
+; virtual_state_e2dr ; Output ; Info     ; Explicitly unconnected ;
+; virtual_state_cir  ; Output ; Info     ; Explicitly unconnected ;
+; virtual_state_uir  ; Output ; Info     ; Explicitly unconnected ;
++--------------------+--------+----------+------------------------+
+
+
++-----------------------------------------------------+
+; Post-Synthesis Netlist Statistics for Top Partition ;
++-----------------------+-----------------------------+
+; Type                  ; Count                       ;
++-----------------------+-----------------------------+
+; arriav_ff             ; 45                          ;
+;     CLR               ; 3                           ;
+;     CLR SCLR          ; 26                          ;
+;     ENA CLR SCLR      ; 16                          ;
+; arriav_lcell_comb     ; 146                         ;
+;     arith             ; 42                          ;
+;         1 data inputs ; 27                          ;
+;         5 data inputs ; 15                          ;
+;     normal            ; 104                         ;
+;         0 data inputs ; 1                           ;
+;         1 data inputs ; 6                           ;
+;         3 data inputs ; 1                           ;
+;         4 data inputs ; 38                          ;
+;         5 data inputs ; 16                          ;
+;         6 data inputs ; 42                          ;
+; boundary_port         ; 53                          ;
+;                       ;                             ;
+; Max LUT depth         ; 8.00                        ;
+; Average LUT depth     ; 4.59                        ;
++-----------------------+-----------------------------+
+
+
++-------------------------------+
+; Elapsed Time Per Partition    ;
++----------------+--------------+
+; Partition Name ; Elapsed Time ;
++----------------+--------------+
+; Top            ; 00:00:02     ;
++----------------+--------------+
+
+
++-------------------------------+
+; Analysis & Synthesis Messages ;
++-------------------------------+
+Info: *******************************************************************
+Info: Running Quartus Prime Analysis & Synthesis
+    Info: Version 20.1.1 Build 720 11/11/2020 Patches 1.02i SJ Lite Edition
+    Info: Processing started: Mon Oct 19 08:29:06 2026
+Info: Command: quartus_map --read_settings_files=on --write_settings_files=off vjtag_demo_top -c vjtag_demo_top
+Warning (18236): Number of processors has not been specified which may cause overloading on shared machines.  Set the global assignment NUM_PARALLEL_PROCESSORS in your QSF to an appropriate value for best performance.
+Info (20030): Parallel compilation is enabled and will use 16 of the 20 processors detected
+Info (12021): Found 1 design units, including 1 entities, in source file vjtag/synthesis/vjtag.v
+    Info (12023): Found entity 1: vjtag File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag/synthesis/vjtag.v Line: 6
+Info (12021): Found 1 design units, including 0 entities, in source file /group1_ce3201_s2_g1_2026/sprint3/blocks/bin2bcd/bin2bcd_pkg.sv
+    Info (12022): Found design unit 1: bin2bcd_pkg (SystemVerilog) File: C:/group1_ce3201_s2_g1_2026/sprint3/blocks/bin2bcd/bin2bcd_pkg.sv Line: 1
+Info (12021): Found 1 design units, including 1 entities, in source file /group1_ce3201_s2_g1_2026/sprint3/blocks/bin2bcd/bin2bcd_decoder_double_dabble.sv
+    Info (12023): Found entity 1: bin2bcd_decoder_double_dabble File: C:/group1_ce3201_s2_g1_2026/sprint3/blocks/bin2bcd/bin2bcd_decoder_double_dabble.sv Line: 7
+Info (12021): Found 1 design units, including 1 entities, in source file /group1_ce3201_s2_g1_2026/sprint3/blocks/bcd2seven/bcd2seven_seg_decoder.sv
+    Info (12023): Found entity 1: bcd2seven_seg_decoder File: C:/group1_ce3201_s2_g1_2026/sprint3/blocks/bcd2seven/bcd2seven_seg_decoder.sv Line: 1
+Info (12021): Found 1 design units, including 0 entities, in source file /group1_ce3201_s2_g1_2026/sprint3/blocks/bcd2seven/bcd2seven_seg_pkg.sv
+    Info (12022): Found design unit 1: bcd2seven_seg_pkg (SystemVerilog) File: C:/group1_ce3201_s2_g1_2026/sprint3/blocks/bcd2seven/bcd2seven_seg_pkg.sv Line: 1
+Info (12021): Found 1 design units, including 1 entities, in source file /group1_ce3201_s2_g1_2026/sprint3/blocks/vjtag_interface/vjtag_interface.sv
+    Info (12023): Found entity 1: vjtag_interface File: C:/group1_ce3201_s2_g1_2026/sprint3/blocks/vjtag_interface/vjtag_interface.sv Line: 1
+Info (12021): Found 1 design units, including 1 entities, in source file vjtag_demo_top.sv
+    Info (12023): Found entity 1: vjtag_demo_top File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 3
+Info (12021): Found 1 design units, including 1 entities, in source file /group1_ce3201_s2_g1_2026/sprint3/src/bus_arbiter.sv
+    Info (12023): Found entity 1: bus_arbiter File: C:/group1_ce3201_s2_g1_2026/sprint3/src/bus_arbiter.sv Line: 1
+Info (12021): Found 1 design units, including 1 entities, in source file /group1_ce3201_s2_g1_2026/sprint3/src/control_regs.sv
+    Info (12023): Found entity 1: control_regs File: C:/group1_ce3201_s2_g1_2026/sprint3/src/control_regs.sv Line: 1
+Info (12021): Found 1 design units, including 1 entities, in source file /group1_ce3201_s2_g1_2026/sprint3/src/custom_logic.sv
+    Info (12023): Found entity 1: custom_logic File: C:/group1_ce3201_s2_g1_2026/sprint3/src/custom_logic.sv Line: 1
+Info (12021): Found 1 design units, including 1 entities, in source file /group1_ce3201_s2_g1_2026/sprint3/src/hw_timer.sv
+    Info (12023): Found entity 1: hw_timer File: C:/group1_ce3201_s2_g1_2026/sprint3/src/hw_timer.sv Line: 1
+Info (12021): Found 1 design units, including 1 entities, in source file /group1_ce3201_s2_g1_2026/sprint3/src/led_hex_driver.sv
+    Info (12023): Found entity 1: led_hex_driver File: C:/group1_ce3201_s2_g1_2026/sprint3/src/led_hex_driver.sv Line: 1
+Info (12021): Found 1 design units, including 1 entities, in source file /group1_ce3201_s2_g1_2026/sprint3/src/mmio_router.sv
+    Info (12023): Found entity 1: mmio_router File: C:/group1_ce3201_s2_g1_2026/sprint3/src/mmio_router.sv Line: 1
+Info (12021): Found 1 design units, including 1 entities, in source file /group1_ce3201_s2_g1_2026/sprint3/src/ram_128kb.sv
+    Info (12023): Found entity 1: ram_128kb File: C:/group1_ce3201_s2_g1_2026/sprint3/src/ram_128kb.sv Line: 1
+Info (12021): Found 1 design units, including 1 entities, in source file /group1_ce3201_s2_g1_2026/sprint3/src/regfile_32.sv
+    Info (12023): Found entity 1: regfile_32 File: C:/group1_ce3201_s2_g1_2026/sprint3/src/regfile_32.sv Line: 1
+Info (12021): Found 1 design units, including 1 entities, in source file /group1_ce3201_s2_g1_2026/sprint3/src/register_nb.sv
+    Info (12023): Found entity 1: register_nb File: C:/group1_ce3201_s2_g1_2026/sprint3/src/register_nb.sv Line: 1
+Info (12021): Found 1 design units, including 1 entities, in source file /group1_ce3201_s2_g1_2026/sprint3/src/top_level.sv
+    Info (12023): Found entity 1: top_level File: C:/group1_ce3201_s2_g1_2026/sprint3/src/top_level.sv Line: 1
+Info (12021): Found 1 design units, including 1 entities, in source file /group1_ce3201_s2_g1_2026/sprint3/src/vjtag_stub.sv
+    Info (12023): Found entity 1: vjtag File: C:/group1_ce3201_s2_g1_2026/sprint3/src/vjtag_stub.sv Line: 2
+Info (12021): Found 1 design units, including 1 entities, in source file /group1_ce3201_s2_g1_2026/sprint3/src/vjtag_bus_bridge.sv
+    Info (12023): Found entity 1: vjtag_bus_bridge File: C:/group1_ce3201_s2_g1_2026/sprint3/src/vjtag_bus_bridge.sv Line: 1
+Info (12021): Found 1 design units, including 0 entities, in source file /group1_ce3201_s2_g1_2026/sprint1/src/alu_types_pkg.sv
+    Info (12022): Found design unit 1: alu_types_pkg (SystemVerilog) File: C:/group1_ce3201_s2_g1_2026/sprint1/src/alu_types_pkg.sv Line: 1
+Info (12021): Found 1 design units, including 1 entities, in source file /group1_ce3201_s2_g1_2026/sprint1/src/alu.sv
+    Info (12023): Found entity 1: alu File: C:/group1_ce3201_s2_g1_2026/sprint1/src/alu.sv Line: 1
+Info (12127): Elaborating entity "vjtag_demo_top" for the top level hierarchy
+Warning (10762): Verilog HDL Case Statement warning at vjtag_demo_top.sv(71): can't check case statement for completeness because the case expression has too many possible states File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 71
+Info (12128): Elaborating entity "bin2bcd_decoder_double_dabble" for hierarchy "bin2bcd_decoder_double_dabble:u_bin2bcd_decoder" File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 93
+Warning (10230): Verilog HDL assignment warning at bin2bcd_decoder_double_dabble.sv(24): truncated value with size 16 to match size of target (4) File: C:/group1_ce3201_s2_g1_2026/sprint3/blocks/bin2bcd/bin2bcd_decoder_double_dabble.sv Line: 24
+Info (12128): Elaborating entity "vjtag" for hierarchy "vjtag:u_vjtag" File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 109
+Warning (10034): Output port "ir_in" at vjtag_stub.sv(5) has no driver File: C:/group1_ce3201_s2_g1_2026/sprint3/src/vjtag_stub.sv Line: 5
+Warning (10034): Output port "tdi" at vjtag_stub.sv(3) has no driver File: C:/group1_ce3201_s2_g1_2026/sprint3/src/vjtag_stub.sv Line: 3
+Warning (10034): Output port "virtual_state_cdr" at vjtag_stub.sv(7) has no driver File: C:/group1_ce3201_s2_g1_2026/sprint3/src/vjtag_stub.sv Line: 7
+Warning (10034): Output port "virtual_state_sdr" at vjtag_stub.sv(8) has no driver File: C:/group1_ce3201_s2_g1_2026/sprint3/src/vjtag_stub.sv Line: 8
+Warning (10034): Output port "virtual_state_e1dr" at vjtag_stub.sv(9) has no driver File: C:/group1_ce3201_s2_g1_2026/sprint3/src/vjtag_stub.sv Line: 9
+Warning (10034): Output port "virtual_state_pdr" at vjtag_stub.sv(10) has no driver File: C:/group1_ce3201_s2_g1_2026/sprint3/src/vjtag_stub.sv Line: 10
+Warning (10034): Output port "virtual_state_e2dr" at vjtag_stub.sv(11) has no driver File: C:/group1_ce3201_s2_g1_2026/sprint3/src/vjtag_stub.sv Line: 11
+Warning (10034): Output port "virtual_state_udr" at vjtag_stub.sv(12) has no driver File: C:/group1_ce3201_s2_g1_2026/sprint3/src/vjtag_stub.sv Line: 12
+Warning (10034): Output port "virtual_state_cir" at vjtag_stub.sv(13) has no driver File: C:/group1_ce3201_s2_g1_2026/sprint3/src/vjtag_stub.sv Line: 13
+Warning (10034): Output port "virtual_state_uir" at vjtag_stub.sv(14) has no driver File: C:/group1_ce3201_s2_g1_2026/sprint3/src/vjtag_stub.sv Line: 14
+Warning (10034): Output port "tck" at vjtag_stub.sv(16) has no driver File: C:/group1_ce3201_s2_g1_2026/sprint3/src/vjtag_stub.sv Line: 16
+Info (12128): Elaborating entity "vjtag_interface" for hierarchy "vjtag_interface:u_vjtag_interface" File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 129
+Info (12128): Elaborating entity "bcd2seven_seg_decoder" for hierarchy "bcd2seven_seg_decoder:u_bcd2seven_seg_0" File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 134
+Warning (13024): Output pins are stuck at VCC or GND
+    Warning (13410): Pin "LEDR[1]" is stuck at GND File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 5
+    Warning (13410): Pin "LEDR[2]" is stuck at GND File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 5
+    Warning (13410): Pin "LEDR[3]" is stuck at GND File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 5
+    Warning (13410): Pin "LEDR[4]" is stuck at GND File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 5
+    Warning (13410): Pin "LEDR[5]" is stuck at GND File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 5
+    Warning (13410): Pin "LEDR[6]" is stuck at GND File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 5
+    Warning (13410): Pin "LEDR[7]" is stuck at GND File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 5
+    Warning (13410): Pin "LEDR[8]" is stuck at GND File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 5
+    Warning (13410): Pin "LEDR[9]" is stuck at GND File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 5
+Info (286030): Timing-Driven Synthesis is running
+Info (17049): 18 registers lost all their fanouts during netlist optimizations.
+Warning (20013): Ignored 15 assignments for entity "sld_virtual_jtag" -- entity does not exist in design
+Info (16010): Generating hard_block partition "hard_block:auto_generated_inst"
+    Info (16011): Adding 0 node(s), including 0 DDIO, 0 PLL, 0 transceiver and 0 LCELL
+Warning (21074): Design contains 9 input pin(s) that do not drive logic
+    Warning (15610): No output dependent on input pin "SW[1]" File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 7
+    Warning (15610): No output dependent on input pin "SW[2]" File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 7
+    Warning (15610): No output dependent on input pin "SW[3]" File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 7
+    Warning (15610): No output dependent on input pin "SW[4]" File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 7
+    Warning (15610): No output dependent on input pin "SW[5]" File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 7
+    Warning (15610): No output dependent on input pin "SW[6]" File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 7
+    Warning (15610): No output dependent on input pin "SW[7]" File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 7
+    Warning (15610): No output dependent on input pin "SW[8]" File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 7
+    Warning (15610): No output dependent on input pin "SW[9]" File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 7
+Info (21057): Implemented 195 device resources after synthesis - the final resource count might be different
+    Info (21058): Implemented 15 input pins
+    Info (21059): Implemented 38 output pins
+    Info (21061): Implemented 142 logic cells
+Info: Quartus Prime Analysis & Synthesis was successful. 0 errors, 35 warnings
+    Info: Peak virtual memory: 2102046 megabytes
+    Info: Processing ended: Mon Oct 19 08:29:14 2026
+    Info: Elapsed time: 00:00:08
+    Info: Total CPU time (on all processors): 00:00:14
+
+
