@@ -1,5 +1,5 @@
 Analysis & Synthesis report for vjtag_demo_top
-Mon Oct 19 08:29:14 2026
+Tue Oct 20 13:23:03 2026
 Quartus Prime Version 20.1.1 Build 720 11/11/2020 Patches 1.02i SJ Lite Edition
 
 
@@ -13,17 +13,67 @@ Quartus Prime Version 20.1.1 Build 720 11/11/2020 Patches 1.02i SJ Lite Edition
   5. Analysis & Synthesis Source Files Read
   6. Analysis & Synthesis Resource Usage Summary
   7. Analysis & Synthesis Resource Utilization by Entity
-  8. Registers Removed During Synthesis
-  9. Removed Registers Triggering Further Register Optimizations
- 10. General Register Statistics
- 11. Multiplexer Restructuring Statistics (Restructuring Performed)
- 12. Parameter Settings for User Entity Instance: bin2bcd_decoder_double_dabble:u_bin2bcd_decoder
- 13. Parameter Settings for User Entity Instance: vjtag_interface:u_vjtag_interface
- 14. Port Connectivity Checks: "vjtag_interface:u_vjtag_interface"
- 15. Port Connectivity Checks: "vjtag:u_vjtag"
- 16. Post-Synthesis Netlist Statistics for Top Partition
- 17. Elapsed Time Per Partition
- 18. Analysis & Synthesis Messages
+  8. Analysis & Synthesis RAM Summary
+  9. Analysis & Synthesis IP Cores Summary
+ 10. State Machine - |top_level|custom_logic:u_custom|state
+ 11. Registers Removed During Synthesis
+ 12. General Register Statistics
+ 13. Inverted Register Statistics
+ 14. Registers Packed Into Inferred Megafunctions
+ 15. Multiplexer Restructuring Statistics (Restructuring Performed)
+ 16. Source assignments for ram_128kb:u_ram|altsyncram:mem_rtl_0|altsyncram_fdp1:auto_generated
+ 17. Parameter Settings for User Entity Instance: vjtag:u_vjtag|sld_virtual_jtag:virtual_jtag_0
+ 18. Parameter Settings for User Entity Instance: vjtag_interface:u_vjtag_interface
+ 19. Parameter Settings for User Entity Instance: bus_arbiter:u_arbiter
+ 20. Parameter Settings for User Entity Instance: mmio_router:u_router
+ 21. Parameter Settings for User Entity Instance: ram_128kb:u_ram
+ 22. Parameter Settings for User Entity Instance: regfile_32:u_regfile
+ 23. Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[1].u_reg
+ 24. Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[2].u_reg
+ 25. Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[3].u_reg
+ 26. Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[4].u_reg
+ 27. Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[5].u_reg
+ 28. Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[6].u_reg
+ 29. Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[7].u_reg
+ 30. Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[8].u_reg
+ 31. Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[9].u_reg
+ 32. Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[10].u_reg
+ 33. Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[11].u_reg
+ 34. Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[12].u_reg
+ 35. Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[13].u_reg
+ 36. Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[14].u_reg
+ 37. Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[15].u_reg
+ 38. Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[16].u_reg
+ 39. Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[17].u_reg
+ 40. Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[18].u_reg
+ 41. Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[19].u_reg
+ 42. Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[20].u_reg
+ 43. Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[21].u_reg
+ 44. Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[22].u_reg
+ 45. Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[23].u_reg
+ 46. Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[24].u_reg
+ 47. Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[25].u_reg
+ 48. Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[26].u_reg
+ 49. Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[27].u_reg
+ 50. Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[28].u_reg
+ 51. Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[29].u_reg
+ 52. Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[30].u_reg
+ 53. Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[31].u_reg
+ 54. Parameter Settings for User Entity Instance: alu:u_alu
+ 55. Parameter Settings for User Entity Instance: hw_timer:u_timer
+ 56. Parameter Settings for User Entity Instance: custom_logic:u_custom
+ 57. Parameter Settings for Inferred Entity Instance: ram_128kb:u_ram|altsyncram:mem_rtl_0
+ 58. altsyncram Parameter Settings by Entity Instance
+ 59. Port Connectivity Checks: "hw_timer:u_timer"
+ 60. Port Connectivity Checks: "control_regs:u_ctrl"
+ 61. Port Connectivity Checks: "ram_128kb:u_ram"
+ 62. Port Connectivity Checks: "vjtag_interface:u_vjtag_interface"
+ 63. Port Connectivity Checks: "vjtag:u_vjtag|sld_virtual_jtag:virtual_jtag_0"
+ 64. Port Connectivity Checks: "vjtag:u_vjtag"
+ 65. Virtual JTAG Settings
+ 66. Post-Synthesis Netlist Statistics for Top Partition
+ 67. Elapsed Time Per Partition
+ 68. Analysis & Synthesis Messages
 
 
 
@@ -50,16 +100,16 @@ https://fpgasoftware.intel.com/eula.
 +---------------------------------------------------------------------------------------------+
 ; Analysis & Synthesis Summary                                                                ;
 +---------------------------------+-----------------------------------------------------------+
-; Analysis & Synthesis Status     ; Successful - Mon Oct 19 08:29:14 2026                     ;
+; Analysis & Synthesis Status     ; Successful - Tue Oct 20 13:23:03 2026                     ;
 ; Quartus Prime Version           ; 20.1.1 Build 720 11/11/2020 Patches 1.02i SJ Lite Edition ;
 ; Revision Name                   ; vjtag_demo_top                                            ;
-; Top-level Entity Name           ; vjtag_demo_top                                            ;
+; Top-level Entity Name           ; top_level                                                 ;
 ; Family                          ; Cyclone V                                                 ;
 ; Logic utilization (in ALMs)     ; N/A                                                       ;
-; Total registers                 ; 45                                                        ;
-; Total pins                      ; 53                                                        ;
+; Total registers                 ; 1550                                                      ;
+; Total pins                      ; 67                                                        ;
 ; Total virtual pins              ; 0                                                         ;
-; Total block memory bits         ; 0                                                         ;
+; Total block memory bits         ; 1,048,576                                                 ;
 ; Total DSP Blocks                ; 0                                                         ;
 ; Total HSSI RX PCSs              ; 0                                                         ;
 ; Total HSSI PMA RX Deserializers ; 0                                                         ;
@@ -76,7 +126,7 @@ https://fpgasoftware.intel.com/eula.
 ; Option                                                                          ; Setting            ; Default Value      ;
 +---------------------------------------------------------------------------------+--------------------+--------------------+
 ; Device                                                                          ; 5CSXFC6D6F31C6     ;                    ;
-; Top-level entity name                                                           ; vjtag_demo_top     ; vjtag_demo_top     ;
+; Top-level entity name                                                           ; top_level          ; vjtag_demo_top     ;
 ; Family name                                                                     ; Cyclone V          ; Cyclone V          ;
 ; Use smart compilation                                                           ; Off                ; Off                ;
 ; Enable parallel Assembler and Timing Analyzer during compilation                ; On                 ; On                 ;
@@ -170,24 +220,63 @@ https://fpgasoftware.intel.com/eula.
 ;                            ;             ;
 ; Usage by Processor         ; % Time Used ;
 ;     Processor 1            ; 100.0%      ;
-;     Processors 2-16        ;   0.0%      ;
+;     Processor 2            ;   0.0%      ;
+;     Processor 3            ;   0.0%      ;
+;     Processor 4            ;   0.0%      ;
+;     Processor 5            ;   0.0%      ;
+;     Processor 6            ;   0.0%      ;
+;     Processors 7-16        ;   0.0%      ;
 +----------------------------+-------------+
 
 
-+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-; Analysis & Synthesis Source Files Read                                                                                                                                                              ;
-+----------------------------------------------------+-----------------+------------------------------+-------------------------------------------------------------------------------------+---------+
-; File Name with User-Entered Path                   ; Used in Netlist ; File Type                    ; File Name with Absolute Path                                                        ; Library ;
-+----------------------------------------------------+-----------------+------------------------------+-------------------------------------------------------------------------------------+---------+
-; vjtag/synthesis/vjtag.v                            ; yes             ; User Verilog HDL File        ; C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag/synthesis/vjtag.v                 ; vjtag   ;
-; ../blocks/bin2bcd/bin2bcd_pkg.sv                   ; yes             ; User SystemVerilog HDL File  ; C:/group1_ce3201_s2_g1_2026/sprint3/blocks/bin2bcd/bin2bcd_pkg.sv                   ;         ;
-; ../blocks/bin2bcd/bin2bcd_decoder_double_dabble.sv ; yes             ; User SystemVerilog HDL File  ; C:/group1_ce3201_s2_g1_2026/sprint3/blocks/bin2bcd/bin2bcd_decoder_double_dabble.sv ;         ;
-; ../blocks/bcd2seven/bcd2seven_seg_decoder.sv       ; yes             ; User SystemVerilog HDL File  ; C:/group1_ce3201_s2_g1_2026/sprint3/blocks/bcd2seven/bcd2seven_seg_decoder.sv       ;         ;
-; ../blocks/bcd2seven/bcd2seven_seg_pkg.sv           ; yes             ; User SystemVerilog HDL File  ; C:/group1_ce3201_s2_g1_2026/sprint3/blocks/bcd2seven/bcd2seven_seg_pkg.sv           ;         ;
-; ../blocks/vjtag_interface/vjtag_interface.sv       ; yes             ; User SystemVerilog HDL File  ; C:/group1_ce3201_s2_g1_2026/sprint3/blocks/vjtag_interface/vjtag_interface.sv       ;         ;
-; vjtag_demo_top.sv                                  ; yes             ; User SystemVerilog HDL File  ; C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv                       ;         ;
-; ../src/vjtag_stub.sv                               ; yes             ; User SystemVerilog HDL File  ; C:/group1_ce3201_s2_g1_2026/sprint3/src/vjtag_stub.sv                               ;         ;
-+----------------------------------------------------+-----------------+------------------------------+-------------------------------------------------------------------------------------+---------+
++--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; Analysis & Synthesis Source Files Read                                                                                                                                                                                                                             ;
++--------------------------------------------------------------------+-----------------+----------------------------------------------+----------------------------------------------------------------------------------------------------------------+-------------+
+; File Name with User-Entered Path                                   ; Used in Netlist ; File Type                                    ; File Name with Absolute Path                                                                                   ; Library     ;
++--------------------------------------------------------------------+-----------------+----------------------------------------------+----------------------------------------------------------------------------------------------------------------+-------------+
+; vjtag/synthesis/vjtag.v                                            ; yes             ; User Verilog HDL File                        ; C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag/synthesis/vjtag.v                                            ; vjtag       ;
+; ../blocks/bcd2seven/bcd2seven_seg_decoder.sv                       ; yes             ; User SystemVerilog HDL File                  ; C:/group1_ce3201_s2_g1_2026/sprint3/blocks/bcd2seven/bcd2seven_seg_decoder.sv                                  ;             ;
+; ../blocks/bcd2seven/bcd2seven_seg_pkg.sv                           ; yes             ; User SystemVerilog HDL File                  ; C:/group1_ce3201_s2_g1_2026/sprint3/blocks/bcd2seven/bcd2seven_seg_pkg.sv                                      ;             ;
+; ../blocks/vjtag_interface/vjtag_interface.sv                       ; yes             ; User SystemVerilog HDL File                  ; C:/group1_ce3201_s2_g1_2026/sprint3/blocks/vjtag_interface/vjtag_interface.sv                                  ;             ;
+; ../../sprint1/src/alu_types_pkg.sv                                 ; yes             ; User SystemVerilog HDL File                  ; C:/group1_ce3201_s2_g1_2026/sprint1/src/alu_types_pkg.sv                                                       ;             ;
+; ../../sprint1/src/alu.sv                                           ; yes             ; User SystemVerilog HDL File                  ; C:/group1_ce3201_s2_g1_2026/sprint1/src/alu.sv                                                                 ;             ;
+; ../src/bus_arbiter.sv                                              ; yes             ; User SystemVerilog HDL File                  ; C:/group1_ce3201_s2_g1_2026/sprint3/src/bus_arbiter.sv                                                         ;             ;
+; ../src/control_regs.sv                                             ; yes             ; User SystemVerilog HDL File                  ; C:/group1_ce3201_s2_g1_2026/sprint3/src/control_regs.sv                                                        ;             ;
+; ../src/custom_logic.sv                                             ; yes             ; User SystemVerilog HDL File                  ; C:/group1_ce3201_s2_g1_2026/sprint3/src/custom_logic.sv                                                        ;             ;
+; ../src/hw_timer.sv                                                 ; yes             ; User SystemVerilog HDL File                  ; C:/group1_ce3201_s2_g1_2026/sprint3/src/hw_timer.sv                                                            ;             ;
+; ../src/led_hex_driver.sv                                           ; yes             ; User SystemVerilog HDL File                  ; C:/group1_ce3201_s2_g1_2026/sprint3/src/led_hex_driver.sv                                                      ;             ;
+; ../src/mmio_router.sv                                              ; yes             ; User SystemVerilog HDL File                  ; C:/group1_ce3201_s2_g1_2026/sprint3/src/mmio_router.sv                                                         ;             ;
+; ../src/ram_128kb.sv                                                ; yes             ; User SystemVerilog HDL File                  ; C:/group1_ce3201_s2_g1_2026/sprint3/src/ram_128kb.sv                                                           ;             ;
+; ../src/regfile_32.sv                                               ; yes             ; User SystemVerilog HDL File                  ; C:/group1_ce3201_s2_g1_2026/sprint3/src/regfile_32.sv                                                          ;             ;
+; ../src/register_nb.sv                                              ; yes             ; User SystemVerilog HDL File                  ; C:/group1_ce3201_s2_g1_2026/sprint3/src/register_nb.sv                                                         ;             ;
+; ../src/top_level.sv                                                ; yes             ; User SystemVerilog HDL File                  ; C:/group1_ce3201_s2_g1_2026/sprint3/src/top_level.sv                                                           ;             ;
+; ../src/vjtag_bus_bridge.sv                                         ; yes             ; User SystemVerilog HDL File                  ; C:/group1_ce3201_s2_g1_2026/sprint3/src/vjtag_bus_bridge.sv                                                    ;             ;
+; sld_virtual_jtag.v                                                 ; yes             ; Megafunction                                 ; c:/intelfpga_lite/20.1/quartus/libraries/megafunctions/sld_virtual_jtag.v                                      ;             ;
+; sld_virtual_jtag_basic.v                                           ; yes             ; Megafunction                                 ; c:/intelfpga_lite/20.1/quartus/libraries/megafunctions/sld_virtual_jtag_basic.v                                ;             ;
+; sld_jtag_endpoint_adapter.vhd                                      ; yes             ; Encrypted Megafunction                       ; c:/intelfpga_lite/20.1/quartus/libraries/megafunctions/sld_jtag_endpoint_adapter.vhd                           ;             ;
+; sld_jtag_endpoint_adapter_impl.sv                                  ; yes             ; Encrypted Megafunction                       ; c:/intelfpga_lite/20.1/quartus/libraries/megafunctions/sld_jtag_endpoint_adapter_impl.sv                       ;             ;
+; sld_hub.vhd                                                        ; yes             ; Encrypted Megafunction                       ; c:/intelfpga_lite/20.1/quartus/libraries/megafunctions/sld_hub.vhd                                             ; altera_sld  ;
+; db/ip/sldf40996c6/alt_sld_fab.v                                    ; yes             ; Encrypted Auto-Found Verilog HDL File        ; C:/group1_ce3201_s2_g1_2026/sprint3/quartus/db/ip/sldf40996c6/alt_sld_fab.v                                    ; alt_sld_fab ;
+; db/ip/sldf40996c6/submodules/alt_sld_fab_alt_sld_fab.v             ; yes             ; Encrypted Auto-Found Verilog HDL File        ; C:/group1_ce3201_s2_g1_2026/sprint3/quartus/db/ip/sldf40996c6/submodules/alt_sld_fab_alt_sld_fab.v             ; alt_sld_fab ;
+; db/ip/sldf40996c6/submodules/alt_sld_fab_alt_sld_fab_ident.sv      ; yes             ; Auto-Found SystemVerilog HDL File            ; C:/group1_ce3201_s2_g1_2026/sprint3/quartus/db/ip/sldf40996c6/submodules/alt_sld_fab_alt_sld_fab_ident.sv      ; alt_sld_fab ;
+; db/ip/sldf40996c6/submodules/alt_sld_fab_alt_sld_fab_presplit.sv   ; yes             ; Encrypted Auto-Found SystemVerilog HDL File  ; C:/group1_ce3201_s2_g1_2026/sprint3/quartus/db/ip/sldf40996c6/submodules/alt_sld_fab_alt_sld_fab_presplit.sv   ; alt_sld_fab ;
+; db/ip/sldf40996c6/submodules/alt_sld_fab_alt_sld_fab_sldfabric.vhd ; yes             ; Encrypted Auto-Found VHDL File               ; C:/group1_ce3201_s2_g1_2026/sprint3/quartus/db/ip/sldf40996c6/submodules/alt_sld_fab_alt_sld_fab_sldfabric.vhd ; alt_sld_fab ;
+; db/ip/sldf40996c6/submodules/alt_sld_fab_alt_sld_fab_splitter.sv   ; yes             ; Encrypted Auto-Found SystemVerilog HDL File  ; C:/group1_ce3201_s2_g1_2026/sprint3/quartus/db/ip/sldf40996c6/submodules/alt_sld_fab_alt_sld_fab_splitter.sv   ; alt_sld_fab ;
+; sld_jtag_hub.vhd                                                   ; yes             ; Encrypted Megafunction                       ; c:/intelfpga_lite/20.1/quartus/libraries/megafunctions/sld_jtag_hub.vhd                                        ;             ;
+; sld_rom_sr.vhd                                                     ; yes             ; Encrypted Megafunction                       ; c:/intelfpga_lite/20.1/quartus/libraries/megafunctions/sld_rom_sr.vhd                                          ;             ;
+; altsyncram.tdf                                                     ; yes             ; Megafunction                                 ; c:/intelfpga_lite/20.1/quartus/libraries/megafunctions/altsyncram.tdf                                          ;             ;
+; stratix_ram_block.inc                                              ; yes             ; Megafunction                                 ; c:/intelfpga_lite/20.1/quartus/libraries/megafunctions/stratix_ram_block.inc                                   ;             ;
+; lpm_mux.inc                                                        ; yes             ; Megafunction                                 ; c:/intelfpga_lite/20.1/quartus/libraries/megafunctions/lpm_mux.inc                                             ;             ;
+; lpm_decode.inc                                                     ; yes             ; Megafunction                                 ; c:/intelfpga_lite/20.1/quartus/libraries/megafunctions/lpm_decode.inc                                          ;             ;
+; aglobal201.inc                                                     ; yes             ; Megafunction                                 ; c:/intelfpga_lite/20.1/quartus/libraries/megafunctions/aglobal201.inc                                          ;             ;
+; a_rdenreg.inc                                                      ; yes             ; Megafunction                                 ; c:/intelfpga_lite/20.1/quartus/libraries/megafunctions/a_rdenreg.inc                                           ;             ;
+; altrom.inc                                                         ; yes             ; Megafunction                                 ; c:/intelfpga_lite/20.1/quartus/libraries/megafunctions/altrom.inc                                              ;             ;
+; altram.inc                                                         ; yes             ; Megafunction                                 ; c:/intelfpga_lite/20.1/quartus/libraries/megafunctions/altram.inc                                              ;             ;
+; altdpram.inc                                                       ; yes             ; Megafunction                                 ; c:/intelfpga_lite/20.1/quartus/libraries/megafunctions/altdpram.inc                                            ;             ;
+; db/altsyncram_fdp1.tdf                                             ; yes             ; Auto-Generated Megafunction                  ; C:/group1_ce3201_s2_g1_2026/sprint3/quartus/db/altsyncram_fdp1.tdf                                             ;             ;
+; db/decode_8la.tdf                                                  ; yes             ; Auto-Generated Megafunction                  ; C:/group1_ce3201_s2_g1_2026/sprint3/quartus/db/decode_8la.tdf                                                  ;             ;
+; db/mux_5hb.tdf                                                     ; yes             ; Auto-Generated Megafunction                  ; C:/group1_ce3201_s2_g1_2026/sprint3/quartus/db/mux_5hb.tdf                                                     ;             ;
++--------------------------------------------------------------------+-----------------+----------------------------------------------+----------------------------------------------------------------------------------------------------------------+-------------+
 
 
 +--------------------------------------------------------------+
@@ -195,170 +284,156 @@ https://fpgasoftware.intel.com/eula.
 +---------------------------------------------+----------------+
 ; Resource                                    ; Usage          ;
 +---------------------------------------------+----------------+
-; Estimate of Logic utilization (ALMs needed) ; 92             ;
+; Estimate of Logic utilization (ALMs needed) ; 1123           ;
 ;                                             ;                ;
-; Combinational ALUT usage for logic          ; 141            ;
-;     -- 7 input functions                    ; 0              ;
-;     -- 6 input functions                    ; 42             ;
-;     -- 5 input functions                    ; 31             ;
-;     -- 4 input functions                    ; 38             ;
-;     -- <=3 input functions                  ; 30             ;
+; Combinational ALUT usage for logic          ; 1107           ;
+;     -- 7 input functions                    ; 15             ;
+;     -- 6 input functions                    ; 495            ;
+;     -- 5 input functions                    ; 199            ;
+;     -- 4 input functions                    ; 108            ;
+;     -- <=3 input functions                  ; 290            ;
 ;                                             ;                ;
-; Dedicated logic registers                   ; 45             ;
+; Dedicated logic registers                   ; 1550           ;
 ;                                             ;                ;
-; I/O pins                                    ; 53             ;
+; I/O pins                                    ; 67             ;
+; Total MLAB memory bits                      ; 0              ;
+; Total block memory bits                     ; 1048576        ;
 ;                                             ;                ;
 ; Total DSP Blocks                            ; 0              ;
 ;                                             ;                ;
 ; Maximum fan-out node                        ; CLOCK_50~input ;
-; Maximum fan-out                             ; 45             ;
-; Total fan-out                               ; 906            ;
-; Average fan-out                             ; 3.10           ;
+; Maximum fan-out                             ; 1442           ;
+; Total fan-out                               ; 13573          ;
+; Average fan-out                             ; 4.64           ;
 +---------------------------------------------+----------------+
 
 
-+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-; Analysis & Synthesis Resource Utilization by Entity                                                                                                                                                                                                                            ;
-+------------------------------------------------------+---------------------+---------------------------+-------------------+------------+------+--------------+-----------------------------------------------------------------+-------------------------------+--------------+
-; Compilation Hierarchy Node                           ; Combinational ALUTs ; Dedicated Logic Registers ; Block Memory Bits ; DSP Blocks ; Pins ; Virtual Pins ; Full Hierarchy Name                                             ; Entity Name                   ; Library Name ;
-+------------------------------------------------------+---------------------+---------------------------+-------------------+------------+------+--------------+-----------------------------------------------------------------+-------------------------------+--------------+
-; |vjtag_demo_top                                      ; 141 (51)            ; 45 (45)                   ; 0                 ; 0          ; 53   ; 0            ; |vjtag_demo_top                                                 ; vjtag_demo_top                ; work         ;
-;    |bcd2seven_seg_decoder:u_bcd2seven_seg_0|         ; 7 (7)               ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |vjtag_demo_top|bcd2seven_seg_decoder:u_bcd2seven_seg_0         ; bcd2seven_seg_decoder         ; work         ;
-;    |bcd2seven_seg_decoder:u_bcd2seven_seg_1|         ; 7 (7)               ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |vjtag_demo_top|bcd2seven_seg_decoder:u_bcd2seven_seg_1         ; bcd2seven_seg_decoder         ; work         ;
-;    |bcd2seven_seg_decoder:u_bcd2seven_seg_2|         ; 7 (7)               ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |vjtag_demo_top|bcd2seven_seg_decoder:u_bcd2seven_seg_2         ; bcd2seven_seg_decoder         ; work         ;
-;    |bcd2seven_seg_decoder:u_bcd2seven_seg_3|         ; 7 (7)               ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |vjtag_demo_top|bcd2seven_seg_decoder:u_bcd2seven_seg_3         ; bcd2seven_seg_decoder         ; work         ;
-;    |bin2bcd_decoder_double_dabble:u_bin2bcd_decoder| ; 62 (62)             ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |vjtag_demo_top|bin2bcd_decoder_double_dabble:u_bin2bcd_decoder ; bin2bcd_decoder_double_dabble ; work         ;
-+------------------------------------------------------+---------------------+---------------------------+-------------------+------------+------+--------------+-----------------------------------------------------------------+-------------------------------+--------------+
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; Analysis & Synthesis Resource Utilization by Entity                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         ;
++-----------------------------------------------------------------------------------------------------------------------------------------+---------------------+---------------------------+-------------------+------------+------+--------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------------+--------------+
+; Compilation Hierarchy Node                                                                                                              ; Combinational ALUTs ; Dedicated Logic Registers ; Block Memory Bits ; DSP Blocks ; Pins ; Virtual Pins ; Full Hierarchy Name                                                                                                                                                                                                                                                                                                                                   ; Entity Name                       ; Library Name ;
++-----------------------------------------------------------------------------------------------------------------------------------------+---------------------+---------------------------+-------------------+------------+------+--------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------------+--------------+
+; |top_level                                                                                                                              ; 1107 (2)            ; 1550 (0)                  ; 1048576           ; 0          ; 67   ; 0            ; |top_level                                                                                                                                                                                                                                                                                                                                            ; top_level                         ; work         ;
+;    |alu:u_alu|                                                                                                                          ; 33 (33)             ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|alu:u_alu                                                                                                                                                                                                                                                                                                                                  ; alu                               ; work         ;
+;    |bcd2seven_seg_decoder:u_h0|                                                                                                         ; 7 (7)               ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|bcd2seven_seg_decoder:u_h0                                                                                                                                                                                                                                                                                                                 ; bcd2seven_seg_decoder             ; work         ;
+;    |bcd2seven_seg_decoder:u_h1|                                                                                                         ; 7 (7)               ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|bcd2seven_seg_decoder:u_h1                                                                                                                                                                                                                                                                                                                 ; bcd2seven_seg_decoder             ; work         ;
+;    |bcd2seven_seg_decoder:u_h2|                                                                                                         ; 7 (7)               ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|bcd2seven_seg_decoder:u_h2                                                                                                                                                                                                                                                                                                                 ; bcd2seven_seg_decoder             ; work         ;
+;    |bcd2seven_seg_decoder:u_h3|                                                                                                         ; 7 (7)               ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|bcd2seven_seg_decoder:u_h3                                                                                                                                                                                                                                                                                                                 ; bcd2seven_seg_decoder             ; work         ;
+;    |bcd2seven_seg_decoder:u_h4|                                                                                                         ; 7 (7)               ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|bcd2seven_seg_decoder:u_h4                                                                                                                                                                                                                                                                                                                 ; bcd2seven_seg_decoder             ; work         ;
+;    |bcd2seven_seg_decoder:u_h5|                                                                                                         ; 7 (7)               ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|bcd2seven_seg_decoder:u_h5                                                                                                                                                                                                                                                                                                                 ; bcd2seven_seg_decoder             ; work         ;
+;    |bus_arbiter:u_arbiter|                                                                                                              ; 63 (63)             ; 1 (1)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|bus_arbiter:u_arbiter                                                                                                                                                                                                                                                                                                                      ; bus_arbiter                       ; work         ;
+;    |control_regs:u_ctrl|                                                                                                                ; 16 (16)             ; 66 (66)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|control_regs:u_ctrl                                                                                                                                                                                                                                                                                                                        ; control_regs                      ; work         ;
+;    |custom_logic:u_custom|                                                                                                              ; 141 (141)           ; 118 (118)                 ; 0                 ; 0          ; 0    ; 0            ; |top_level|custom_logic:u_custom                                                                                                                                                                                                                                                                                                                      ; custom_logic                      ; work         ;
+;    |hw_timer:u_timer|                                                                                                                   ; 54 (54)             ; 33 (33)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|hw_timer:u_timer                                                                                                                                                                                                                                                                                                                           ; hw_timer                          ; work         ;
+;    |led_hex_driver:u_ledhex|                                                                                                            ; 2 (2)               ; 34 (34)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|led_hex_driver:u_ledhex                                                                                                                                                                                                                                                                                                                    ; led_hex_driver                    ; work         ;
+;    |mmio_router:u_router|                                                                                                               ; 470 (470)           ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|mmio_router:u_router                                                                                                                                                                                                                                                                                                                       ; mmio_router                       ; work         ;
+;    |ram_128kb:u_ram|                                                                                                                    ; 37 (1)              ; 3 (1)                     ; 1048576           ; 0          ; 0    ; 0            ; |top_level|ram_128kb:u_ram                                                                                                                                                                                                                                                                                                                            ; ram_128kb                         ; work         ;
+;       |altsyncram:mem_rtl_0|                                                                                                            ; 36 (0)              ; 2 (0)                     ; 1048576           ; 0          ; 0    ; 0            ; |top_level|ram_128kb:u_ram|altsyncram:mem_rtl_0                                                                                                                                                                                                                                                                                                       ; altsyncram                        ; work         ;
+;          |altsyncram_fdp1:auto_generated|                                                                                               ; 36 (0)              ; 2 (2)                     ; 1048576           ; 0          ; 0    ; 0            ; |top_level|ram_128kb:u_ram|altsyncram:mem_rtl_0|altsyncram_fdp1:auto_generated                                                                                                                                                                                                                                                                        ; altsyncram_fdp1                   ; work         ;
+;             |decode_8la:decode2|                                                                                                        ; 4 (4)               ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|ram_128kb:u_ram|altsyncram:mem_rtl_0|altsyncram_fdp1:auto_generated|decode_8la:decode2                                                                                                                                                                                                                                                     ; decode_8la                        ; work         ;
+;             |mux_5hb:mux3|                                                                                                              ; 32 (32)             ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|ram_128kb:u_ram|altsyncram:mem_rtl_0|altsyncram_fdp1:auto_generated|mux_5hb:mux3                                                                                                                                                                                                                                                           ; mux_5hb                           ; work         ;
+;    |regfile_32:u_regfile|                                                                                                               ; 141 (141)           ; 992 (0)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|regfile_32:u_regfile                                                                                                                                                                                                                                                                                                                       ; regfile_32                        ; work         ;
+;       |register_nb:g_reg[10].u_reg|                                                                                                     ; 0 (0)               ; 32 (32)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|regfile_32:u_regfile|register_nb:g_reg[10].u_reg                                                                                                                                                                                                                                                                                           ; register_nb                       ; work         ;
+;       |register_nb:g_reg[11].u_reg|                                                                                                     ; 0 (0)               ; 32 (32)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|regfile_32:u_regfile|register_nb:g_reg[11].u_reg                                                                                                                                                                                                                                                                                           ; register_nb                       ; work         ;
+;       |register_nb:g_reg[12].u_reg|                                                                                                     ; 0 (0)               ; 32 (32)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|regfile_32:u_regfile|register_nb:g_reg[12].u_reg                                                                                                                                                                                                                                                                                           ; register_nb                       ; work         ;
+;       |register_nb:g_reg[13].u_reg|                                                                                                     ; 0 (0)               ; 32 (32)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|regfile_32:u_regfile|register_nb:g_reg[13].u_reg                                                                                                                                                                                                                                                                                           ; register_nb                       ; work         ;
+;       |register_nb:g_reg[14].u_reg|                                                                                                     ; 0 (0)               ; 32 (32)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|regfile_32:u_regfile|register_nb:g_reg[14].u_reg                                                                                                                                                                                                                                                                                           ; register_nb                       ; work         ;
+;       |register_nb:g_reg[15].u_reg|                                                                                                     ; 0 (0)               ; 32 (32)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|regfile_32:u_regfile|register_nb:g_reg[15].u_reg                                                                                                                                                                                                                                                                                           ; register_nb                       ; work         ;
+;       |register_nb:g_reg[16].u_reg|                                                                                                     ; 0 (0)               ; 32 (32)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|regfile_32:u_regfile|register_nb:g_reg[16].u_reg                                                                                                                                                                                                                                                                                           ; register_nb                       ; work         ;
+;       |register_nb:g_reg[17].u_reg|                                                                                                     ; 0 (0)               ; 32 (32)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|regfile_32:u_regfile|register_nb:g_reg[17].u_reg                                                                                                                                                                                                                                                                                           ; register_nb                       ; work         ;
+;       |register_nb:g_reg[18].u_reg|                                                                                                     ; 0 (0)               ; 32 (32)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|regfile_32:u_regfile|register_nb:g_reg[18].u_reg                                                                                                                                                                                                                                                                                           ; register_nb                       ; work         ;
+;       |register_nb:g_reg[19].u_reg|                                                                                                     ; 0 (0)               ; 32 (32)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|regfile_32:u_regfile|register_nb:g_reg[19].u_reg                                                                                                                                                                                                                                                                                           ; register_nb                       ; work         ;
+;       |register_nb:g_reg[1].u_reg|                                                                                                      ; 0 (0)               ; 32 (32)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|regfile_32:u_regfile|register_nb:g_reg[1].u_reg                                                                                                                                                                                                                                                                                            ; register_nb                       ; work         ;
+;       |register_nb:g_reg[20].u_reg|                                                                                                     ; 0 (0)               ; 32 (32)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|regfile_32:u_regfile|register_nb:g_reg[20].u_reg                                                                                                                                                                                                                                                                                           ; register_nb                       ; work         ;
+;       |register_nb:g_reg[21].u_reg|                                                                                                     ; 0 (0)               ; 32 (32)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|regfile_32:u_regfile|register_nb:g_reg[21].u_reg                                                                                                                                                                                                                                                                                           ; register_nb                       ; work         ;
+;       |register_nb:g_reg[22].u_reg|                                                                                                     ; 0 (0)               ; 32 (32)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|regfile_32:u_regfile|register_nb:g_reg[22].u_reg                                                                                                                                                                                                                                                                                           ; register_nb                       ; work         ;
+;       |register_nb:g_reg[23].u_reg|                                                                                                     ; 0 (0)               ; 32 (32)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|regfile_32:u_regfile|register_nb:g_reg[23].u_reg                                                                                                                                                                                                                                                                                           ; register_nb                       ; work         ;
+;       |register_nb:g_reg[24].u_reg|                                                                                                     ; 0 (0)               ; 32 (32)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|regfile_32:u_regfile|register_nb:g_reg[24].u_reg                                                                                                                                                                                                                                                                                           ; register_nb                       ; work         ;
+;       |register_nb:g_reg[25].u_reg|                                                                                                     ; 0 (0)               ; 32 (32)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|regfile_32:u_regfile|register_nb:g_reg[25].u_reg                                                                                                                                                                                                                                                                                           ; register_nb                       ; work         ;
+;       |register_nb:g_reg[26].u_reg|                                                                                                     ; 0 (0)               ; 32 (32)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|regfile_32:u_regfile|register_nb:g_reg[26].u_reg                                                                                                                                                                                                                                                                                           ; register_nb                       ; work         ;
+;       |register_nb:g_reg[27].u_reg|                                                                                                     ; 0 (0)               ; 32 (32)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|regfile_32:u_regfile|register_nb:g_reg[27].u_reg                                                                                                                                                                                                                                                                                           ; register_nb                       ; work         ;
+;       |register_nb:g_reg[28].u_reg|                                                                                                     ; 0 (0)               ; 32 (32)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|regfile_32:u_regfile|register_nb:g_reg[28].u_reg                                                                                                                                                                                                                                                                                           ; register_nb                       ; work         ;
+;       |register_nb:g_reg[29].u_reg|                                                                                                     ; 0 (0)               ; 32 (32)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|regfile_32:u_regfile|register_nb:g_reg[29].u_reg                                                                                                                                                                                                                                                                                           ; register_nb                       ; work         ;
+;       |register_nb:g_reg[2].u_reg|                                                                                                      ; 0 (0)               ; 32 (32)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|regfile_32:u_regfile|register_nb:g_reg[2].u_reg                                                                                                                                                                                                                                                                                            ; register_nb                       ; work         ;
+;       |register_nb:g_reg[30].u_reg|                                                                                                     ; 0 (0)               ; 32 (32)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|regfile_32:u_regfile|register_nb:g_reg[30].u_reg                                                                                                                                                                                                                                                                                           ; register_nb                       ; work         ;
+;       |register_nb:g_reg[31].u_reg|                                                                                                     ; 0 (0)               ; 32 (32)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|regfile_32:u_regfile|register_nb:g_reg[31].u_reg                                                                                                                                                                                                                                                                                           ; register_nb                       ; work         ;
+;       |register_nb:g_reg[3].u_reg|                                                                                                      ; 0 (0)               ; 32 (32)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|regfile_32:u_regfile|register_nb:g_reg[3].u_reg                                                                                                                                                                                                                                                                                            ; register_nb                       ; work         ;
+;       |register_nb:g_reg[4].u_reg|                                                                                                      ; 0 (0)               ; 32 (32)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|regfile_32:u_regfile|register_nb:g_reg[4].u_reg                                                                                                                                                                                                                                                                                            ; register_nb                       ; work         ;
+;       |register_nb:g_reg[5].u_reg|                                                                                                      ; 0 (0)               ; 32 (32)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|regfile_32:u_regfile|register_nb:g_reg[5].u_reg                                                                                                                                                                                                                                                                                            ; register_nb                       ; work         ;
+;       |register_nb:g_reg[6].u_reg|                                                                                                      ; 0 (0)               ; 32 (32)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|regfile_32:u_regfile|register_nb:g_reg[6].u_reg                                                                                                                                                                                                                                                                                            ; register_nb                       ; work         ;
+;       |register_nb:g_reg[7].u_reg|                                                                                                      ; 0 (0)               ; 32 (32)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|regfile_32:u_regfile|register_nb:g_reg[7].u_reg                                                                                                                                                                                                                                                                                            ; register_nb                       ; work         ;
+;       |register_nb:g_reg[8].u_reg|                                                                                                      ; 0 (0)               ; 32 (32)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|regfile_32:u_regfile|register_nb:g_reg[8].u_reg                                                                                                                                                                                                                                                                                            ; register_nb                       ; work         ;
+;       |register_nb:g_reg[9].u_reg|                                                                                                      ; 0 (0)               ; 32 (32)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|regfile_32:u_regfile|register_nb:g_reg[9].u_reg                                                                                                                                                                                                                                                                                            ; register_nb                       ; work         ;
+;    |sld_hub:auto_hub|                                                                                                                   ; 93 (1)              ; 76 (0)                    ; 0                 ; 0          ; 0    ; 0            ; |top_level|sld_hub:auto_hub                                                                                                                                                                                                                                                                                                                           ; sld_hub                           ; altera_sld   ;
+;       |alt_sld_fab_with_jtag_input:\instrumentation_fabric_with_node_gen:fabric_gen_new_way:with_jtag_input_gen:instrumentation_fabric| ; 92 (0)              ; 76 (0)                    ; 0                 ; 0          ; 0    ; 0            ; |top_level|sld_hub:auto_hub|alt_sld_fab_with_jtag_input:\instrumentation_fabric_with_node_gen:fabric_gen_new_way:with_jtag_input_gen:instrumentation_fabric                                                                                                                                                                                           ; alt_sld_fab_with_jtag_input       ; altera_sld   ;
+;          |alt_sld_fab:instrumentation_fabric|                                                                                           ; 92 (0)              ; 76 (0)                    ; 0                 ; 0          ; 0    ; 0            ; |top_level|sld_hub:auto_hub|alt_sld_fab_with_jtag_input:\instrumentation_fabric_with_node_gen:fabric_gen_new_way:with_jtag_input_gen:instrumentation_fabric|alt_sld_fab:instrumentation_fabric                                                                                                                                                        ; alt_sld_fab                       ; alt_sld_fab  ;
+;             |alt_sld_fab_alt_sld_fab:alt_sld_fab|                                                                                       ; 92 (1)              ; 76 (5)                    ; 0                 ; 0          ; 0    ; 0            ; |top_level|sld_hub:auto_hub|alt_sld_fab_with_jtag_input:\instrumentation_fabric_with_node_gen:fabric_gen_new_way:with_jtag_input_gen:instrumentation_fabric|alt_sld_fab:instrumentation_fabric|alt_sld_fab_alt_sld_fab:alt_sld_fab                                                                                                                    ; alt_sld_fab_alt_sld_fab           ; alt_sld_fab  ;
+;                |alt_sld_fab_alt_sld_fab_sldfabric:sldfabric|                                                                            ; 91 (0)              ; 71 (0)                    ; 0                 ; 0          ; 0    ; 0            ; |top_level|sld_hub:auto_hub|alt_sld_fab_with_jtag_input:\instrumentation_fabric_with_node_gen:fabric_gen_new_way:with_jtag_input_gen:instrumentation_fabric|alt_sld_fab:instrumentation_fabric|alt_sld_fab_alt_sld_fab:alt_sld_fab|alt_sld_fab_alt_sld_fab_sldfabric:sldfabric                                                                        ; alt_sld_fab_alt_sld_fab_sldfabric ; alt_sld_fab  ;
+;                   |sld_jtag_hub:\jtag_hub_gen:real_sld_jtag_hub|                                                                        ; 91 (57)             ; 71 (43)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|sld_hub:auto_hub|alt_sld_fab_with_jtag_input:\instrumentation_fabric_with_node_gen:fabric_gen_new_way:with_jtag_input_gen:instrumentation_fabric|alt_sld_fab:instrumentation_fabric|alt_sld_fab_alt_sld_fab:alt_sld_fab|alt_sld_fab_alt_sld_fab_sldfabric:sldfabric|sld_jtag_hub:\jtag_hub_gen:real_sld_jtag_hub                           ; sld_jtag_hub                      ; work         ;
+;                      |sld_rom_sr:hub_info_reg|                                                                                          ; 15 (15)             ; 9 (9)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|sld_hub:auto_hub|alt_sld_fab_with_jtag_input:\instrumentation_fabric_with_node_gen:fabric_gen_new_way:with_jtag_input_gen:instrumentation_fabric|alt_sld_fab:instrumentation_fabric|alt_sld_fab_alt_sld_fab:alt_sld_fab|alt_sld_fab_alt_sld_fab_sldfabric:sldfabric|sld_jtag_hub:\jtag_hub_gen:real_sld_jtag_hub|sld_rom_sr:hub_info_reg   ; sld_rom_sr                        ; work         ;
+;                      |sld_shadow_jsm:shadow_jsm|                                                                                        ; 19 (19)             ; 19 (19)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|sld_hub:auto_hub|alt_sld_fab_with_jtag_input:\instrumentation_fabric_with_node_gen:fabric_gen_new_way:with_jtag_input_gen:instrumentation_fabric|alt_sld_fab:instrumentation_fabric|alt_sld_fab_alt_sld_fab:alt_sld_fab|alt_sld_fab_alt_sld_fab_sldfabric:sldfabric|sld_jtag_hub:\jtag_hub_gen:real_sld_jtag_hub|sld_shadow_jsm:shadow_jsm ; sld_shadow_jsm                    ; altera_sld   ;
+;    |vjtag:u_vjtag|                                                                                                                      ; 1 (0)               ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|vjtag:u_vjtag                                                                                                                                                                                                                                                                                                                              ; vjtag                             ; vjtag        ;
+;       |sld_virtual_jtag:virtual_jtag_0|                                                                                                 ; 1 (0)               ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|vjtag:u_vjtag|sld_virtual_jtag:virtual_jtag_0                                                                                                                                                                                                                                                                                              ; sld_virtual_jtag                  ; work         ;
+;          |sld_virtual_jtag_basic:sld_virtual_jtag_basic_inst|                                                                           ; 1 (1)               ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|vjtag:u_vjtag|sld_virtual_jtag:virtual_jtag_0|sld_virtual_jtag_basic:sld_virtual_jtag_basic_inst                                                                                                                                                                                                                                           ; sld_virtual_jtag_basic            ; work         ;
+;    |vjtag_bus_bridge:u_bridge|                                                                                                          ; 3 (3)               ; 67 (67)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|vjtag_bus_bridge:u_bridge                                                                                                                                                                                                                                                                                                                  ; vjtag_bus_bridge                  ; work         ;
+;    |vjtag_interface:u_vjtag_interface|                                                                                                  ; 9 (9)               ; 160 (160)                 ; 0                 ; 0          ; 0    ; 0            ; |top_level|vjtag_interface:u_vjtag_interface                                                                                                                                                                                                                                                                                                          ; vjtag_interface                   ; work         ;
++-----------------------------------------------------------------------------------------------------------------------------------------+---------------------+---------------------------+-------------------+------------+------+--------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------------+--------------+
 Note: For table entries with two numbers listed, the numbers in parentheses indicate the number of resources of the given type used by the specific entity alone. The numbers listed outside of parentheses indicate the total resources of the given type used by the specific entity and all of its sub-entities in the hierarchy.
 
 
-+--------------------------------------------------------------------------------------------+
-; Registers Removed During Synthesis                                                         ;
-+-----------------------------------------------------+--------------------------------------+
-; Register name                                       ; Reason for Removal                   ;
-+-----------------------------------------------------+--------------------------------------+
-; vjtag_interface:u_vjtag_interface|addr_out[2]       ; Stuck at GND due to stuck port clock ;
-; vjtag_interface:u_vjtag_interface|DR_ADDR[0..31]    ; Stuck at GND due to stuck port clock ;
-; vjtag_interface:u_vjtag_interface|DR1[1..15]        ; Stuck at GND due to stuck port clock ;
-; vjtag_interface:u_vjtag_interface|addr_out[1]       ; Stuck at GND due to stuck port clock ;
-; scratchpad[1..15]                                   ; Lost fanout                          ;
-; we_sync[0..2]                                       ; Lost fanout                          ;
-; vjtag_interface:u_vjtag_interface|DR1[0]            ; Stuck at GND due to stuck port clock ;
-; vjtag_interface:u_vjtag_interface|DR2[1..15]        ; Stuck at GND due to stuck port clock ;
-; vjtag_interface:u_vjtag_interface|addr_out[0]       ; Stuck at GND due to stuck port clock ;
-; vjtag_interface:u_vjtag_interface|jtag_write_toggle ; Stuck at GND due to stuck port clock ;
-; vjtag_interface:u_vjtag_interface|addr_out[3..31]   ; Stuck at GND due to stuck port clock ;
-; vjtag_interface:u_vjtag_interface|data_out[0..15]   ; Stuck at GND due to stuck port clock ;
-; Total Number of Removed Registers = 130             ;                                      ;
-+-----------------------------------------------------+--------------------------------------+
++---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; Analysis & Synthesis RAM Summary                                                                                                                                                            ;
++--------------------------------------------------------------------------------+------------+------------------+--------------+--------------+--------------+--------------+---------+------+
+; Name                                                                           ; Type       ; Mode             ; Port A Depth ; Port A Width ; Port B Depth ; Port B Width ; Size    ; MIF  ;
++--------------------------------------------------------------------------------+------------+------------------+--------------+--------------+--------------+--------------+---------+------+
+; ram_128kb:u_ram|altsyncram:mem_rtl_0|altsyncram_fdp1:auto_generated|ALTSYNCRAM ; M10K block ; Simple Dual Port ; 32768        ; 32           ; 32768        ; 32           ; 1048576 ; None ;
++--------------------------------------------------------------------------------+------------+------------------+--------------+--------------+--------------+--------------+---------+------+
 
 
-+---------------------------------------------------------------------------------------------------------------------------------------------------------------+
-; Removed Registers Triggering Further Register Optimizations                                                                                                   ;
-+-----------------------------------------------+-------------------------+-------------------------------------------------------------------------------------+
-; Register name                                 ; Reason for Removal      ; Registers Removed due to This Register                                              ;
-+-----------------------------------------------+-------------------------+-------------------------------------------------------------------------------------+
-; vjtag_interface:u_vjtag_interface|DR_ADDR[31] ; Stuck at GND            ; vjtag_interface:u_vjtag_interface|DR_ADDR[30],                                      ;
-;                                               ; due to stuck port clock ; vjtag_interface:u_vjtag_interface|DR_ADDR[29],                                      ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[28],                                      ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[27],                                      ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[26],                                      ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[25],                                      ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[24],                                      ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[23],                                      ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[22],                                      ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[21],                                      ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[20],                                      ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[19],                                      ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[18],                                      ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[17],                                      ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[16],                                      ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[15],                                      ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[14],                                      ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[13],                                      ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[12],                                      ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[11],                                      ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[10],                                      ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[9],                                       ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[8],                                       ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[7],                                       ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[6],                                       ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[5],                                       ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[4],                                       ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[3],                                       ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[2],                                       ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[1],                                       ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR_ADDR[0],                                       ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[1],                                      ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[0],                                      ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[3],                                      ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[4],                                      ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[5],                                      ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[6],                                      ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[7],                                      ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[8],                                      ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[9],                                      ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[10],                                     ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[11],                                     ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[12],                                     ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[13],                                     ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[14],                                     ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[15],                                     ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[16],                                     ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[17],                                     ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[18],                                     ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[19],                                     ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[20],                                     ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[21],                                     ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[22],                                     ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[23],                                     ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[24],                                     ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[25],                                     ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[26],                                     ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[27],                                     ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[28],                                     ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[29],                                     ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[30],                                     ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|addr_out[31]                                      ;
-; vjtag_interface:u_vjtag_interface|DR1[15]     ; Stuck at GND            ; vjtag_interface:u_vjtag_interface|DR1[14],                                          ;
-;                                               ; due to stuck port clock ; vjtag_interface:u_vjtag_interface|DR1[13],                                          ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR1[12],                                          ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR1[11],                                          ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR1[10],                                          ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR1[9], vjtag_interface:u_vjtag_interface|DR1[8], ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR1[7], vjtag_interface:u_vjtag_interface|DR1[6], ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR1[5], vjtag_interface:u_vjtag_interface|DR1[4], ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR1[3], vjtag_interface:u_vjtag_interface|DR1[2], ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR1[1], vjtag_interface:u_vjtag_interface|DR1[0], ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|data_out[0],                                      ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|data_out[1],                                      ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|data_out[2],                                      ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|data_out[3],                                      ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|data_out[4],                                      ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|data_out[5],                                      ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|data_out[6],                                      ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|data_out[7],                                      ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|data_out[8],                                      ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|data_out[9],                                      ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|data_out[10],                                     ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|data_out[11],                                     ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|data_out[12],                                     ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|data_out[13],                                     ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|data_out[14],                                     ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|data_out[15]                                      ;
-; vjtag_interface:u_vjtag_interface|addr_out[2] ; Stuck at GND            ; scratchpad[13], we_sync[2], we_sync[1], we_sync[0],                                 ;
-;                                               ; due to stuck port clock ; vjtag_interface:u_vjtag_interface|DR2[15],                                          ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR2[14],                                          ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR2[13],                                          ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR2[12],                                          ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR2[11],                                          ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR2[10],                                          ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR2[9], vjtag_interface:u_vjtag_interface|DR2[8], ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR2[7], vjtag_interface:u_vjtag_interface|DR2[6], ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR2[5], vjtag_interface:u_vjtag_interface|DR2[4], ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR2[3], vjtag_interface:u_vjtag_interface|DR2[2], ;
-;                                               ;                         ; vjtag_interface:u_vjtag_interface|DR2[1]                                            ;
-+-----------------------------------------------+-------------------------+-------------------------------------------------------------------------------------+
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; Analysis & Synthesis IP Cores Summary                                                                                                                                                                                                                                                                                                                                   ;
++--------+---------------------+---------+--------------+--------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------+
+; Vendor ; IP Core Name        ; Version ; Release Date ; License Type ; Entity Instance                                                                                                                                                                                                                                                                ; IP Include File ;
++--------+---------------------+---------+--------------+--------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------+
+; Altera ; Signal Tap          ; N/A     ; N/A          ; Licensed     ; |top_level|sld_hub:auto_hub|alt_sld_fab_with_jtag_input:\instrumentation_fabric_with_node_gen:fabric_gen_new_way:with_jtag_input_gen:instrumentation_fabric|alt_sld_fab:instrumentation_fabric                                                                                 ;                 ;
+; Altera ; Signal Tap          ; N/A     ; N/A          ; Licensed     ; |top_level|sld_hub:auto_hub|alt_sld_fab_with_jtag_input:\instrumentation_fabric_with_node_gen:fabric_gen_new_way:with_jtag_input_gen:instrumentation_fabric|alt_sld_fab:instrumentation_fabric|alt_sld_fab_alt_sld_fab:alt_sld_fab                                             ;                 ;
+; Altera ; Signal Tap          ; N/A     ; N/A          ; Licensed     ; |top_level|sld_hub:auto_hub|alt_sld_fab_with_jtag_input:\instrumentation_fabric_with_node_gen:fabric_gen_new_way:with_jtag_input_gen:instrumentation_fabric|alt_sld_fab:instrumentation_fabric|alt_sld_fab_alt_sld_fab:alt_sld_fab|alt_sld_fab_alt_sld_fab_presplit:presplit   ;                 ;
+; Altera ; Signal Tap          ; N/A     ; N/A          ; Licensed     ; |top_level|sld_hub:auto_hub|alt_sld_fab_with_jtag_input:\instrumentation_fabric_with_node_gen:fabric_gen_new_way:with_jtag_input_gen:instrumentation_fabric|alt_sld_fab:instrumentation_fabric|alt_sld_fab_alt_sld_fab:alt_sld_fab|alt_sld_fab_alt_sld_fab_sldfabric:sldfabric ;                 ;
+; Altera ; Signal Tap          ; N/A     ; N/A          ; Licensed     ; |top_level|sld_hub:auto_hub|alt_sld_fab_with_jtag_input:\instrumentation_fabric_with_node_gen:fabric_gen_new_way:with_jtag_input_gen:instrumentation_fabric|alt_sld_fab:instrumentation_fabric|alt_sld_fab_alt_sld_fab:alt_sld_fab|alt_sld_fab_alt_sld_fab_splitter:splitter   ;                 ;
+; N/A    ; altera_virtual_jtag ; 20.1    ; N/A          ; N/A          ; |top_level|vjtag:u_vjtag                                                                                                                                                                                                                                                       ; vjtag.qsys      ;
++--------+---------------------+---------+--------------+--------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------+
+
+
+Encoding Type:  One-Hot
++------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; State Machine - |top_level|custom_logic:u_custom|state                                                                                                                                               ;
++--------------------+---------------+----------------+--------------------+-------------------+-------------+-------------------+-------------------+------------------+---------------+--------------+
+; Name               ; state.S_ABORT ; state.S_FINISH ; state.S_WRITE_WAIT ; state.S_WRITE_REQ ; state.S_ALU ; state.S_WRITE_PIX ; state.S_READ_WAIT ; state.S_READ_REQ ; state.S_LATCH ; state.S_IDLE ;
++--------------------+---------------+----------------+--------------------+-------------------+-------------+-------------------+-------------------+------------------+---------------+--------------+
+; state.S_IDLE       ; 0             ; 0              ; 0                  ; 0                 ; 0           ; 0                 ; 0                 ; 0                ; 0             ; 0            ;
+; state.S_LATCH      ; 0             ; 0              ; 0                  ; 0                 ; 0           ; 0                 ; 0                 ; 0                ; 1             ; 1            ;
+; state.S_READ_REQ   ; 0             ; 0              ; 0                  ; 0                 ; 0           ; 0                 ; 0                 ; 1                ; 0             ; 1            ;
+; state.S_READ_WAIT  ; 0             ; 0              ; 0                  ; 0                 ; 0           ; 0                 ; 1                 ; 0                ; 0             ; 1            ;
+; state.S_WRITE_PIX  ; 0             ; 0              ; 0                  ; 0                 ; 0           ; 1                 ; 0                 ; 0                ; 0             ; 1            ;
+; state.S_ALU        ; 0             ; 0              ; 0                  ; 0                 ; 1           ; 0                 ; 0                 ; 0                ; 0             ; 1            ;
+; state.S_WRITE_REQ  ; 0             ; 0              ; 0                  ; 1                 ; 0           ; 0                 ; 0                 ; 0                ; 0             ; 1            ;
+; state.S_WRITE_WAIT ; 0             ; 0              ; 1                  ; 0                 ; 0           ; 0                 ; 0                 ; 0                ; 0             ; 1            ;
+; state.S_FINISH     ; 0             ; 1              ; 0                  ; 0                 ; 0           ; 0                 ; 0                 ; 0                ; 0             ; 1            ;
+; state.S_ABORT      ; 1             ; 0              ; 0                  ; 0                 ; 0           ; 0                 ; 0                 ; 0                ; 0             ; 1            ;
++--------------------+---------------+----------------+--------------------+-------------------+-------------+-------------------+-------------------+------------------+---------------+--------------+
+
+
++------------------------------------------------------------+
+; Registers Removed During Synthesis                         ;
++---------------------------------------+--------------------+
+; Register name                         ; Reason for Removal ;
++---------------------------------------+--------------------+
+; custom_logic:u_custom|state~4         ; Lost fanout        ;
+; custom_logic:u_custom|state~5         ; Lost fanout        ;
+; custom_logic:u_custom|state~6         ; Lost fanout        ;
+; custom_logic:u_custom|state~7         ; Lost fanout        ;
+; Total Number of Removed Registers = 4 ;                    ;
++---------------------------------------+--------------------+
 
 
 +------------------------------------------------------+
@@ -366,33 +441,76 @@ Note: For table entries with two numbers listed, the numbers in parentheses indi
 +----------------------------------------------+-------+
 ; Statistic                                    ; Value ;
 +----------------------------------------------+-------+
-; Total registers                              ; 45    ;
-; Number of registers using Synchronous Clear  ; 42    ;
-; Number of registers using Synchronous Load   ; 0     ;
-; Number of registers using Asynchronous Clear ; 45    ;
+; Total registers                              ; 1550  ;
+; Number of registers using Synchronous Clear  ; 53    ;
+; Number of registers using Synchronous Load   ; 32    ;
+; Number of registers using Asynchronous Clear ; 1433  ;
 ; Number of registers using Asynchronous Load  ; 0     ;
-; Number of registers using Clock Enable       ; 16    ;
+; Number of registers using Clock Enable       ; 1498  ;
 ; Number of registers using Preset             ; 0     ;
 +----------------------------------------------+-------+
 
 
-+-------------------------------------------------------------------------------------------------------------------------------------------+
-; Multiplexer Restructuring Statistics (Restructuring Performed)                                                                            ;
-+--------------------+-----------+---------------+----------------------+------------------------+------------+-----------------------------+
-; Multiplexer Inputs ; Bus Width ; Baseline Area ; Area if Restructured ; Saving if Restructured ; Registered ; Example Multiplexer Output  ;
-+--------------------+-----------+---------------+----------------------+------------------------+------------+-----------------------------+
-; 4:1                ; 16 bits   ; 32 LEs        ; 0 LEs                ; 32 LEs                 ; Yes        ; |vjtag_demo_top|counter[14] ;
-+--------------------+-----------+---------------+----------------------+------------------------+------------+-----------------------------+
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; Inverted Register Statistics                                                                                                                                                                                                                                                                                                              ;
++---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------+
+; Inverted Register                                                                                                                                                                                                                                                                                                               ; Fan out ;
++---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------+
+; sld_hub:auto_hub|alt_sld_fab_with_jtag_input:\instrumentation_fabric_with_node_gen:fabric_gen_new_way:with_jtag_input_gen:instrumentation_fabric|alt_sld_fab:instrumentation_fabric|alt_sld_fab_alt_sld_fab:alt_sld_fab|alt_sld_fab_alt_sld_fab_sldfabric:sldfabric|sld_jtag_hub:\jtag_hub_gen:real_sld_jtag_hub|jtag_ir_reg[1] ; 3       ;
+; sld_hub:auto_hub|alt_sld_fab_with_jtag_input:\instrumentation_fabric_with_node_gen:fabric_gen_new_way:with_jtag_input_gen:instrumentation_fabric|alt_sld_fab:instrumentation_fabric|alt_sld_fab_alt_sld_fab:alt_sld_fab|alt_sld_fab_alt_sld_fab_sldfabric:sldfabric|sld_jtag_hub:\jtag_hub_gen:real_sld_jtag_hub|jtag_ir_reg[2] ; 3       ;
+; Total number of inverted registers = 2                                                                                                                                                                                                                                                                                          ;         ;
++---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------+
 
 
-+----------------------------------------------------------------------------------------------+
-; Parameter Settings for User Entity Instance: bin2bcd_decoder_double_dabble:u_bin2bcd_decoder ;
-+----------------+-------+---------------------------------------------------------------------+
-; Parameter Name ; Value ; Type                                                                ;
-+----------------+-------+---------------------------------------------------------------------+
-; BIN_WIDTH      ; 16    ; Signed Integer                                                      ;
-; NUM_DIGITS     ; 4     ; Signed Integer                                                      ;
-+----------------+-------+---------------------------------------------------------------------+
++-------------------------------------------------------------------+
+; Registers Packed Into Inferred Megafunctions                      ;
++--------------------------------+---------------------------+------+
+; Register Name                  ; Megafunction              ; Type ;
++--------------------------------+---------------------------+------+
+; ram_128kb:u_ram|a_rdata[0..31] ; ram_128kb:u_ram|mem_rtl_0 ; RAM  ;
++--------------------------------+---------------------------+------+
+
+
++--------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; Multiplexer Restructuring Statistics (Restructuring Performed)                                                                                                     ;
++--------------------+-----------+---------------+----------------------+------------------------+------------+------------------------------------------------------+
+; Multiplexer Inputs ; Bus Width ; Baseline Area ; Area if Restructured ; Saving if Restructured ; Registered ; Example Multiplexer Output                           ;
++--------------------+-----------+---------------+----------------------+------------------------+------------+------------------------------------------------------+
+; 3:1                ; 32 bits   ; 64 LEs        ; 0 LEs                ; 64 LEs                 ; Yes        ; |top_level|vjtag_interface:u_vjtag_interface|DR2[16] ;
+; 3:1                ; 2 bits    ; 4 LEs         ; 2 LEs                ; 2 LEs                  ; Yes        ; |top_level|vjtag_bus_bridge:u_bridge|we_reg          ;
+; 3:1                ; 32 bits   ; 64 LEs        ; 0 LEs                ; 64 LEs                 ; Yes        ; |top_level|hw_timer:u_timer|count[29]                ;
+; 6:1                ; 14 bits   ; 56 LEs        ; 0 LEs                ; 56 LEs                 ; Yes        ; |top_level|custom_logic:u_custom|pixel_idx[9]        ;
+; 3:1                ; 31 bits   ; 62 LEs        ; 62 LEs               ; 0 LEs                  ; No         ; |top_level|bus_arbiter:u_arbiter|bus_addr[11]        ;
+; 5:1                ; 2 bits    ; 6 LEs         ; 6 LEs                ; 0 LEs                  ; No         ; |top_level|mmio_router:u_router|target.T_NONE        ;
+; 5:1                ; 14 bits   ; 42 LEs        ; 42 LEs               ; 0 LEs                  ; No         ; |top_level|regfile_32:u_regfile|write_data[4]        ;
+; 40:1               ; 29 bits   ; 754 LEs       ; 754 LEs              ; 0 LEs                  ; No         ; |top_level|mmio_router:u_router|Selector14           ;
+; 40:1               ; 3 bits    ; 78 LEs        ; 78 LEs               ; 0 LEs                  ; No         ; |top_level|mmio_router:u_router|Selector31           ;
++--------------------+-----------+---------------+----------------------+------------------------+------------+------------------------------------------------------+
+
+
++--------------------------------------------------------------------------------------------+
+; Source assignments for ram_128kb:u_ram|altsyncram:mem_rtl_0|altsyncram_fdp1:auto_generated ;
++---------------------------------+--------------------+------+------------------------------+
+; Assignment                      ; Value              ; From ; To                           ;
++---------------------------------+--------------------+------+------------------------------+
+; OPTIMIZE_POWER_DURING_SYNTHESIS ; NORMAL_COMPILATION ; -    ; -                            ;
++---------------------------------+--------------------+------+------------------------------+
+
+
++--------------------------------------------------------------------------------------------+
+; Parameter Settings for User Entity Instance: vjtag:u_vjtag|sld_virtual_jtag:virtual_jtag_0 ;
++-------------------------+------------------+-----------------------------------------------+
+; Parameter Name          ; Value            ; Type                                          ;
++-------------------------+------------------+-----------------------------------------------+
+; sld_auto_instance_index ; YES              ; String                                        ;
+; sld_instance_index      ; 0                ; Signed Integer                                ;
+; sld_ir_width            ; 2                ; Signed Integer                                ;
+; sld_sim_n_scan          ; 0                ; Signed Integer                                ;
+; sld_sim_action          ; UNUSED           ; String                                        ;
+; sld_sim_total_length    ; 0                ; Signed Integer                                ;
+; lpm_type                ; sld_virtual_jtag ; String                                        ;
+; lpm_hint                ; UNUSED           ; String                                        ;
++-------------------------+------------------+-----------------------------------------------+
 Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
 
 
@@ -402,20 +520,541 @@ Note: In order to hide this table in the UI and the text report file, please set
 ; Parameter Name ; Value ; Type                                                  ;
 +----------------+-------+-------------------------------------------------------+
 ; AW             ; 32    ; Signed Integer                                        ;
-; DW             ; 16    ; Signed Integer                                        ;
+; DW             ; 32    ; Signed Integer                                        ;
 +----------------+-------+-------------------------------------------------------+
 Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
 
 
-+----------------------------------------------------------------------------------------------------------------------------+
-; Port Connectivity Checks: "vjtag_interface:u_vjtag_interface"                                                              ;
-+------------------+--------+----------+-------------------------------------------------------------------------------------+
-; Port             ; Type   ; Severity ; Details                                                                             ;
-+------------------+--------+----------+-------------------------------------------------------------------------------------+
-; debug_dr1        ; Output ; Info     ; Explicitly unconnected                                                              ;
-; debug_dr2[15..8] ; Output ; Info     ; Connected to dangling logic. Logic that only feeds a dangling port will be removed. ;
-; debug_dr2[0]     ; Output ; Info     ; Connected to dangling logic. Logic that only feeds a dangling port will be removed. ;
-+------------------+--------+----------+-------------------------------------------------------------------------------------+
++--------------------------------------------------------------------+
+; Parameter Settings for User Entity Instance: bus_arbiter:u_arbiter ;
++----------------+-------+-------------------------------------------+
+; Parameter Name ; Value ; Type                                      ;
++----------------+-------+-------------------------------------------+
+; ADDR_W         ; 32    ; Signed Integer                            ;
+; DATA_W         ; 32    ; Signed Integer                            ;
++----------------+-------+-------------------------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++-------------------------------------------------------------------+
+; Parameter Settings for User Entity Instance: mmio_router:u_router ;
++----------------+-------+------------------------------------------+
+; Parameter Name ; Value ; Type                                     ;
++----------------+-------+------------------------------------------+
+; ADDR_W         ; 32    ; Signed Integer                           ;
+; DATA_W         ; 32    ; Signed Integer                           ;
++----------------+-------+------------------------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++--------------------------------------------------------------+
+; Parameter Settings for User Entity Instance: ram_128kb:u_ram ;
++----------------+-------+-------------------------------------+
+; Parameter Name ; Value ; Type                                ;
++----------------+-------+-------------------------------------+
+; DATA_W         ; 32    ; Signed Integer                      ;
+; DEPTH          ; 32768 ; Signed Integer                      ;
++----------------+-------+-------------------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++-------------------------------------------------------------------+
+; Parameter Settings for User Entity Instance: regfile_32:u_regfile ;
++----------------+-------+------------------------------------------+
+; Parameter Name ; Value ; Type                                     ;
++----------------+-------+------------------------------------------+
+; DATA_W         ; 32    ; Signed Integer                           ;
++----------------+-------+------------------------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++----------------------------------------------------------------------------------------------+
+; Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[1].u_reg ;
++----------------+-------+---------------------------------------------------------------------+
+; Parameter Name ; Value ; Type                                                                ;
++----------------+-------+---------------------------------------------------------------------+
+; WIDTH          ; 32    ; Signed Integer                                                      ;
++----------------+-------+---------------------------------------------------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++----------------------------------------------------------------------------------------------+
+; Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[2].u_reg ;
++----------------+-------+---------------------------------------------------------------------+
+; Parameter Name ; Value ; Type                                                                ;
++----------------+-------+---------------------------------------------------------------------+
+; WIDTH          ; 32    ; Signed Integer                                                      ;
++----------------+-------+---------------------------------------------------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++----------------------------------------------------------------------------------------------+
+; Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[3].u_reg ;
++----------------+-------+---------------------------------------------------------------------+
+; Parameter Name ; Value ; Type                                                                ;
++----------------+-------+---------------------------------------------------------------------+
+; WIDTH          ; 32    ; Signed Integer                                                      ;
++----------------+-------+---------------------------------------------------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++----------------------------------------------------------------------------------------------+
+; Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[4].u_reg ;
++----------------+-------+---------------------------------------------------------------------+
+; Parameter Name ; Value ; Type                                                                ;
++----------------+-------+---------------------------------------------------------------------+
+; WIDTH          ; 32    ; Signed Integer                                                      ;
++----------------+-------+---------------------------------------------------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++----------------------------------------------------------------------------------------------+
+; Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[5].u_reg ;
++----------------+-------+---------------------------------------------------------------------+
+; Parameter Name ; Value ; Type                                                                ;
++----------------+-------+---------------------------------------------------------------------+
+; WIDTH          ; 32    ; Signed Integer                                                      ;
++----------------+-------+---------------------------------------------------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++----------------------------------------------------------------------------------------------+
+; Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[6].u_reg ;
++----------------+-------+---------------------------------------------------------------------+
+; Parameter Name ; Value ; Type                                                                ;
++----------------+-------+---------------------------------------------------------------------+
+; WIDTH          ; 32    ; Signed Integer                                                      ;
++----------------+-------+---------------------------------------------------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++----------------------------------------------------------------------------------------------+
+; Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[7].u_reg ;
++----------------+-------+---------------------------------------------------------------------+
+; Parameter Name ; Value ; Type                                                                ;
++----------------+-------+---------------------------------------------------------------------+
+; WIDTH          ; 32    ; Signed Integer                                                      ;
++----------------+-------+---------------------------------------------------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++----------------------------------------------------------------------------------------------+
+; Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[8].u_reg ;
++----------------+-------+---------------------------------------------------------------------+
+; Parameter Name ; Value ; Type                                                                ;
++----------------+-------+---------------------------------------------------------------------+
+; WIDTH          ; 32    ; Signed Integer                                                      ;
++----------------+-------+---------------------------------------------------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++----------------------------------------------------------------------------------------------+
+; Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[9].u_reg ;
++----------------+-------+---------------------------------------------------------------------+
+; Parameter Name ; Value ; Type                                                                ;
++----------------+-------+---------------------------------------------------------------------+
+; WIDTH          ; 32    ; Signed Integer                                                      ;
++----------------+-------+---------------------------------------------------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++-----------------------------------------------------------------------------------------------+
+; Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[10].u_reg ;
++----------------+-------+----------------------------------------------------------------------+
+; Parameter Name ; Value ; Type                                                                 ;
++----------------+-------+----------------------------------------------------------------------+
+; WIDTH          ; 32    ; Signed Integer                                                       ;
++----------------+-------+----------------------------------------------------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++-----------------------------------------------------------------------------------------------+
+; Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[11].u_reg ;
++----------------+-------+----------------------------------------------------------------------+
+; Parameter Name ; Value ; Type                                                                 ;
++----------------+-------+----------------------------------------------------------------------+
+; WIDTH          ; 32    ; Signed Integer                                                       ;
++----------------+-------+----------------------------------------------------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++-----------------------------------------------------------------------------------------------+
+; Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[12].u_reg ;
++----------------+-------+----------------------------------------------------------------------+
+; Parameter Name ; Value ; Type                                                                 ;
++----------------+-------+----------------------------------------------------------------------+
+; WIDTH          ; 32    ; Signed Integer                                                       ;
++----------------+-------+----------------------------------------------------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++-----------------------------------------------------------------------------------------------+
+; Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[13].u_reg ;
++----------------+-------+----------------------------------------------------------------------+
+; Parameter Name ; Value ; Type                                                                 ;
++----------------+-------+----------------------------------------------------------------------+
+; WIDTH          ; 32    ; Signed Integer                                                       ;
++----------------+-------+----------------------------------------------------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++-----------------------------------------------------------------------------------------------+
+; Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[14].u_reg ;
++----------------+-------+----------------------------------------------------------------------+
+; Parameter Name ; Value ; Type                                                                 ;
++----------------+-------+----------------------------------------------------------------------+
+; WIDTH          ; 32    ; Signed Integer                                                       ;
++----------------+-------+----------------------------------------------------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++-----------------------------------------------------------------------------------------------+
+; Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[15].u_reg ;
++----------------+-------+----------------------------------------------------------------------+
+; Parameter Name ; Value ; Type                                                                 ;
++----------------+-------+----------------------------------------------------------------------+
+; WIDTH          ; 32    ; Signed Integer                                                       ;
++----------------+-------+----------------------------------------------------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++-----------------------------------------------------------------------------------------------+
+; Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[16].u_reg ;
++----------------+-------+----------------------------------------------------------------------+
+; Parameter Name ; Value ; Type                                                                 ;
++----------------+-------+----------------------------------------------------------------------+
+; WIDTH          ; 32    ; Signed Integer                                                       ;
++----------------+-------+----------------------------------------------------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++-----------------------------------------------------------------------------------------------+
+; Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[17].u_reg ;
++----------------+-------+----------------------------------------------------------------------+
+; Parameter Name ; Value ; Type                                                                 ;
++----------------+-------+----------------------------------------------------------------------+
+; WIDTH          ; 32    ; Signed Integer                                                       ;
++----------------+-------+----------------------------------------------------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++-----------------------------------------------------------------------------------------------+
+; Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[18].u_reg ;
++----------------+-------+----------------------------------------------------------------------+
+; Parameter Name ; Value ; Type                                                                 ;
++----------------+-------+----------------------------------------------------------------------+
+; WIDTH          ; 32    ; Signed Integer                                                       ;
++----------------+-------+----------------------------------------------------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++-----------------------------------------------------------------------------------------------+
+; Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[19].u_reg ;
++----------------+-------+----------------------------------------------------------------------+
+; Parameter Name ; Value ; Type                                                                 ;
++----------------+-------+----------------------------------------------------------------------+
+; WIDTH          ; 32    ; Signed Integer                                                       ;
++----------------+-------+----------------------------------------------------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++-----------------------------------------------------------------------------------------------+
+; Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[20].u_reg ;
++----------------+-------+----------------------------------------------------------------------+
+; Parameter Name ; Value ; Type                                                                 ;
++----------------+-------+----------------------------------------------------------------------+
+; WIDTH          ; 32    ; Signed Integer                                                       ;
++----------------+-------+----------------------------------------------------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++-----------------------------------------------------------------------------------------------+
+; Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[21].u_reg ;
++----------------+-------+----------------------------------------------------------------------+
+; Parameter Name ; Value ; Type                                                                 ;
++----------------+-------+----------------------------------------------------------------------+
+; WIDTH          ; 32    ; Signed Integer                                                       ;
++----------------+-------+----------------------------------------------------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++-----------------------------------------------------------------------------------------------+
+; Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[22].u_reg ;
++----------------+-------+----------------------------------------------------------------------+
+; Parameter Name ; Value ; Type                                                                 ;
++----------------+-------+----------------------------------------------------------------------+
+; WIDTH          ; 32    ; Signed Integer                                                       ;
++----------------+-------+----------------------------------------------------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++-----------------------------------------------------------------------------------------------+
+; Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[23].u_reg ;
++----------------+-------+----------------------------------------------------------------------+
+; Parameter Name ; Value ; Type                                                                 ;
++----------------+-------+----------------------------------------------------------------------+
+; WIDTH          ; 32    ; Signed Integer                                                       ;
++----------------+-------+----------------------------------------------------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++-----------------------------------------------------------------------------------------------+
+; Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[24].u_reg ;
++----------------+-------+----------------------------------------------------------------------+
+; Parameter Name ; Value ; Type                                                                 ;
++----------------+-------+----------------------------------------------------------------------+
+; WIDTH          ; 32    ; Signed Integer                                                       ;
++----------------+-------+----------------------------------------------------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++-----------------------------------------------------------------------------------------------+
+; Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[25].u_reg ;
++----------------+-------+----------------------------------------------------------------------+
+; Parameter Name ; Value ; Type                                                                 ;
++----------------+-------+----------------------------------------------------------------------+
+; WIDTH          ; 32    ; Signed Integer                                                       ;
++----------------+-------+----------------------------------------------------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++-----------------------------------------------------------------------------------------------+
+; Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[26].u_reg ;
++----------------+-------+----------------------------------------------------------------------+
+; Parameter Name ; Value ; Type                                                                 ;
++----------------+-------+----------------------------------------------------------------------+
+; WIDTH          ; 32    ; Signed Integer                                                       ;
++----------------+-------+----------------------------------------------------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++-----------------------------------------------------------------------------------------------+
+; Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[27].u_reg ;
++----------------+-------+----------------------------------------------------------------------+
+; Parameter Name ; Value ; Type                                                                 ;
++----------------+-------+----------------------------------------------------------------------+
+; WIDTH          ; 32    ; Signed Integer                                                       ;
++----------------+-------+----------------------------------------------------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++-----------------------------------------------------------------------------------------------+
+; Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[28].u_reg ;
++----------------+-------+----------------------------------------------------------------------+
+; Parameter Name ; Value ; Type                                                                 ;
++----------------+-------+----------------------------------------------------------------------+
+; WIDTH          ; 32    ; Signed Integer                                                       ;
++----------------+-------+----------------------------------------------------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++-----------------------------------------------------------------------------------------------+
+; Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[29].u_reg ;
++----------------+-------+----------------------------------------------------------------------+
+; Parameter Name ; Value ; Type                                                                 ;
++----------------+-------+----------------------------------------------------------------------+
+; WIDTH          ; 32    ; Signed Integer                                                       ;
++----------------+-------+----------------------------------------------------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++-----------------------------------------------------------------------------------------------+
+; Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[30].u_reg ;
++----------------+-------+----------------------------------------------------------------------+
+; Parameter Name ; Value ; Type                                                                 ;
++----------------+-------+----------------------------------------------------------------------+
+; WIDTH          ; 32    ; Signed Integer                                                       ;
++----------------+-------+----------------------------------------------------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++-----------------------------------------------------------------------------------------------+
+; Parameter Settings for User Entity Instance: regfile_32:u_regfile|register_nb:g_reg[31].u_reg ;
++----------------+-------+----------------------------------------------------------------------+
+; Parameter Name ; Value ; Type                                                                 ;
++----------------+-------+----------------------------------------------------------------------+
+; WIDTH          ; 32    ; Signed Integer                                                       ;
++----------------+-------+----------------------------------------------------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++--------------------------------------------------------+
+; Parameter Settings for User Entity Instance: alu:u_alu ;
++----------------+-------+-------------------------------+
+; Parameter Name ; Value ; Type                          ;
++----------------+-------+-------------------------------+
+; WIDTH          ; 32    ; Signed Integer                ;
++----------------+-------+-------------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++---------------------------------------------------------------+
+; Parameter Settings for User Entity Instance: hw_timer:u_timer ;
++----------------+-------+--------------------------------------+
+; Parameter Name ; Value ; Type                                 ;
++----------------+-------+--------------------------------------+
+; WIDTH          ; 32    ; Signed Integer                       ;
++----------------+-------+--------------------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++--------------------------------------------------------------------+
+; Parameter Settings for User Entity Instance: custom_logic:u_custom ;
++----------------+-------+-------------------------------------------+
+; Parameter Name ; Value ; Type                                      ;
++----------------+-------+-------------------------------------------+
+; ADDR_W         ; 32    ; Signed Integer                            ;
+; DATA_W         ; 32    ; Signed Integer                            ;
+; TOTAL_PIXELS   ; 16384 ; Signed Integer                            ;
++----------------+-------+-------------------------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++---------------------------------------------------------------------------------------+
+; Parameter Settings for Inferred Entity Instance: ram_128kb:u_ram|altsyncram:mem_rtl_0 ;
++------------------------------------+----------------------+---------------------------+
+; Parameter Name                     ; Value                ; Type                      ;
++------------------------------------+----------------------+---------------------------+
+; BYTE_SIZE_BLOCK                    ; 8                    ; Untyped                   ;
+; AUTO_CARRY_CHAINS                  ; ON                   ; AUTO_CARRY                ;
+; IGNORE_CARRY_BUFFERS               ; OFF                  ; IGNORE_CARRY              ;
+; AUTO_CASCADE_CHAINS                ; ON                   ; AUTO_CASCADE              ;
+; IGNORE_CASCADE_BUFFERS             ; OFF                  ; IGNORE_CASCADE            ;
+; WIDTH_BYTEENA                      ; 1                    ; Untyped                   ;
+; OPERATION_MODE                     ; DUAL_PORT            ; Untyped                   ;
+; WIDTH_A                            ; 32                   ; Untyped                   ;
+; WIDTHAD_A                          ; 15                   ; Untyped                   ;
+; NUMWORDS_A                         ; 32768                ; Untyped                   ;
+; OUTDATA_REG_A                      ; UNREGISTERED         ; Untyped                   ;
+; ADDRESS_ACLR_A                     ; NONE                 ; Untyped                   ;
+; OUTDATA_ACLR_A                     ; NONE                 ; Untyped                   ;
+; WRCONTROL_ACLR_A                   ; NONE                 ; Untyped                   ;
+; INDATA_ACLR_A                      ; NONE                 ; Untyped                   ;
+; BYTEENA_ACLR_A                     ; NONE                 ; Untyped                   ;
+; WIDTH_B                            ; 32                   ; Untyped                   ;
+; WIDTHAD_B                          ; 15                   ; Untyped                   ;
+; NUMWORDS_B                         ; 32768                ; Untyped                   ;
+; INDATA_REG_B                       ; CLOCK1               ; Untyped                   ;
+; WRCONTROL_WRADDRESS_REG_B          ; CLOCK1               ; Untyped                   ;
+; RDCONTROL_REG_B                    ; CLOCK1               ; Untyped                   ;
+; ADDRESS_REG_B                      ; CLOCK0               ; Untyped                   ;
+; OUTDATA_REG_B                      ; UNREGISTERED         ; Untyped                   ;
+; BYTEENA_REG_B                      ; CLOCK1               ; Untyped                   ;
+; INDATA_ACLR_B                      ; NONE                 ; Untyped                   ;
+; WRCONTROL_ACLR_B                   ; NONE                 ; Untyped                   ;
+; ADDRESS_ACLR_B                     ; NONE                 ; Untyped                   ;
+; OUTDATA_ACLR_B                     ; NONE                 ; Untyped                   ;
+; RDCONTROL_ACLR_B                   ; NONE                 ; Untyped                   ;
+; BYTEENA_ACLR_B                     ; NONE                 ; Untyped                   ;
+; WIDTH_BYTEENA_A                    ; 1                    ; Untyped                   ;
+; WIDTH_BYTEENA_B                    ; 1                    ; Untyped                   ;
+; RAM_BLOCK_TYPE                     ; M10K                 ; Untyped                   ;
+; BYTE_SIZE                          ; 8                    ; Untyped                   ;
+; READ_DURING_WRITE_MODE_MIXED_PORTS ; OLD_DATA             ; Untyped                   ;
+; READ_DURING_WRITE_MODE_PORT_A      ; NEW_DATA_NO_NBE_READ ; Untyped                   ;
+; READ_DURING_WRITE_MODE_PORT_B      ; NEW_DATA_NO_NBE_READ ; Untyped                   ;
+; INIT_FILE                          ; UNUSED               ; Untyped                   ;
+; INIT_FILE_LAYOUT                   ; PORT_A               ; Untyped                   ;
+; MAXIMUM_DEPTH                      ; 0                    ; Untyped                   ;
+; CLOCK_ENABLE_INPUT_A               ; NORMAL               ; Untyped                   ;
+; CLOCK_ENABLE_INPUT_B               ; NORMAL               ; Untyped                   ;
+; CLOCK_ENABLE_OUTPUT_A              ; NORMAL               ; Untyped                   ;
+; CLOCK_ENABLE_OUTPUT_B              ; NORMAL               ; Untyped                   ;
+; CLOCK_ENABLE_CORE_A                ; USE_INPUT_CLKEN      ; Untyped                   ;
+; CLOCK_ENABLE_CORE_B                ; USE_INPUT_CLKEN      ; Untyped                   ;
+; ENABLE_ECC                         ; FALSE                ; Untyped                   ;
+; ECC_PIPELINE_STAGE_ENABLED         ; FALSE                ; Untyped                   ;
+; WIDTH_ECCSTATUS                    ; 3                    ; Untyped                   ;
+; DEVICE_FAMILY                      ; Cyclone V            ; Untyped                   ;
+; CBXI_PARAMETER                     ; altsyncram_fdp1      ; Untyped                   ;
++------------------------------------+----------------------+---------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++----------------------------------------------------------------------------------+
+; altsyncram Parameter Settings by Entity Instance                                 ;
++-------------------------------------------+--------------------------------------+
+; Name                                      ; Value                                ;
++-------------------------------------------+--------------------------------------+
+; Number of entity instances                ; 1                                    ;
+; Entity Instance                           ; ram_128kb:u_ram|altsyncram:mem_rtl_0 ;
+;     -- OPERATION_MODE                     ; DUAL_PORT                            ;
+;     -- WIDTH_A                            ; 32                                   ;
+;     -- NUMWORDS_A                         ; 32768                                ;
+;     -- OUTDATA_REG_A                      ; UNREGISTERED                         ;
+;     -- WIDTH_B                            ; 32                                   ;
+;     -- NUMWORDS_B                         ; 32768                                ;
+;     -- ADDRESS_REG_B                      ; CLOCK0                               ;
+;     -- OUTDATA_REG_B                      ; UNREGISTERED                         ;
+;     -- RAM_BLOCK_TYPE                     ; M10K                                 ;
+;     -- READ_DURING_WRITE_MODE_MIXED_PORTS ; OLD_DATA                             ;
++-------------------------------------------+--------------------------------------+
+
+
++----------------------------------------------------+
+; Port Connectivity Checks: "hw_timer:u_timer"       ;
++-------+--------+----------+------------------------+
+; Port  ; Type   ; Severity ; Details                ;
++-------+--------+----------+------------------------+
+; count ; Output ; Info     ; Explicitly unconnected ;
++-------+--------+----------+------------------------+
+
+
++-------------------------------------------------------------+
+; Port Connectivity Checks: "control_regs:u_ctrl"             ;
++----------------+--------+----------+------------------------+
+; Port           ; Type   ; Severity ; Details                ;
++----------------+--------+----------+------------------------+
+; done_sticky    ; Output ; Info     ; Explicitly unconnected ;
+; timeout_sticky ; Output ; Info     ; Explicitly unconnected ;
++----------------+--------+----------+------------------------+
+
+
++------------------------------------------------------------+
+; Port Connectivity Checks: "ram_128kb:u_ram"                ;
++---------------+--------+----------+------------------------+
+; Port          ; Type   ; Severity ; Details                ;
++---------------+--------+----------+------------------------+
+; b_waddr_raddr ; Input  ; Info     ; Stuck at GND           ;
+; b_wdata       ; Input  ; Info     ; Stuck at GND           ;
+; b_we          ; Input  ; Info     ; Stuck at GND           ;
+; b_rdata       ; Output ; Info     ; Explicitly unconnected ;
++---------------+--------+----------+------------------------+
+
+
++---------------------------------------------------------------+
+; Port Connectivity Checks: "vjtag_interface:u_vjtag_interface" ;
++-----------+--------+----------+-------------------------------+
+; Port      ; Type   ; Severity ; Details                       ;
++-----------+--------+----------+-------------------------------+
+; debug_dr1 ; Output ; Info     ; Explicitly unconnected        ;
+; debug_dr2 ; Output ; Info     ; Explicitly unconnected        ;
++-----------+--------+----------+-------------------------------+
+
+
++------------------------------------------------------------------------------------------------------------------------------------------------+
+; Port Connectivity Checks: "vjtag:u_vjtag|sld_virtual_jtag:virtual_jtag_0"                                                                      ;
++-----------------+--------+----------+----------------------------------------------------------------------------------------------------------+
+; Port            ; Type   ; Severity ; Details                                                                                                  ;
++-----------------+--------+----------+----------------------------------------------------------------------------------------------------------+
+; tms             ; Output ; Warning  ; Declared by entity but not connected by instance. Logic that only feeds a dangling port will be removed. ;
+; jtag_state_tlr  ; Output ; Warning  ; Declared by entity but not connected by instance. Logic that only feeds a dangling port will be removed. ;
+; jtag_state_rti  ; Output ; Warning  ; Declared by entity but not connected by instance. Logic that only feeds a dangling port will be removed. ;
+; jtag_state_sdrs ; Output ; Warning  ; Declared by entity but not connected by instance. Logic that only feeds a dangling port will be removed. ;
+; jtag_state_cdr  ; Output ; Warning  ; Declared by entity but not connected by instance. Logic that only feeds a dangling port will be removed. ;
+; jtag_state_sdr  ; Output ; Warning  ; Declared by entity but not connected by instance. Logic that only feeds a dangling port will be removed. ;
+; jtag_state_e1dr ; Output ; Warning  ; Declared by entity but not connected by instance. Logic that only feeds a dangling port will be removed. ;
+; jtag_state_pdr  ; Output ; Warning  ; Declared by entity but not connected by instance. Logic that only feeds a dangling port will be removed. ;
+; jtag_state_e2dr ; Output ; Warning  ; Declared by entity but not connected by instance. Logic that only feeds a dangling port will be removed. ;
+; jtag_state_udr  ; Output ; Warning  ; Declared by entity but not connected by instance. Logic that only feeds a dangling port will be removed. ;
+; jtag_state_sirs ; Output ; Warning  ; Declared by entity but not connected by instance. Logic that only feeds a dangling port will be removed. ;
+; jtag_state_cir  ; Output ; Warning  ; Declared by entity but not connected by instance. Logic that only feeds a dangling port will be removed. ;
+; jtag_state_sir  ; Output ; Warning  ; Declared by entity but not connected by instance. Logic that only feeds a dangling port will be removed. ;
+; jtag_state_e1ir ; Output ; Warning  ; Declared by entity but not connected by instance. Logic that only feeds a dangling port will be removed. ;
+; jtag_state_pir  ; Output ; Warning  ; Declared by entity but not connected by instance. Logic that only feeds a dangling port will be removed. ;
+; jtag_state_e2ir ; Output ; Warning  ; Declared by entity but not connected by instance. Logic that only feeds a dangling port will be removed. ;
+; jtag_state_uir  ; Output ; Warning  ; Declared by entity but not connected by instance. Logic that only feeds a dangling port will be removed. ;
++-----------------+--------+----------+----------------------------------------------------------------------------------------------------------+
 
 
 +-----------------------------------------------------------------+
@@ -432,30 +1071,49 @@ Note: In order to hide this table in the UI and the text report file, please set
 +--------------------+--------+----------+------------------------+
 
 
++-----------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; Virtual JTAG Settings                                                                                                                                           ;
++----------------+------------+------------------+----------+---------+-----------------+-------------------------+-----------------------------------------------+
+; Instance Index ; Auto Index ; Index Reassigned ; IR Width ; Address ; USER1 DR length ; VIR capture instruction ; Hierarchy Location                            ;
++----------------+------------+------------------+----------+---------+-----------------+-------------------------+-----------------------------------------------+
+; 0              ; YES        ; N/A              ; 2        ; 0x10    ; 5               ; 0x0B                    ; vjtag:u_vjtag|sld_virtual_jtag:virtual_jtag_0 ;
++----------------+------------+------------------+----------+---------+-----------------+-------------------------+-----------------------------------------------+
+
+
 +-----------------------------------------------------+
 ; Post-Synthesis Netlist Statistics for Top Partition ;
 +-----------------------+-----------------------------+
 ; Type                  ; Count                       ;
 +-----------------------+-----------------------------+
-; arriav_ff             ; 45                          ;
-;     CLR               ; 3                           ;
-;     CLR SCLR          ; 26                          ;
-;     ENA CLR SCLR      ; 16                          ;
-; arriav_lcell_comb     ; 146                         ;
-;     arith             ; 42                          ;
-;         1 data inputs ; 27                          ;
-;         5 data inputs ; 15                          ;
-;     normal            ; 104                         ;
+; arriav_ff             ; 1474                        ;
+;     CLR               ; 23                          ;
+;     ENA               ; 62                          ;
+;     ENA CLR           ; 1309                        ;
+;     ENA CLR SCLR      ; 46                          ;
+;     ENA CLR SLD       ; 32                          ;
+;     plain             ; 2                           ;
+; arriav_lcell_comb     ; 1019                        ;
+;     arith             ; 169                         ;
 ;         0 data inputs ; 1                           ;
-;         1 data inputs ; 6                           ;
-;         3 data inputs ; 1                           ;
-;         4 data inputs ; 38                          ;
-;         5 data inputs ; 16                          ;
-;         6 data inputs ; 42                          ;
-; boundary_port         ; 53                          ;
+;         1 data inputs ; 78                          ;
+;         2 data inputs ; 28                          ;
+;         4 data inputs ; 31                          ;
+;         5 data inputs ; 31                          ;
+;     extend            ; 15                          ;
+;         7 data inputs ; 15                          ;
+;     normal            ; 835                         ;
+;         0 data inputs ; 1                           ;
+;         1 data inputs ; 7                           ;
+;         2 data inputs ; 46                          ;
+;         3 data inputs ; 92                          ;
+;         4 data inputs ; 64                          ;
+;         5 data inputs ; 144                         ;
+;         6 data inputs ; 481                         ;
+; boundary_port         ; 94                          ;
+; stratixv_ram_block    ; 128                         ;
 ;                       ;                             ;
-; Max LUT depth         ; 8.00                        ;
-; Average LUT depth     ; 4.59                        ;
+; Max LUT depth         ; 9.20                        ;
+; Average LUT depth     ; 4.45                        ;
 +-----------------------+-----------------------------+
 
 
@@ -474,24 +1132,22 @@ Note: In order to hide this table in the UI and the text report file, please set
 Info: *******************************************************************
 Info: Running Quartus Prime Analysis & Synthesis
     Info: Version 20.1.1 Build 720 11/11/2020 Patches 1.02i SJ Lite Edition
-    Info: Processing started: Mon Oct 19 08:29:06 2026
+    Info: Processing started: Tue Oct 20 13:22:44 2026
 Info: Command: quartus_map --read_settings_files=on --write_settings_files=off vjtag_demo_top -c vjtag_demo_top
 Warning (18236): Number of processors has not been specified which may cause overloading on shared machines.  Set the global assignment NUM_PARALLEL_PROCESSORS in your QSF to an appropriate value for best performance.
 Info (20030): Parallel compilation is enabled and will use 16 of the 20 processors detected
 Info (12021): Found 1 design units, including 1 entities, in source file vjtag/synthesis/vjtag.v
     Info (12023): Found entity 1: vjtag File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag/synthesis/vjtag.v Line: 6
-Info (12021): Found 1 design units, including 0 entities, in source file /group1_ce3201_s2_g1_2026/sprint3/blocks/bin2bcd/bin2bcd_pkg.sv
-    Info (12022): Found design unit 1: bin2bcd_pkg (SystemVerilog) File: C:/group1_ce3201_s2_g1_2026/sprint3/blocks/bin2bcd/bin2bcd_pkg.sv Line: 1
-Info (12021): Found 1 design units, including 1 entities, in source file /group1_ce3201_s2_g1_2026/sprint3/blocks/bin2bcd/bin2bcd_decoder_double_dabble.sv
-    Info (12023): Found entity 1: bin2bcd_decoder_double_dabble File: C:/group1_ce3201_s2_g1_2026/sprint3/blocks/bin2bcd/bin2bcd_decoder_double_dabble.sv Line: 7
 Info (12021): Found 1 design units, including 1 entities, in source file /group1_ce3201_s2_g1_2026/sprint3/blocks/bcd2seven/bcd2seven_seg_decoder.sv
     Info (12023): Found entity 1: bcd2seven_seg_decoder File: C:/group1_ce3201_s2_g1_2026/sprint3/blocks/bcd2seven/bcd2seven_seg_decoder.sv Line: 1
 Info (12021): Found 1 design units, including 0 entities, in source file /group1_ce3201_s2_g1_2026/sprint3/blocks/bcd2seven/bcd2seven_seg_pkg.sv
     Info (12022): Found design unit 1: bcd2seven_seg_pkg (SystemVerilog) File: C:/group1_ce3201_s2_g1_2026/sprint3/blocks/bcd2seven/bcd2seven_seg_pkg.sv Line: 1
 Info (12021): Found 1 design units, including 1 entities, in source file /group1_ce3201_s2_g1_2026/sprint3/blocks/vjtag_interface/vjtag_interface.sv
     Info (12023): Found entity 1: vjtag_interface File: C:/group1_ce3201_s2_g1_2026/sprint3/blocks/vjtag_interface/vjtag_interface.sv Line: 1
-Info (12021): Found 1 design units, including 1 entities, in source file vjtag_demo_top.sv
-    Info (12023): Found entity 1: vjtag_demo_top File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 3
+Info (12021): Found 1 design units, including 0 entities, in source file /group1_ce3201_s2_g1_2026/sprint1/src/alu_types_pkg.sv
+    Info (12022): Found design unit 1: alu_types_pkg (SystemVerilog) File: C:/group1_ce3201_s2_g1_2026/sprint1/src/alu_types_pkg.sv Line: 1
+Info (12021): Found 1 design units, including 1 entities, in source file /group1_ce3201_s2_g1_2026/sprint1/src/alu.sv
+    Info (12023): Found entity 1: alu File: C:/group1_ce3201_s2_g1_2026/sprint1/src/alu.sv Line: 1
 Info (12021): Found 1 design units, including 1 entities, in source file /group1_ce3201_s2_g1_2026/sprint3/src/bus_arbiter.sv
     Info (12023): Found entity 1: bus_arbiter File: C:/group1_ce3201_s2_g1_2026/sprint3/src/bus_arbiter.sv Line: 1
 Info (12021): Found 1 design units, including 1 entities, in source file /group1_ce3201_s2_g1_2026/sprint3/src/control_regs.sv
@@ -512,65 +1168,134 @@ Info (12021): Found 1 design units, including 1 entities, in source file /group1
     Info (12023): Found entity 1: register_nb File: C:/group1_ce3201_s2_g1_2026/sprint3/src/register_nb.sv Line: 1
 Info (12021): Found 1 design units, including 1 entities, in source file /group1_ce3201_s2_g1_2026/sprint3/src/top_level.sv
     Info (12023): Found entity 1: top_level File: C:/group1_ce3201_s2_g1_2026/sprint3/src/top_level.sv Line: 1
-Info (12021): Found 1 design units, including 1 entities, in source file /group1_ce3201_s2_g1_2026/sprint3/src/vjtag_stub.sv
-    Info (12023): Found entity 1: vjtag File: C:/group1_ce3201_s2_g1_2026/sprint3/src/vjtag_stub.sv Line: 2
 Info (12021): Found 1 design units, including 1 entities, in source file /group1_ce3201_s2_g1_2026/sprint3/src/vjtag_bus_bridge.sv
     Info (12023): Found entity 1: vjtag_bus_bridge File: C:/group1_ce3201_s2_g1_2026/sprint3/src/vjtag_bus_bridge.sv Line: 1
-Info (12021): Found 1 design units, including 0 entities, in source file /group1_ce3201_s2_g1_2026/sprint1/src/alu_types_pkg.sv
-    Info (12022): Found design unit 1: alu_types_pkg (SystemVerilog) File: C:/group1_ce3201_s2_g1_2026/sprint1/src/alu_types_pkg.sv Line: 1
-Info (12021): Found 1 design units, including 1 entities, in source file /group1_ce3201_s2_g1_2026/sprint1/src/alu.sv
-    Info (12023): Found entity 1: alu File: C:/group1_ce3201_s2_g1_2026/sprint1/src/alu.sv Line: 1
-Info (12127): Elaborating entity "vjtag_demo_top" for the top level hierarchy
-Warning (10762): Verilog HDL Case Statement warning at vjtag_demo_top.sv(71): can't check case statement for completeness because the case expression has too many possible states File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 71
-Info (12128): Elaborating entity "bin2bcd_decoder_double_dabble" for hierarchy "bin2bcd_decoder_double_dabble:u_bin2bcd_decoder" File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 93
-Warning (10230): Verilog HDL assignment warning at bin2bcd_decoder_double_dabble.sv(24): truncated value with size 16 to match size of target (4) File: C:/group1_ce3201_s2_g1_2026/sprint3/blocks/bin2bcd/bin2bcd_decoder_double_dabble.sv Line: 24
-Info (12128): Elaborating entity "vjtag" for hierarchy "vjtag:u_vjtag" File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 109
-Warning (10034): Output port "ir_in" at vjtag_stub.sv(5) has no driver File: C:/group1_ce3201_s2_g1_2026/sprint3/src/vjtag_stub.sv Line: 5
-Warning (10034): Output port "tdi" at vjtag_stub.sv(3) has no driver File: C:/group1_ce3201_s2_g1_2026/sprint3/src/vjtag_stub.sv Line: 3
-Warning (10034): Output port "virtual_state_cdr" at vjtag_stub.sv(7) has no driver File: C:/group1_ce3201_s2_g1_2026/sprint3/src/vjtag_stub.sv Line: 7
-Warning (10034): Output port "virtual_state_sdr" at vjtag_stub.sv(8) has no driver File: C:/group1_ce3201_s2_g1_2026/sprint3/src/vjtag_stub.sv Line: 8
-Warning (10034): Output port "virtual_state_e1dr" at vjtag_stub.sv(9) has no driver File: C:/group1_ce3201_s2_g1_2026/sprint3/src/vjtag_stub.sv Line: 9
-Warning (10034): Output port "virtual_state_pdr" at vjtag_stub.sv(10) has no driver File: C:/group1_ce3201_s2_g1_2026/sprint3/src/vjtag_stub.sv Line: 10
-Warning (10034): Output port "virtual_state_e2dr" at vjtag_stub.sv(11) has no driver File: C:/group1_ce3201_s2_g1_2026/sprint3/src/vjtag_stub.sv Line: 11
-Warning (10034): Output port "virtual_state_udr" at vjtag_stub.sv(12) has no driver File: C:/group1_ce3201_s2_g1_2026/sprint3/src/vjtag_stub.sv Line: 12
-Warning (10034): Output port "virtual_state_cir" at vjtag_stub.sv(13) has no driver File: C:/group1_ce3201_s2_g1_2026/sprint3/src/vjtag_stub.sv Line: 13
-Warning (10034): Output port "virtual_state_uir" at vjtag_stub.sv(14) has no driver File: C:/group1_ce3201_s2_g1_2026/sprint3/src/vjtag_stub.sv Line: 14
-Warning (10034): Output port "tck" at vjtag_stub.sv(16) has no driver File: C:/group1_ce3201_s2_g1_2026/sprint3/src/vjtag_stub.sv Line: 16
-Info (12128): Elaborating entity "vjtag_interface" for hierarchy "vjtag_interface:u_vjtag_interface" File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 129
-Info (12128): Elaborating entity "bcd2seven_seg_decoder" for hierarchy "bcd2seven_seg_decoder:u_bcd2seven_seg_0" File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 134
-Warning (13024): Output pins are stuck at VCC or GND
-    Warning (13410): Pin "LEDR[1]" is stuck at GND File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 5
-    Warning (13410): Pin "LEDR[2]" is stuck at GND File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 5
-    Warning (13410): Pin "LEDR[3]" is stuck at GND File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 5
-    Warning (13410): Pin "LEDR[4]" is stuck at GND File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 5
-    Warning (13410): Pin "LEDR[5]" is stuck at GND File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 5
-    Warning (13410): Pin "LEDR[6]" is stuck at GND File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 5
-    Warning (13410): Pin "LEDR[7]" is stuck at GND File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 5
-    Warning (13410): Pin "LEDR[8]" is stuck at GND File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 5
-    Warning (13410): Pin "LEDR[9]" is stuck at GND File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 5
-Info (286030): Timing-Driven Synthesis is running
-Info (17049): 18 registers lost all their fanouts during netlist optimizations.
-Warning (20013): Ignored 15 assignments for entity "sld_virtual_jtag" -- entity does not exist in design
+Info (12127): Elaborating entity "top_level" for the top level hierarchy
+Info (12128): Elaborating entity "vjtag" for hierarchy "vjtag:u_vjtag" File: C:/group1_ce3201_s2_g1_2026/sprint3/src/top_level.sv Line: 59
+Info (12128): Elaborating entity "sld_virtual_jtag" for hierarchy "vjtag:u_vjtag|sld_virtual_jtag:virtual_jtag_0" File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag/synthesis/vjtag.v Line: 40
+Info (12130): Elaborated megafunction instantiation "vjtag:u_vjtag|sld_virtual_jtag:virtual_jtag_0" File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag/synthesis/vjtag.v Line: 40
+Info (12133): Instantiated megafunction "vjtag:u_vjtag|sld_virtual_jtag:virtual_jtag_0" with the following parameter: File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag/synthesis/vjtag.v Line: 40
+    Info (12134): Parameter "sld_auto_instance_index" = "YES"
+    Info (12134): Parameter "sld_instance_index" = "0"
+    Info (12134): Parameter "sld_ir_width" = "2"
+Info (12128): Elaborating entity "sld_virtual_jtag_basic" for hierarchy "vjtag:u_vjtag|sld_virtual_jtag:virtual_jtag_0|sld_virtual_jtag_basic:sld_virtual_jtag_basic_inst" File: c:/intelfpga_lite/20.1/quartus/libraries/megafunctions/sld_virtual_jtag.v Line: 152
+Info (12131): Elaborated megafunction instantiation "vjtag:u_vjtag|sld_virtual_jtag:virtual_jtag_0|sld_virtual_jtag_basic:sld_virtual_jtag_basic_inst", which is child of megafunction instantiation "vjtag:u_vjtag|sld_virtual_jtag:virtual_jtag_0" File: c:/intelfpga_lite/20.1/quartus/libraries/megafunctions/sld_virtual_jtag.v Line: 152
+Info (12128): Elaborating entity "sld_virtual_jtag_impl" for hierarchy "vjtag:u_vjtag|sld_virtual_jtag:virtual_jtag_0|sld_virtual_jtag_basic:sld_virtual_jtag_basic_inst|sld_virtual_jtag_impl:sld_virtual_jtag_impl_inst" File: c:/intelfpga_lite/20.1/quartus/libraries/megafunctions/sld_virtual_jtag_basic.v Line: 152
+Info (12131): Elaborated megafunction instantiation "vjtag:u_vjtag|sld_virtual_jtag:virtual_jtag_0|sld_virtual_jtag_basic:sld_virtual_jtag_basic_inst|sld_virtual_jtag_impl:sld_virtual_jtag_impl_inst", which is child of megafunction instantiation "vjtag:u_vjtag|sld_virtual_jtag:virtual_jtag_0" File: c:/intelfpga_lite/20.1/quartus/libraries/megafunctions/sld_virtual_jtag_basic.v Line: 152
+Info (12128): Elaborating entity "sld_jtag_endpoint_adapter" for hierarchy "vjtag:u_vjtag|sld_virtual_jtag:virtual_jtag_0|sld_virtual_jtag_basic:sld_virtual_jtag_basic_inst|sld_virtual_jtag_impl:sld_virtual_jtag_impl_inst|sld_jtag_endpoint_adapter:jtag_signal_adapter" File: c:/intelfpga_lite/20.1/quartus/libraries/megafunctions/sld_virtual_jtag_basic.v Line: 415
+Info (12128): Elaborating entity "sld_jtag_endpoint_adapter_impl" for hierarchy "vjtag:u_vjtag|sld_virtual_jtag:virtual_jtag_0|sld_virtual_jtag_basic:sld_virtual_jtag_basic_inst|sld_virtual_jtag_impl:sld_virtual_jtag_impl_inst|sld_jtag_endpoint_adapter:jtag_signal_adapter|sld_jtag_endpoint_adapter_impl:sld_jtag_endpoint_adapter_impl_inst" File: c:/intelfpga_lite/20.1/quartus/libraries/megafunctions/sld_jtag_endpoint_adapter.vhd Line: 232
+Info (12128): Elaborating entity "vjtag_interface" for hierarchy "vjtag_interface:u_vjtag_interface" File: C:/group1_ce3201_s2_g1_2026/sprint3/src/top_level.sv Line: 68
+Info (12128): Elaborating entity "vjtag_bus_bridge" for hierarchy "vjtag_bus_bridge:u_bridge" File: C:/group1_ce3201_s2_g1_2026/sprint3/src/top_level.sv Line: 80
+Info (12128): Elaborating entity "bus_arbiter" for hierarchy "bus_arbiter:u_arbiter" File: C:/group1_ce3201_s2_g1_2026/sprint3/src/top_level.sv Line: 99
+Info (12128): Elaborating entity "mmio_router" for hierarchy "mmio_router:u_router" File: C:/group1_ce3201_s2_g1_2026/sprint3/src/top_level.sv Line: 124
+Info (12128): Elaborating entity "ram_128kb" for hierarchy "ram_128kb:u_ram" File: C:/group1_ce3201_s2_g1_2026/sprint3/src/top_level.sv Line: 136
+Info (12128): Elaborating entity "regfile_32" for hierarchy "regfile_32:u_regfile" File: C:/group1_ce3201_s2_g1_2026/sprint3/src/top_level.sv Line: 149
+Info (12128): Elaborating entity "register_nb" for hierarchy "regfile_32:u_regfile|register_nb:g_reg[1].u_reg" File: C:/group1_ce3201_s2_g1_2026/sprint3/src/regfile_32.sv Line: 68
+Info (12128): Elaborating entity "control_regs" for hierarchy "control_regs:u_ctrl" File: C:/group1_ce3201_s2_g1_2026/sprint3/src/top_level.sv Line: 162
+Info (12128): Elaborating entity "led_hex_driver" for hierarchy "led_hex_driver:u_ledhex" File: C:/group1_ce3201_s2_g1_2026/sprint3/src/top_level.sv Line: 173
+Info (12128): Elaborating entity "bcd2seven_seg_decoder" for hierarchy "bcd2seven_seg_decoder:u_h0" File: C:/group1_ce3201_s2_g1_2026/sprint3/src/top_level.sv Line: 178
+Info (12128): Elaborating entity "alu" for hierarchy "alu:u_alu" File: C:/group1_ce3201_s2_g1_2026/sprint3/src/top_level.sv Line: 194
+Info (12128): Elaborating entity "hw_timer" for hierarchy "hw_timer:u_timer" File: C:/group1_ce3201_s2_g1_2026/sprint3/src/top_level.sv Line: 200
+Info (12128): Elaborating entity "custom_logic" for hierarchy "custom_logic:u_custom" File: C:/group1_ce3201_s2_g1_2026/sprint3/src/top_level.sv Line: 214
+Info (10264): Verilog HDL Case Statement information at custom_logic.sv(91): all case item expressions in this case statement are onehot File: C:/group1_ce3201_s2_g1_2026/sprint3/src/custom_logic.sv Line: 91
+Info (10264): Verilog HDL Case Statement information at custom_logic.sv(113): all case item expressions in this case statement are onehot File: C:/group1_ce3201_s2_g1_2026/sprint3/src/custom_logic.sv Line: 113
+Info (10264): Verilog HDL Case Statement information at custom_logic.sv(220): all case item expressions in this case statement are onehot File: C:/group1_ce3201_s2_g1_2026/sprint3/src/custom_logic.sv Line: 220
+Info (11170): Starting IP generation for the debug fabric: alt_sld_fab.
+Info (11172): 2026.10.20.13:22:53 Progress: Loading sldf40996c6/alt_sld_fab_wrapper_hw.tcl
+Info (11172): Alt_sld_fab.alt_sld_fab: SLD fabric agents which did not specify prefer_host were connected to JTAG
+Info (11172): Alt_sld_fab: Generating alt_sld_fab "alt_sld_fab" for QUARTUS_SYNTH
+Info (11172): Alt_sld_fab: "alt_sld_fab" instantiated alt_sld_fab "alt_sld_fab"
+Info (11172): Presplit: "alt_sld_fab" instantiated altera_super_splitter "presplit"
+Info (11172): Splitter: "alt_sld_fab" instantiated altera_sld_splitter "splitter"
+Info (11172): Sldfabric: "alt_sld_fab" instantiated altera_sld_jtag_hub "sldfabric"
+Info (11172): Ident: "alt_sld_fab" instantiated altera_connection_identification_hub "ident"
+Info (11172): Alt_sld_fab: Done "alt_sld_fab" with 6 modules, 6 files
+Info (11171): Finished IP generation for the debug fabric: alt_sld_fab.
+Info (12021): Found 1 design units, including 1 entities, in source file db/ip/sldf40996c6/alt_sld_fab.v
+    Info (12023): Found entity 1: alt_sld_fab File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/db/ip/sldf40996c6/alt_sld_fab.v Line: 9
+Info (12021): Found 1 design units, including 1 entities, in source file db/ip/sldf40996c6/submodules/alt_sld_fab_alt_sld_fab.v
+    Info (12023): Found entity 1: alt_sld_fab_alt_sld_fab File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/db/ip/sldf40996c6/submodules/alt_sld_fab_alt_sld_fab.v Line: 9
+Info (12021): Found 1 design units, including 1 entities, in source file db/ip/sldf40996c6/submodules/alt_sld_fab_alt_sld_fab_ident.sv
+    Info (12023): Found entity 1: alt_sld_fab_alt_sld_fab_ident File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/db/ip/sldf40996c6/submodules/alt_sld_fab_alt_sld_fab_ident.sv Line: 33
+Info (12021): Found 1 design units, including 1 entities, in source file db/ip/sldf40996c6/submodules/alt_sld_fab_alt_sld_fab_presplit.sv
+    Info (12023): Found entity 1: alt_sld_fab_alt_sld_fab_presplit File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/db/ip/sldf40996c6/submodules/alt_sld_fab_alt_sld_fab_presplit.sv Line: 3
+Info (12021): Found 2 design units, including 1 entities, in source file db/ip/sldf40996c6/submodules/alt_sld_fab_alt_sld_fab_sldfabric.vhd
+    Info (12022): Found design unit 1: alt_sld_fab_alt_sld_fab_sldfabric-rtl File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/db/ip/sldf40996c6/submodules/alt_sld_fab_alt_sld_fab_sldfabric.vhd Line: 102
+    Info (12023): Found entity 1: alt_sld_fab_alt_sld_fab_sldfabric File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/db/ip/sldf40996c6/submodules/alt_sld_fab_alt_sld_fab_sldfabric.vhd Line: 11
+Info (12021): Found 1 design units, including 1 entities, in source file db/ip/sldf40996c6/submodules/alt_sld_fab_alt_sld_fab_splitter.sv
+    Info (12023): Found entity 1: alt_sld_fab_alt_sld_fab_splitter File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/db/ip/sldf40996c6/submodules/alt_sld_fab_alt_sld_fab_splitter.sv Line: 3
+Info (276014): Found 1 instances of uninferred RAM logic
+    Info (276007): RAM logic "ram_128kb:u_ram|mem" is uninferred due to asynchronous read logic File: C:/group1_ce3201_s2_g1_2026/sprint3/src/ram_128kb.sv Line: 25
+Info (19000): Inferred 1 megafunctions from design logic
+    Info (276029): Inferred altsyncram megafunction from the following design logic: "ram_128kb:u_ram|mem_rtl_0" 
+        Info (286033): Parameter OPERATION_MODE set to DUAL_PORT
+        Info (286033): Parameter WIDTH_A set to 32
+        Info (286033): Parameter WIDTHAD_A set to 15
+        Info (286033): Parameter NUMWORDS_A set to 32768
+        Info (286033): Parameter WIDTH_B set to 32
+        Info (286033): Parameter WIDTHAD_B set to 15
+        Info (286033): Parameter NUMWORDS_B set to 32768
+        Info (286033): Parameter ADDRESS_ACLR_A set to NONE
+        Info (286033): Parameter OUTDATA_REG_B set to UNREGISTERED
+        Info (286033): Parameter ADDRESS_ACLR_B set to NONE
+        Info (286033): Parameter OUTDATA_ACLR_B set to NONE
+        Info (286033): Parameter ADDRESS_REG_B set to CLOCK0
+        Info (286033): Parameter INDATA_ACLR_A set to NONE
+        Info (286033): Parameter WRCONTROL_ACLR_A set to NONE
+        Info (286033): Parameter RAM_BLOCK_TYPE set to M10K
+        Info (286033): Parameter READ_DURING_WRITE_MODE_MIXED_PORTS set to OLD_DATA
+Info (12130): Elaborated megafunction instantiation "ram_128kb:u_ram|altsyncram:mem_rtl_0"
+Info (12133): Instantiated megafunction "ram_128kb:u_ram|altsyncram:mem_rtl_0" with the following parameter:
+    Info (12134): Parameter "OPERATION_MODE" = "DUAL_PORT"
+    Info (12134): Parameter "WIDTH_A" = "32"
+    Info (12134): Parameter "WIDTHAD_A" = "15"
+    Info (12134): Parameter "NUMWORDS_A" = "32768"
+    Info (12134): Parameter "WIDTH_B" = "32"
+    Info (12134): Parameter "WIDTHAD_B" = "15"
+    Info (12134): Parameter "NUMWORDS_B" = "32768"
+    Info (12134): Parameter "ADDRESS_ACLR_A" = "NONE"
+    Info (12134): Parameter "OUTDATA_REG_B" = "UNREGISTERED"
+    Info (12134): Parameter "ADDRESS_ACLR_B" = "NONE"
+    Info (12134): Parameter "OUTDATA_ACLR_B" = "NONE"
+    Info (12134): Parameter "ADDRESS_REG_B" = "CLOCK0"
+    Info (12134): Parameter "INDATA_ACLR_A" = "NONE"
+    Info (12134): Parameter "WRCONTROL_ACLR_A" = "NONE"
+    Info (12134): Parameter "RAM_BLOCK_TYPE" = "M10K"
+    Info (12134): Parameter "READ_DURING_WRITE_MODE_MIXED_PORTS" = "OLD_DATA"
+Info (12021): Found 1 design units, including 1 entities, in source file db/altsyncram_fdp1.tdf
+    Info (12023): Found entity 1: altsyncram_fdp1 File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/db/altsyncram_fdp1.tdf Line: 32
+Info (12021): Found 1 design units, including 1 entities, in source file db/decode_8la.tdf
+    Info (12023): Found entity 1: decode_8la File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/db/decode_8la.tdf Line: 23
+Info (12021): Found 1 design units, including 1 entities, in source file db/mux_5hb.tdf
+    Info (12023): Found entity 1: mux_5hb File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/db/mux_5hb.tdf Line: 23
+Warning (12241): 1 hierarchies have connectivity warnings - see the Connectivity Checks report folder
+Info (286031): Timing-Driven Synthesis is running on partition "Top"
+Info (17049): 4 registers lost all their fanouts during netlist optimizations.
 Info (16010): Generating hard_block partition "hard_block:auto_generated_inst"
-    Info (16011): Adding 0 node(s), including 0 DDIO, 0 PLL, 0 transceiver and 0 LCELL
-Warning (21074): Design contains 9 input pin(s) that do not drive logic
-    Warning (15610): No output dependent on input pin "SW[1]" File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 7
-    Warning (15610): No output dependent on input pin "SW[2]" File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 7
-    Warning (15610): No output dependent on input pin "SW[3]" File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 7
-    Warning (15610): No output dependent on input pin "SW[4]" File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 7
-    Warning (15610): No output dependent on input pin "SW[5]" File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 7
-    Warning (15610): No output dependent on input pin "SW[6]" File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 7
-    Warning (15610): No output dependent on input pin "SW[7]" File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 7
-    Warning (15610): No output dependent on input pin "SW[8]" File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 7
-    Warning (15610): No output dependent on input pin "SW[9]" File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/vjtag_demo_top.sv Line: 7
-Info (21057): Implemented 195 device resources after synthesis - the final resource count might be different
-    Info (21058): Implemented 15 input pins
-    Info (21059): Implemented 38 output pins
-    Info (21061): Implemented 142 logic cells
-Info: Quartus Prime Analysis & Synthesis was successful. 0 errors, 35 warnings
-    Info: Peak virtual memory: 2102046 megabytes
-    Info: Processing ended: Mon Oct 19 08:29:14 2026
-    Info: Elapsed time: 00:00:08
-    Info: Total CPU time (on all processors): 00:00:14
+    Info (16011): Adding 9 node(s), including 0 DDIO, 0 PLL, 0 transceiver and 0 LCELL
+Warning (21074): Design contains 13 input pin(s) that do not drive logic
+    Warning (15610): No output dependent on input pin "KEY[1]" File: C:/group1_ce3201_s2_g1_2026/sprint3/src/top_level.sv Line: 5
+    Warning (15610): No output dependent on input pin "KEY[2]" File: C:/group1_ce3201_s2_g1_2026/sprint3/src/top_level.sv Line: 5
+    Warning (15610): No output dependent on input pin "KEY[3]" File: C:/group1_ce3201_s2_g1_2026/sprint3/src/top_level.sv Line: 5
+    Warning (15610): No output dependent on input pin "SW[0]" File: C:/group1_ce3201_s2_g1_2026/sprint3/src/top_level.sv Line: 6
+    Warning (15610): No output dependent on input pin "SW[1]" File: C:/group1_ce3201_s2_g1_2026/sprint3/src/top_level.sv Line: 6
+    Warning (15610): No output dependent on input pin "SW[2]" File: C:/group1_ce3201_s2_g1_2026/sprint3/src/top_level.sv Line: 6
+    Warning (15610): No output dependent on input pin "SW[3]" File: C:/group1_ce3201_s2_g1_2026/sprint3/src/top_level.sv Line: 6
+    Warning (15610): No output dependent on input pin "SW[4]" File: C:/group1_ce3201_s2_g1_2026/sprint3/src/top_level.sv Line: 6
+    Warning (15610): No output dependent on input pin "SW[5]" File: C:/group1_ce3201_s2_g1_2026/sprint3/src/top_level.sv Line: 6
+    Warning (15610): No output dependent on input pin "SW[6]" File: C:/group1_ce3201_s2_g1_2026/sprint3/src/top_level.sv Line: 6
+    Warning (15610): No output dependent on input pin "SW[7]" File: C:/group1_ce3201_s2_g1_2026/sprint3/src/top_level.sv Line: 6
+    Warning (15610): No output dependent on input pin "SW[8]" File: C:/group1_ce3201_s2_g1_2026/sprint3/src/top_level.sv Line: 6
+    Warning (15610): No output dependent on input pin "SW[9]" File: C:/group1_ce3201_s2_g1_2026/sprint3/src/top_level.sv Line: 6
+Info (21057): Implemented 2689 device resources after synthesis - the final resource count might be different
+    Info (21058): Implemented 18 input pins
+    Info (21059): Implemented 53 output pins
+    Info (21061): Implemented 2489 logic cells
+    Info (21064): Implemented 128 RAM segments
+Info: Quartus Prime Analysis & Synthesis was successful. 0 errors, 16 warnings
+    Info: Peak virtual memory: 2102199 megabytes
+    Info: Processing ended: Tue Oct 20 13:23:03 2026
+    Info: Elapsed time: 00:00:19
+    Info: Total CPU time (on all processors): 00:00:32
 
 

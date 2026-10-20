@@ -1,0 +1,136 @@
+Flow report for vjtag_demo_top
+Tue Oct 20 13:25:40 2026
+Quartus Prime Version 20.1.1 Build 720 11/11/2020 Patches 1.02i SJ Lite Edition
+
+
+---------------------
+; Table of Contents ;
+---------------------
+  1. Legal Notice
+  2. Flow Summary
+  3. Flow Settings
+  4. Flow Non-Default Global Settings
+  5. Flow Elapsed Time
+  6. Flow OS Summary
+  7. Flow Log
+  8. Flow Messages
+  9. Flow Suppressed Messages
+
+
+
+----------------
+; Legal Notice ;
+----------------
+Copyright (C) 2020  Intel Corporation. All rights reserved.
+Your use of Intel Corporation's design tools, logic functions 
+and other software and tools, and any partner logic 
+functions, and any output files from any of the foregoing 
+(including device programming or simulation files), and any 
+associated documentation or information are expressly subject 
+to the terms and conditions of the Intel Program License 
+Subscription Agreement, the Intel Quartus Prime License Agreement,
+the Intel FPGA IP License Agreement, or other applicable license
+agreement, including, without limitation, that your use is for
+the sole purpose of programming logic devices manufactured by
+Intel and sold by Intel or its authorized distributors.  Please
+refer to the applicable agreement for further details, at
+https://fpgasoftware.intel.com/eula.
+
+
+
++---------------------------------------------------------------------------------------------+
+; Flow Summary                                                                                ;
++---------------------------------+-----------------------------------------------------------+
+; Flow Status                     ; Successful - Tue Oct 20 13:25:33 2026                     ;
+; Quartus Prime Version           ; 20.1.1 Build 720 11/11/2020 Patches 1.02i SJ Lite Edition ;
+; Revision Name                   ; vjtag_demo_top                                            ;
+; Top-level Entity Name           ; top_level                                                 ;
+; Family                          ; Cyclone V                                                 ;
+; Device                          ; 5CSXFC6D6F31C6                                            ;
+; Timing Models                   ; Final                                                     ;
+; Logic utilization (in ALMs)     ; 943 / 41,910 ( 2 % )                                      ;
+; Total registers                 ; 1596                                                      ;
+; Total pins                      ; 67 / 499 ( 13 % )                                         ;
+; Total virtual pins              ; 0                                                         ;
+; Total block memory bits         ; 1,048,576 / 5,662,720 ( 19 % )                            ;
+; Total DSP Blocks                ; 0 / 112 ( 0 % )                                           ;
+; Total HSSI RX PCSs              ; 0 / 9 ( 0 % )                                             ;
+; Total HSSI PMA RX Deserializers ; 0 / 9 ( 0 % )                                             ;
+; Total HSSI TX PCSs              ; 0 / 9 ( 0 % )                                             ;
+; Total HSSI PMA TX Serializers   ; 0 / 9 ( 0 % )                                             ;
+; Total PLLs                      ; 0 / 15 ( 0 % )                                            ;
+; Total DLLs                      ; 0 / 4 ( 0 % )                                             ;
++---------------------------------+-----------------------------------------------------------+
+
+
++-----------------------------------------+
+; Flow Settings                           ;
++-------------------+---------------------+
+; Option            ; Setting             ;
++-------------------+---------------------+
+; Start date & time ; 10/20/2026 13:22:45 ;
+; Main task         ; Compilation         ;
+; Revision Name     ; vjtag_demo_top      ;
++-------------------+---------------------+
+
+
++-------------------------------------------------------------------------------------------------------------------------------------------+
+; Flow Non-Default Global Settings                                                                                                          ;
++-------------------------------------+---------------------------------------------------------+----------------+-------------+------------+
+; Assignment Name                     ; Value                                                   ; Default Value  ; Entity Name ; Section Id ;
++-------------------------------------+---------------------------------------------------------+----------------+-------------+------------+
+; COMPILER_SIGNATURE_ID               ; 91761179252.179252416515284                             ; --             ; --          ; --         ;
+; MAX_CORE_JUNCTION_TEMP              ; 85                                                      ; --             ; --          ; --         ;
+; MIN_CORE_JUNCTION_TEMP              ; 0                                                       ; --             ; --          ; --         ;
+; MISC_FILE                           ; vjtag/synthesis/../vjtag.cmp                            ; --             ; --          ; --         ;
+; MISC_FILE                           ; vjtag/synthesis/../../vjtag.qsys                        ; --             ; --          ; --         ;
+; PARTITION_COLOR                     ; -- (Not supported for targeted family)                  ; --             ; top_level   ; Top        ;
+; PARTITION_FITTER_PRESERVATION_LEVEL ; -- (Not supported for targeted family)                  ; --             ; top_level   ; Top        ;
+; PARTITION_NETLIST_TYPE              ; -- (Not supported for targeted family)                  ; --             ; top_level   ; Top        ;
+; POST_FLOW_SCRIPT_FILE               ; quartus_sh:fix_report.tcl                               ; --             ; --          ; --         ;
+; POWER_BOARD_THERMAL_MODEL           ; None (CONSERVATIVE)                                     ; --             ; --          ; --         ;
+; POWER_PRESET_COOLING_SOLUTION       ; 23 MM HEAT SINK WITH 200 LFPM AIRFLOW                   ; --             ; --          ; --         ;
+; PROJECT_OUTPUT_DIRECTORY            ; ../output_files                                         ; --             ; --          ; --         ;
+; SLD_FILE                            ; vjtag/synthesis/vjtag.debuginfo                         ; --             ; --          ; --         ;
+; SLD_INFO                            ; QSYS_NAME vjtag HAS_SOPCINFO 1 GENERATION_ID 1791665777 ; --             ; vjtag       ; --         ;
+; SOPCINFO_FILE                       ; vjtag/synthesis/../../vjtag.sopcinfo                    ; --             ; --          ; --         ;
+; SYNTHESIS_ONLY_QIP                  ; On                                                      ; --             ; --          ; --         ;
+; TOP_LEVEL_ENTITY                    ; top_level                                               ; vjtag_demo_top ; --          ; --         ;
++-------------------------------------+---------------------------------------------------------+----------------+-------------+------------+
+
+
++--------------------------------------------------------------------------------------------------------------------------+
+; Flow Elapsed Time                                                                                                        ;
++----------------------+--------------+-------------------------+---------------------+------------------------------------+
+; Module Name          ; Elapsed Time ; Average Processors Used ; Peak Virtual Memory ; Total CPU Time (on all processors) ;
++----------------------+--------------+-------------------------+---------------------+------------------------------------+
+; Analysis & Synthesis ; 00:00:18     ; 1.0                     ; 2102199 MB          ; 00:00:31                           ;
+; Fitter               ; 00:02:21     ; 1.1                     ; 2105053 MB          ; 00:18:00                           ;
+; Assembler            ; 00:00:06     ; 1.0                     ; 2102043 MB          ; 00:00:06                           ;
+; Timing Analyzer      ; 00:00:06     ; 2.7                     ; 2102539 MB          ; 00:00:13                           ;
+; Total                ; 00:02:51     ; --                      ; --                  ; 00:18:50                           ;
++----------------------+--------------+-------------------------+---------------------+------------------------------------+
+
+
++------------------------------------------------------------------------------------+
+; Flow OS Summary                                                                    ;
++----------------------+------------------+------------+------------+----------------+
+; Module Name          ; Machine Hostname ; OS Name    ; OS Version ; Processor type ;
++----------------------+------------------+------------+------------+----------------+
+; Analysis & Synthesis ; AriasLegion      ; Windows 10 ; 10.0       ; x86_64         ;
+; Fitter               ; AriasLegion      ; Windows 10 ; 10.0       ; x86_64         ;
+; Assembler            ; AriasLegion      ; Windows 10 ; 10.0       ; x86_64         ;
+; Timing Analyzer      ; AriasLegion      ; Windows 10 ; 10.0       ; x86_64         ;
++----------------------+------------------+------------+------------+----------------+
+
+
+------------
+; Flow Log ;
+------------
+quartus_map --read_settings_files=on --write_settings_files=off vjtag_demo_top -c vjtag_demo_top
+quartus_fit --read_settings_files=off --write_settings_files=off vjtag_demo_top -c vjtag_demo_top
+quartus_asm --read_settings_files=off --write_settings_files=off vjtag_demo_top -c vjtag_demo_top
+quartus_sta vjtag_demo_top -c vjtag_demo_top
+
+
+
