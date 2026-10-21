@@ -1,15 +1,15 @@
 ==================================================
 QUESTA TEST SUMMARY
 ==================================================
-Fecha: 2026-10-19 09:27:47
+Fecha: 2026-10-20 23:26:36
 Archivo de log: transcript.log
 --------------------------------------------------
 Compilacion/simulacion - Errores: 0
 Compilacion/simulacion - Warnings: 0
-Testbenches ejecutados: 4/4
-Tests totales: 62
+Testbenches ejecutados: 6/6
+Tests totales: 91
 Tests fallidos: 0
-Marcas ALL_TESTS_PASSED: 4/4
+Marcas ALL_TESTS_PASSED: 6/6
 --------------------------------------------------
 ERRORS=0
 WARNINGS=0

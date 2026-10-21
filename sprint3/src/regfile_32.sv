@@ -28,8 +28,12 @@ module regfile_32 #(
     logic [4:0]           mmio_idx;
     logic [32*DATA_W-1:0] reg_flat;
 
-    assign mmio_idx   = mmio_addr[6:2];
-    assign mmio_ready = 1'b1;
+    assign mmio_idx = mmio_addr[6:2];
+
+    // Backpressure: mientras la FSM escribe el banco, una escritura MMIO
+    // se detiene (ready = 0) y el manager la mantiene. Las lecturas siempre
+    // completan en el mismo ciclo.
+    assign mmio_ready = ~(mmio_we & fsm_we);
 
     // x0 siempre cero
     assign reg_flat[0 +: DATA_W] = '0;
@@ -37,7 +41,9 @@ module regfile_32 #(
     // Decodificador de escritura: MMIO o FSM
     always_comb begin
         reg_we = '0;
-        if (mmio_valid && mmio_we) begin
+        // La escritura MMIO solo se aplica cuando la FSM no escribe en este ciclo;
+        // así write_data nunca toma el dato equivocado.
+        if (mmio_valid && mmio_we && !fsm_we) begin
             reg_we[mmio_idx] = 1'b1;
         end
         if (fsm_we) begin

@@ -34,6 +34,7 @@ module top_level
     
     logic [31:0] jtag_addr, jtag_data_out, jtag_data_in;
     logic        jtag_write_toggle;
+    logic        jtag_overrun;
 
     `ifdef SIMULATION
         // ==========================================
@@ -73,8 +74,10 @@ module top_level
     vjtag_bus_bridge u_bridge (
         .tck(tck), .aclr(rst_n),
         .clk(CLOCK_50), .rst_n(rst_n),
+        .ir_in(ir_in),
         .jtag_write_toggle(jtag_write_toggle),
         .jtag_addr(jtag_addr), .jtag_data_out(jtag_data_out), .jtag_data_in(jtag_data_in),
+        .jtag_overrun(jtag_overrun),
         .bus_addr(vjtag_bus_addr), .bus_wdata(vjtag_bus_wdata), .bus_we(vjtag_bus_we),
         .bus_valid(vjtag_bus_valid), .bus_ready(vjtag_bus_ready), .bus_rdata(vjtag_bus_rdata)
     );

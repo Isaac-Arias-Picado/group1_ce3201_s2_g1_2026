@@ -47,6 +47,8 @@ vlog -sv tb_bus_arbiter.sv
 vlog -sv tb_hw_timer.sv
 vlog -sv tb_custom_logic.sv
 vlog -sv tb_top_level.sv
+vlog -sv tb_vjtag_bus_bridge.sv
+vlog -sv tb_top_level_16k.sv
 
 # ==========================================
 # Simulaciones
@@ -73,6 +75,17 @@ quit -sim
 # TB 4: Integración (Top Level Completo)
 # No guardamos todo el log (/*) para evitar que sea lento
 vsim -onfinish stop -voptargs="+acc -suppress 10908" -wlf top_level.wlf work.tb_top_level
+run -all
+quit -sim
+
+# TB 5: vjtag_bus_bridge (handshake CDC, overrun, lectura)
+vsim -onfinish stop -voptargs="+acc -suppress 10908" -wlf vjtag_bus_bridge.wlf work.tb_vjtag_bus_bridge
+log -r /*
+run -all
+quit -sim
+
+# TB 6: Integración completa (16384 píxeles, done de STATUS, binarización completa)
+vsim -onfinish stop -voptargs="+acc -suppress 10908" -wlf top_level_16k.wlf work.tb_top_level_16k
 run -all
 quit -sim
 
