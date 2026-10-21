@@ -3,16 +3,22 @@ import re
 import sys
 from datetime import datetime
 
-EXPECTED_TESTBENCHES = 4
+EXPECTED_TESTBENCHES = 6
 
 
 def parse_log(log_file_path):
     try:
-        with open(log_file_path, 'r') as f:
-            content = f.read()
+        with open(log_file_path, 'rb') as f:
+            raw = f.read()
     except FileNotFoundError:
         print(f"Error: No se encontro el archivo {log_file_path}")
         return None
+
+    # PowerShell (Tee-Object / >) guarda en UTF-16 con BOM; Questa/UTF-8 en UTF-8
+    if raw[:2] in (b'\xff\xfe', b'\xfe\xff'):
+        content = raw.decode('utf-16', errors='replace')
+    else:
+        content = raw.decode('utf-8', errors='replace')
 
     compile_matches = re.findall(r"Errors:\s+(\d+),\s+Warnings:\s+(\d+)", content)
     compile_errors = sum(int(e) for e, _ in compile_matches)

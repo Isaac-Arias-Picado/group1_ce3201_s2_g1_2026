@@ -80,6 +80,8 @@ module tb_top_level;
         // 3. Dar START
         jtag_write(32'h40000, 32'h00000001);
 
+        ir_in = 2'b00;
+        repeat (4) begin #10 tck = 1; #10 tck = 0; end
         // 4. Esperar a que termine (con timeout de 3 ms para darle tiempo)
         fork
             begin
