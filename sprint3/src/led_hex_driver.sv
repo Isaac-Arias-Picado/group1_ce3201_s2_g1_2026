@@ -33,8 +33,8 @@ module led_hex_driver (
 
     assign ledr_ready = 1'b1;
     assign hex_ready  = 1'b1;
-    assign ledr_rdata = 32'b0;
-    assign hex_rdata  = 32'b0;
+    assign ledr_rdata = {22'b0, ledr_reg};
+    assign hex_rdata  = {8'b0, hex_reg};
 
     assign ledr_out = ledr_reg;
     assign hex_out  = hex_reg;
