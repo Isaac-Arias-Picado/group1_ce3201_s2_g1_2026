@@ -40,7 +40,6 @@ def send_image(connection, image, threshold, timer_limit):
     time.sleep(JTAG_DELAY)
     jtag_fpga.write_value_to_fpga(connection, REG_THRESHOLD, threshold)
     time.sleep(JTAG_DELAY)
-    # ACÁ SE ESCRIBE EL TIMER LIMIT
     jtag_fpga.write_value_to_fpga(connection, REG_TIMER_LIM, timer_limit)
     time.sleep(JTAG_DELAY)
 
@@ -75,7 +74,6 @@ def read_image(connection):
             break
         if status & 0x4: # timeout
             print("¡TIMEOUT detectado en la FPGA!")
-            # LEER X5 PARA SABER CUÁNTOS SE PROCESARON
             processed_pixels = jtag_fpga.read_value_from_fpga(connection, REG_X5_COUNTER)
             print(f"Píxeles procesados antes del corte: {processed_pixels} / {PIXEL_COUNT}")
             break
@@ -95,6 +93,32 @@ def read_image(connection):
             print(f"\rRead {i+1}/{PIXEL_COUNT} pixels", end="", flush=True)
     print()
     return output_pixels, processed_pixels
+
+def verify_image(source_image, output_pixels, processed_pixels, threshold):
+    """Compara la imagen de salida de la FPGA con la esperada en Python."""
+    if processed_pixels < PIXEL_COUNT:
+        print("\n--- VERIFICACIÓN ---")
+        print(f"La FPGA se cortó por timeout a los {processed_pixels} píxeles.")
+        print("El resto de la imagen fue rellenado con blanco (255) por el host.")
+        return  # No validamos la imagen completa porque no se procesó toda
+
+    print("\n--- VERIFICACIÓN DE IMAGEN COMPLETA ---")
+    # Calcular cómo debería ser la imagen
+    pixels_in = np.asarray(source_image).reshape(-1)
+    expected_pixels = [255 if p >= threshold else 0 for p in pixels_in]
+    
+    # Comparar con lo que devolvió la FPGA
+    errores = 0
+    for i in range(PIXEL_COUNT):
+        if output_pixels[i] != expected_pixels[i]:
+            if errores < 5: # Mostrar solo los primeros 5 errores
+                print(f"  Error en pixel {i}: esperado {expected_pixels[i]}, obtenido {output_pixels[i]}")
+            errores += 1
+            
+    if errores == 0:
+        print("EXITO: La imagen binarizada coincide perfectamente con la esperada en Python.")
+    else:
+        print(f"FALLO: Hubo {errores} píxeles que no coinciden con el resultado esperado.")
 
 def display_images(source_image, output_pixels, processed_pixels):
     import matplotlib.pyplot as plt
@@ -138,6 +162,7 @@ def main(argv=None):
         send_image(connection, image, args.threshold, args.timer_limit)
         output_pixels, processed_pixels = read_image(connection)
         
+        verify_image(image, output_pixels, processed_pixels, args.threshold)
         display_images(image, output_pixels, processed_pixels)
     except Exception as exc:
         logging.error("Fallo en la transferencia: %s", exc)
@@ -147,5 +172,6 @@ def main(argv=None):
     return 0
 
 if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO, format="|%(levelname)s| %(message)s")
+    # CAMBIO ACÁ: Solo mostrar WARNINGs para limpiar la consola
+    logging.basicConfig(level=logging.WARNING, format="|%(levelname)s| %(message)s")
     raise SystemExit(main())

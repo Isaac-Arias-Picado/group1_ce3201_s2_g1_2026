@@ -1,6 +1,6 @@
 Assembler report for vjtag_demo_top
-Wed Oct 21 18:25:08 2026
-Quartus Prime Version 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
+Thu Oct 22 19:00:32 2026
+Quartus Prime Version 20.1.1 Build 720 11/11/2020 Patches 1.02i SJ Lite Edition
 
 
 ---------------------
@@ -11,7 +11,7 @@ Quartus Prime Version 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
   3. Assembler Settings
   4. Assembler Encrypted IP Cores Summary
   5. Assembler Generated Files
-  6. Assembler Device Options: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint3/output_files/vjtag_demo_top.sof
+  6. Assembler Device Options: C:/group1_ce3201_s2_g1_2026/sprint3/output_files/vjtag_demo_top.sof
   7. Assembler Messages
 
 
@@ -19,27 +19,27 @@ Quartus Prime Version 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
 ----------------
 ; Legal Notice ;
 ----------------
-Copyright (C) 2025  Altera Corporation. All rights reserved.
-Your use of Altera Corporation's design tools, logic functions 
+Copyright (C) 2020  Intel Corporation. All rights reserved.
+Your use of Intel Corporation's design tools, logic functions 
 and other software and tools, and any partner logic 
 functions, and any output files from any of the foregoing 
 (including device programming or simulation files), and any 
 associated documentation or information are expressly subject 
-to the terms and conditions of the Altera Program License 
-Subscription Agreement, the Altera Quartus Prime License Agreement,
-the Altera IP License Agreement, or other applicable license
+to the terms and conditions of the Intel Program License 
+Subscription Agreement, the Intel Quartus Prime License Agreement,
+the Intel FPGA IP License Agreement, or other applicable license
 agreement, including, without limitation, that your use is for
 the sole purpose of programming logic devices manufactured by
-Altera and sold by Altera or its authorized distributors.  Please
-refer to the Altera Software License Subscription Agreements 
-on the Quartus Prime software download page.
+Intel and sold by Intel or its authorized distributors.  Please
+refer to the applicable agreement for further details, at
+https://fpgasoftware.intel.com/eula.
 
 
 
 +---------------------------------------------------------------+
 ; Assembler Summary                                             ;
 +-----------------------+---------------------------------------+
-; Assembler Status      ; Successful - Wed Oct 21 18:25:08 2026 ;
+; Assembler Status      ; Successful - Thu Oct 22 19:00:32 2026 ;
 ; Revision Name         ; vjtag_demo_top                        ;
 ; Top-level Entity Name ; top_level                             ;
 ; Family                ; Cyclone V                             ;
@@ -64,23 +64,23 @@ on the Quartus Prime software download page.
 +--------+------------------------+--------------+
 
 
-+----------------------------------------------------------------------------------------------+
-; Assembler Generated Files                                                                    ;
-+----------------------------------------------------------------------------------------------+
-; File Name                                                                                    ;
-+----------------------------------------------------------------------------------------------+
-; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint3/output_files/vjtag_demo_top.sof ;
-+----------------------------------------------------------------------------------------------+
++---------------------------------------------------------------------+
+; Assembler Generated Files                                           ;
++---------------------------------------------------------------------+
+; File Name                                                           ;
++---------------------------------------------------------------------+
+; C:/group1_ce3201_s2_g1_2026/sprint3/output_files/vjtag_demo_top.sof ;
++---------------------------------------------------------------------+
 
 
-+------------------------------------------------------------------------------------------------------------------------+
-; Assembler Device Options: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint3/output_files/vjtag_demo_top.sof ;
-+----------------+-------------------------------------------------------------------------------------------------------+
-; Option         ; Setting                                                                                               ;
-+----------------+-------------------------------------------------------------------------------------------------------+
-; JTAG usercode  ; 0x036BBD70                                                                                            ;
-; Checksum       ; 0x036BBD70                                                                                            ;
-+----------------+-------------------------------------------------------------------------------------------------------+
++-----------------------------------------------------------------------------------------------+
+; Assembler Device Options: C:/group1_ce3201_s2_g1_2026/sprint3/output_files/vjtag_demo_top.sof ;
++----------------+------------------------------------------------------------------------------+
+; Option         ; Setting                                                                      ;
++----------------+------------------------------------------------------------------------------+
+; JTAG usercode  ; 0x035E8C03                                                                   ;
+; Checksum       ; 0x035E8C03                                                                   ;
++----------------+------------------------------------------------------------------------------+
 
 
 +--------------------+
@@ -88,15 +88,15 @@ on the Quartus Prime software download page.
 +--------------------+
 Info: *******************************************************************
 Info: Running Quartus Prime Assembler
-    Info: Version 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
-    Info: Processing started: Wed Oct 21 18:25:02 2026
+    Info: Version 20.1.1 Build 720 11/11/2020 Patches 1.02i SJ Lite Edition
+    Info: Processing started: Thu Oct 22 19:00:24 2026
 Info: Command: quartus_asm --read_settings_files=off --write_settings_files=off vjtag_demo_top -c vjtag_demo_top
 Warning (18236): Number of processors has not been specified which may cause overloading on shared machines.  Set the global assignment NUM_PARALLEL_PROCESSORS in your QSF to an appropriate value for best performance.
 Info (115030): Assembler is generating device programming files
 Info: Quartus Prime Assembler was successful. 0 errors, 1 warning
-    Info: Peak virtual memory: 5259 megabytes
-    Info: Processing ended: Wed Oct 21 18:25:08 2026
-    Info: Elapsed time: 00:00:06
-    Info: Total CPU time (on all processors): 00:00:05
+    Info: Peak virtual memory: 2102045 megabytes
+    Info: Processing ended: Thu Oct 22 19:00:32 2026
+    Info: Elapsed time: 00:00:08
+    Info: Total CPU time (on all processors): 00:00:06
 
 
