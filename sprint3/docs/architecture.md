@@ -81,7 +81,7 @@ rst_n [1] ──►│      register_nb       │
              └────────────────────────┘
 ```
 
-**`ram_128kb`**
+**`ram_128kb`** (doble puerto, ver §9 sobre el puerto B)
 
 ```text
                       ┌──────────────────────────┐
@@ -129,11 +129,11 @@ El PDF exige documentar y justificar qué registro cumple qué función.
 | x2 | `output_base` = 0x10000 | Igual que x1 para la imagen de salida. |
 | x3 | Valor del píxel leído | La ALU solo recibe operandos del banco de registros. Guardar el píxel aquí permite restar `P − TH` sin acceso directo a memoria. |
 | x4 | Umbral `TH` | Se copia desde THRESHOLD (0x4000C) al inicio para que la ALU lo lea desde el banco. |
-| x5 | Contador de píxeles procesados | Se actualiza en cada escritura y permite leer el avance desde el host. |
+| x5 | Contador de píxeles completados | Se limpia a 0 al llegar `start` (estado IDLE). Tras cada píxel confirmado por `ready`, se escribe `k` (el número de píxeles completados) un ciclo después, desde `x5_pending`. Vale 16384 al terminar. Tras un timeout, vale el número real de píxeles escritos. |
 | x6–x30 | Libres | Sin uso en esta versión. |
 | x31 | Libre | Sin uso en esta versión. |
 
-El ICD original reservaba x3 como contador y x31 como telemetría. Se decidió usar x3 para el píxel y x5 para el contador, porque la ALU necesita el píxel en un registro del banco y no en un contador.
+El ICD original reservaba x3 como contador y x31 como telemetría. Se decidió usar x3 para el píxel y x5 para el contador, porque la ALU necesita el píxel en un registro del banco y no en un contador. Un índice de píxel no distingue entre 0 y 1 píxel procesado, por eso x5 cuenta píxeles completados.
 
 ---
 
@@ -296,14 +296,65 @@ alu_flags [flags_t] ──►│                                            │�
 
 `[N]` = ancho de la señal en bits. `flags_t` y `alu_op_t` son tipos de `alu_types_pkg`.
 
-Estados: IDLE → LATCH → READ_REQ → READ_WAIT → WRITE_PIX → ALU → WRITE_REQ → WRITE_WAIT → (siguiente píxel o FINISH). ABORT se alcanza desde cualquier estado si hay `timeout`.
+Estados: IDLE → LATCH → READ_REQ → READ_WAIT → WRITE_PIX → ALU → WRITE_REQ → (READ_REQ para el siguiente píxel, o FINISH al completar 16384). ABORT se alcanza desde cualquier estado activo si hay `timeout`.
 
+- **IDLE:** al llegar `start`, escribe 0 en x5 y pasa a LATCH.
 - **LATCH:** copia x1 y x2 (bases) y escribe TH en x4.
 - **READ_REQ / READ_WAIT:** lee el píxel de la RAM por el bus.
 - **WRITE_PIX:** guarda el píxel en x3.
 - **ALU:** calcula `x3 − x4` con la ALU de 32 bits y captura el bit N.
-- **WRITE_REQ / WRITE_WAIT:** escribe `255` si `N = 0` (P ≥ TH) o `0` si `N = 1` (P < TH), y avanza el contador.
+- **WRITE_REQ:** presenta `valid` y `we` hasta que `ready` confirma la escritura del píxel (`255` si `N = 0`, o `0` si `N = 1`). En ese mismo ciclo incrementa `pixel_idx` y activa `x5_pending`. No hay estado de espera posterior.
+- **x5_pending:** registro que escribe x5 en el ciclo siguiente a la confirmación, con el valor ya incrementado. Está fuera del camino combinacional de `ready`, para no crear un lazo con `fsm_ready` (ver §9).
 - **FINISH:** `done` se activa durante un ciclo y `done_sticky` queda en 1. Ocurre después de procesar 16384 píxeles (AC 9).
+
+Diagrama de estados:
+
+```mermaid
+stateDiagram-v2
+    [*] --> IDLE
+    IDLE --> LATCH: start
+    note right of IDLE
+        Al start: x5 ← 0
+    end note
+
+    LATCH --> READ_REQ: sin timeout
+    READ_REQ --> READ_WAIT: sin timeout
+    READ_WAIT --> WRITE_PIX: ready
+    WRITE_PIX --> ALU: sin timeout
+    ALU --> WRITE_REQ: sin timeout
+    note right of LATCH
+        x1, x2 ← bases
+        x4 ← TH
+    end note
+    note right of WRITE_PIX
+        x3 ← píxel
+    end note
+    note right of ALU
+        x3 − x4, captura bit N
+    end note
+
+    WRITE_REQ --> READ_REQ: ready y idx < 16383
+    WRITE_REQ --> FINISH: ready y idx = 16383
+    note right of WRITE_REQ
+        valid=1, we=1 hasta ready
+        al ready: idx ← idx + 1
+        ciclo siguiente: x5 ← idx (x5_pending)
+    end note
+
+    FINISH --> IDLE
+    note right of FINISH
+        done = 1 (un ciclo)
+        done_sticky = 1
+    end note
+
+    LATCH --> ABORT: timeout
+    READ_REQ --> ABORT: timeout
+    READ_WAIT --> ABORT: timeout
+    WRITE_PIX --> ABORT: timeout
+    ALU --> ABORT: timeout
+    WRITE_REQ --> ABORT: timeout
+    ABORT --> IDLE
+```
 
 El binarizado usa la resta completa de 32 bits. Con P y TH en el rango [0, 255], el signo del resultado indica correctamente si P < TH.
 
@@ -318,3 +369,6 @@ El binarizado usa la resta completa de 32 bits. Con P y TH en el rango [0, 255],
 | Cola del puente | Un espacio | Evita pérdida con dos comandos seguidos sin ampliar el hardware. |
 | Dirección de estado | `0xFFFFFFF0` | Está fuera del mapa MMIO, no choca con subordinates, y el IR de 2 bits ya estaba completo. |
 | Comparación del umbral | Resta de 32 bits, bit N | Suficiente con P y TH en [0, 255]. |
+| Contador x5 | Limpio en IDLE; se escribe un ciclo después de cada confirmación (`x5_pending`) con `pixel_idx` | Un índice no distingue 0 de 1 píxel procesado. Escribir x5 directamente desde `ready` creaba un lazo combinacional `fsm_ready → write_done → reg_we → mmio_ready → bus_ready → fsm_ready`, que Quartus reportó. Con el registro, el lazo desaparece. |
+| Fase de escritura | Una sola (`WRITE_REQ`), sin estado de espera posterior | Evita la doble escritura del mismo píxel. Cada píxel tarda un ciclo menos que en la versión anterior. |
+| Puerto B de `ram_128kb` | Implementado en RTL; en `top_level` no tiene carga (`b_we = 0`, `b_rdata` sin conectar), así que Quartus lo reduce a Simple Dual Port | Pendiente: conectar el puerto B a una carga real o documentar la limitación. Ver `results.md` §5. |

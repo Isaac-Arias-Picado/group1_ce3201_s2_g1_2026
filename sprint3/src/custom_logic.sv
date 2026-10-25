@@ -60,8 +60,7 @@ module custom_logic
         S_READ_WAIT,    // espera ready, captura pixel
         S_WRITE_PIX,    // escribe pixel en x3
         S_ALU,          // ALU calcula x3 - x4, captura bandera N
-        S_WRITE_REQ,    // escribe resultado en RAM y actualiza x5
-        S_WRITE_WAIT,   // espera ready, incrementa pixel_idx
+        S_WRITE_REQ,    // escribe resultado a RAM; avanza solo con ready
         S_FINISH,
         S_ABORT
     } state_t;
@@ -71,10 +70,19 @@ module custom_logic
     // ============ Registros internos ============
     logic [ADDR_W-1:0] input_base;
     logic [ADDR_W-1:0] output_base;
-    logic [13:0]       pixel_idx;
+    logic [14:0]       pixel_idx;        // 15 bits: necesita representar 16384
     logic [DATA_W-1:0] pixel_reg;
     logic              done_reg;
-    logic              alu_negative_reg;    // captura la bandera N de la ALU
+    logic              alu_negative_reg; // captura la bandera N de la ALU
+    logic              x5_pending;       // escritura de x5 un ciclo después de write_done
+
+    localparam logic [14:0] LAST_IDX = 15'(TOTAL_PIXELS - 1);
+
+    // Un píxel cuenta como completado solo cuando hay ready y no hay timeout.
+    // Solo se usa en la lógica secuencial; no entra en reg_we para evitar un lazo
+    // combinacional con fsm_ready.
+    logic write_done;
+    assign write_done = (state == S_WRITE_REQ) && ready && !timeout;
 
     // ============ Binarización ============
     // Si pixel < threshold → N=1 → 0. Si pixel >= threshold → N=0 → 255.
@@ -94,7 +102,7 @@ module custom_logic
                 we    = 1'b0;
                 valid = 1'b1;
             end
-            S_WRITE_REQ, S_WRITE_WAIT: begin
+            S_WRITE_REQ: begin
                 addr  = output_base + (ADDR_W'(pixel_idx) << 2);
                 wdata = pixel_out;
                 we    = 1'b1;
@@ -111,6 +119,14 @@ module custom_logic
         reg_wdata = '0;
 
         unique case (state)
+            S_IDLE: begin
+                // Limpia x5 al arrancar, así un timeout nunca muestra el conteo de una corrida anterior
+                if (start && !soft_reset) begin
+                    reg_we    = 1'b1;
+                    reg_waddr = REG_PIXEL_COUNT;
+                    reg_wdata = '0;
+                end
+            end
             S_LATCH: begin
                 reg_we    = 1'b1;
                 reg_waddr = REG_THRESHOLD;
@@ -121,13 +137,17 @@ module custom_logic
                 reg_waddr = REG_PIXEL;
                 reg_wdata = pixel_reg;
             end
-            S_WRITE_REQ: begin
-                reg_we    = 1'b1;
-                reg_waddr = REG_PIXEL_COUNT;
-                reg_wdata = {18'b0, pixel_idx};
-            end
             default: ;
         endcase
+
+        // x5 = píxeles completados. Se escribe un ciclo después de cada ready,
+        // desde un registro, para no crear un lazo combinacional con fsm_ready.
+        // Los estados siguientes a WRITE_REQ (READ_REQ, FINISH, ABORT) no escriben al regfile.
+        if (x5_pending) begin
+            reg_we    = 1'b1;
+            reg_waddr = REG_PIXEL_COUNT;
+            reg_wdata = {17'b0, pixel_idx};
+        end
     end
 
     // ============ Selección de índices de lectura ============
@@ -178,13 +198,9 @@ module custom_logic
                 else         next_state = S_WRITE_REQ;
             end
             S_WRITE_REQ: begin
-                if (timeout) next_state = S_ABORT;
-                else         next_state = S_WRITE_WAIT;
-            end
-            S_WRITE_WAIT: begin
-                if (timeout) next_state = S_ABORT;
+                if (timeout)     next_state = S_ABORT;
                 else if (ready) begin
-                    if (pixel_idx == 14'(TOTAL_PIXELS - 1))
+                    if (pixel_idx == LAST_IDX)
                         next_state = S_FINISH;
                     else
                         next_state = S_READ_REQ;
@@ -206,16 +222,19 @@ module custom_logic
             pixel_reg        <= '0;
             done_reg         <= 1'b0;
             alu_negative_reg <= 1'b0;
+            x5_pending       <= 1'b0;
         end
         else if (soft_reset) begin
             state            <= S_IDLE;
             pixel_idx        <= '0;
             done_reg         <= 1'b0;
             alu_negative_reg <= 1'b0;
+            x5_pending       <= 1'b0;
         end
         else begin
-            state    <= next_state;
-            done_reg <= 1'b0;
+            state      <= next_state;
+            done_reg   <= 1'b0;
+            x5_pending <= write_done;
 
             unique case (state)
                 S_IDLE: begin
@@ -231,8 +250,9 @@ module custom_logic
                 S_ALU: begin
                     alu_negative_reg <= alu_flags.Negative;
                 end
-                S_WRITE_WAIT: begin
-                    if (ready && (pixel_idx != 14'(TOTAL_PIXELS - 1)))
+                S_WRITE_REQ: begin
+                    // Sin guarda: pixel_idx llega a 16384 y x5_pending escribe ese valor.
+                    if (write_done)
                         pixel_idx <= pixel_idx + 1'b1;
                 end
                 S_FINISH: begin

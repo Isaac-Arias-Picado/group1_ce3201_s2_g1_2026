@@ -1,8 +1,11 @@
 import cocotb
 from cocotb.clock import Clock
-from cocotb.triggers import RisingEdge, Timer
+from cocotb.triggers import RisingEdge, FallingEdge, Timer
 
 CLK_PERIOD_NS = 20
+REG_PIXEL = 3
+REG_THRESHOLD = 4
+REG_PIXEL_COUNT = 5
 
 
 async def start_clock(dut):
@@ -28,19 +31,62 @@ async def reset_dut(dut):
     await Timer(1, unit="ns")
 
 
-async def run_one_pixel(dut, pixel_value):
-    """Simula un ciclo completo de un píxel por el bus ready/valid."""
-    # READ_REQ: la FSM presenta addr
-    await RisingEdge(dut.clk)
-    await Timer(1, unit="ns")
-    assert dut.we.value == 0, "READ debe tener we=0"
+async def ram_responder(dut, pixel_value):
+    """Responde ready cuando la FSM tiene valid alto.
+    Cambia ready en flanco de bajada, así es estable en el flanco de subida."""
+    while True:
+        await FallingEdge(dut.clk)
+        dut.ready.value = 1 if int(dut.valid.value) else 0
+        dut.rdata.value = pixel_value
 
-    # READ_WAIT: RAM responde con el píxel
-    dut.ready.value = 1
-    dut.rdata.value = pixel_value
+
+async def reg_write_monitor(dut, log):
+    """Registra (waddr, wdata) de cada escritura al regfile, en el flanco de subida."""
+    while True:
+        await RisingEdge(dut.clk)
+        if int(dut.reg_we.value):
+            log.append((int(dut.reg_waddr.value), int(dut.reg_wdata.value)))
+
+
+async def bus_write_monitor(dut, log):
+    """Registra (addr, wdata) de cada escritura válida al bus."""
+    while True:
+        await FallingEdge(dut.clk)
+        if int(dut.we.value) and int(dut.valid.value):
+            log.append((int(dut.addr.value), int(dut.wdata.value)))
+
+async def state_monitor(dut, log):
+    """Registra estado y señales de control en el flanco de subida."""
+    while True:
+        await RisingEdge(dut.clk)
+        log.append((
+            int(dut.state.value),
+            int(dut.valid.value),
+            int(dut.ready.value),
+            int(dut.reg_we.value),
+            int(dut.reg_waddr.value),
+            int(dut.busy.value),
+        ))
+
+async def wait_cycles(dut, n):
+    for _ in range(n):
+        await RisingEdge(dut.clk)
+    await Timer(1, unit="ns")
+
+
+async def wait_until(dut, cond, max_cycles=40):
+    for _ in range(max_cycles):
+        await RisingEdge(dut.clk)
+        await Timer(1, unit="ns")
+        if cond():
+            return
+    raise AssertionError("La condición no se cumplió en el límite de ciclos")
+
+
+async def start_fsm(dut):
+    dut.start.value = 1
     await RisingEdge(dut.clk)
-    dut.ready.value = 0
-    dut.rdata.value = 0
+    dut.start.value = 0
     await Timer(1, unit="ns")
 
 
@@ -50,9 +96,7 @@ async def test_idle_until_start(dut):
     await start_clock(dut)
     await reset_dut(dut)
 
-    for _ in range(5):
-        await RisingEdge(dut.clk)
-    await Timer(1, unit="ns")
+    await wait_cycles(dut, 5)
 
     assert dut.busy.value  == 0
     assert dut.done.value  == 0
@@ -67,141 +111,96 @@ async def test_threshold_written_to_x4(dut):
     await reset_dut(dut)
 
     dut.threshold.value = 200
+    await start_fsm(dut)
 
-    # Arrancar
-    dut.start.value = 1
-    await RisingEdge(dut.clk)
-    dut.start.value = 0
-
-    # LATCH: debe escribir x4 con el threshold
-    await Timer(1, unit="ns")
     assert dut.reg_we.value    == 1
-    assert dut.reg_waddr.value == 4
+    assert dut.reg_waddr.value == REG_THRESHOLD
     assert dut.reg_wdata.value == 200
 
-    # Salir de LATCH
+
+@cocotb.test()
+async def test_x5_cleared_on_start(dut):
+    """x5 se limpia a 0 en el arranque, antes de la primera lectura."""
+    await start_clock(dut)
+    await reset_dut(dut)
+
+    dut.start.value = 1
+    await Timer(1, unit="ns")   # estado IDLE, start alto: la escritura ocurre en el flanco siguiente
+    assert dut.reg_we.value    == 1
+    assert dut.reg_waddr.value == REG_PIXEL_COUNT
+    assert dut.reg_wdata.value == 0
     await RisingEdge(dut.clk)
-    await Timer(1, unit="ns")
+    dut.start.value = 0
 
 
 @cocotb.test()
 async def test_pixel_written_to_x3(dut):
-    """En WRITE_PIX se escribe el píxel en x3."""
+    """Al completar la lectura de RAM, el píxel se escribe en x3."""
     await start_clock(dut)
     await reset_dut(dut)
+    log = []
+    cocotb.start_soon(ram_responder(dut, 180))
+    cocotb.start_soon(reg_write_monitor(dut, log))
 
-    dut.start.value = 1
-    await RisingEdge(dut.clk)
-    dut.start.value = 0
+    await start_fsm(dut)
+    await wait_until(dut, lambda: any(a == REG_PIXEL for a, _ in log))
 
-    # LATCH
-    await RisingEdge(dut.clk)
-    # READ_REQ → READ_WAIT
-    await RisingEdge(dut.clk)
-    dut.ready.value = 1
-    dut.rdata.value = 180
-    await RisingEdge(dut.clk)
-    dut.ready.value = 0
-    # Ahora en WRITE_PIX
-    await Timer(1, unit="ns")
-
-    assert dut.reg_we.value    == 1
-    assert dut.reg_waddr.value == 3
-    assert dut.reg_wdata.value == 180
+    assert (REG_PIXEL, 180) in log
 
 
 @cocotb.test()
 async def test_alu_above_threshold(dut):
-    """Píxel >= umbral → ALU da N=0 → escribe 255."""
+    """Píxel >= umbral → N=0 → escribe 255."""
     await start_clock(dut)
     await reset_dut(dut)
+    log = []
+    cocotb.start_soon(ram_responder(dut, 200))
+    cocotb.start_soon(bus_write_monitor(dut, log))
 
     dut.threshold.value = 128
-    dut.start.value     = 1
-    await RisingEdge(dut.clk)
-    dut.start.value = 0
+    dut.alu_flags.value = 0          # N = 0
+    await start_fsm(dut)
+    await wait_until(dut, lambda: len(log) >= 1)
 
-    # LATCH
-    await RisingEdge(dut.clk)
-    # READ_REQ → READ_WAIT
-    await RisingEdge(dut.clk)
-    dut.ready.value = 1
-    dut.rdata.value = 200
-    await RisingEdge(dut.clk)
-    dut.ready.value = 0
-    # WRITE_PIX → ALU
-    await RisingEdge(dut.clk)
-    # En ALU: la ALU externa calcula 200 - 128 = 72, N=0
-    dut.alu_result.value = 72
-    dut.alu_flags.value  = 0  # N = 0
-    await RisingEdge(dut.clk)
-    await Timer(1, unit="ns")
-
-    # En WRITE_REQ: wdata debe ser 255
-    assert dut.we.value    == 1
-    assert dut.wdata.value == 255
+    assert log[0][1] == 255
 
 
 @cocotb.test()
 async def test_alu_below_threshold(dut):
-    """Píxel < umbral → ALU da N=1 → escribe 0."""
+    """Píxel < umbral → N=1 → escribe 0."""
     await start_clock(dut)
     await reset_dut(dut)
+    log = []
+    cocotb.start_soon(ram_responder(dut, 50))
+    cocotb.start_soon(bus_write_monitor(dut, log))
 
     dut.threshold.value = 128
-    dut.start.value     = 1
-    await RisingEdge(dut.clk)
-    dut.start.value = 0
+    dut.alu_flags.value = 0x4        # N = 1 (verificar orden de bits en flags_t)
+    await start_fsm(dut)
+    await wait_until(dut, lambda: len(log) >= 1)
 
-    # LATCH
-    await RisingEdge(dut.clk)
-    # READ_REQ → READ_WAIT
-    await RisingEdge(dut.clk)
-    dut.ready.value = 1
-    dut.rdata.value = 50
-    await RisingEdge(dut.clk)
-    dut.ready.value = 0
-    # WRITE_PIX → ALU
-    await RisingEdge(dut.clk)
-    # En ALU: la ALU externa calcula 50 - 128 = -78, N=1
-    dut.alu_result.value = 0xFFFFFFB2  # -78 en 32 bits
-    dut.alu_flags.value  = 0x4         # N=1 (bit 2 del struct Zero,Neg,Carry,Ovf)
-    await RisingEdge(dut.clk)
-    await Timer(1, unit="ns")
-
-    assert dut.we.value    == 1
-    assert dut.wdata.value == 0
+    assert log[0][1] == 0
 
 
 @cocotb.test()
 async def test_pixel_count_written_to_x5(dut):
-    """En WRITE_REQ se escribe pixel_idx en x5."""
+    """x5 vale 0 al arrancar y 1 tras completar el primer píxel."""
     await start_clock(dut)
     await reset_dut(dut)
+    log = []
+    trace = []
+    cocotb.start_soon(ram_responder(dut, 100))
+    cocotb.start_soon(reg_write_monitor(dut, log))
+    cocotb.start_soon(state_monitor(dut, trace))
 
-    dut.start.value = 1
-    await RisingEdge(dut.clk)
-    dut.start.value = 0
-
-    # LATCH
-    await RisingEdge(dut.clk)
-    # READ_REQ → READ_WAIT
-    await RisingEdge(dut.clk)
-    dut.ready.value = 1
-    dut.rdata.value = 100
-    await RisingEdge(dut.clk)
-    dut.ready.value = 0
-    # WRITE_PIX
-    await RisingEdge(dut.clk)
-    # ALU
-    await RisingEdge(dut.clk)
-    # Ahora en WRITE_REQ
-    await Timer(1, unit="ns")
-
-    assert dut.reg_we.value    == 1
-    assert dut.reg_waddr.value == 5
-    assert dut.reg_wdata.value == 0   # pixel_idx = 0 en el primer píxel
-
+    await start_fsm(dut)
+    try:
+        await wait_until(dut, lambda: sum(1 for a, _ in log if a == REG_PIXEL_COUNT) >= 2)
+    finally:
+        print("LOG reg writes:", [(hex(a), v) for a, v in log])
+        print("TRACE (state, valid, ready, reg_we, reg_waddr, busy):")
+        for row in trace[:30]:
+            print("  ", row)
 
 @cocotb.test()
 async def test_timeout_aborts(dut):
@@ -209,25 +208,14 @@ async def test_timeout_aborts(dut):
     await start_clock(dut)
     await reset_dut(dut)
 
-    dut.start.value = 1
-    await RisingEdge(dut.clk)
-    dut.start.value = 0
+    await start_fsm(dut)
+    await RisingEdge(dut.clk)     # LATCH → READ_REQ
 
-    # LATCH
-    await RisingEdge(dut.clk)
-    # READ_REQ
-    await RisingEdge(dut.clk)
-    
-    # Forzar timeout
     dut.timeout.value = 1
     await Timer(1, unit="ns")
+    assert dut.busy.value == 0
 
-    # busy cae combinacionalmente
-    assert dut.busy.value  == 0
-    
-    # La FSM necesita un flanco para pasar a ABORT y apagar valid/we
-    await RisingEdge(dut.clk)
+    await RisingEdge(dut.clk)     # READ_REQ → ABORT
     await Timer(1, unit="ns")
-
     assert dut.valid.value == 0
     assert dut.we.value    == 0

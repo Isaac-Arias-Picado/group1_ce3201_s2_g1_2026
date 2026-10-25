@@ -9,7 +9,7 @@ Validar el Sprint 3 con dos niveles de prueba:
 - **Unitarias en cocotb (Verilator):** cada módulo por separado.
 - **Integración en Questa (do-files + `.wlf`):** escenarios de sistema y casos críticos.
 
-Escenarios explícitos: **backpressure**, **expiración de TIMER_LIMIT**, **RAZ/WI** en direcciones no mapeadas, **pérdida de comandos vJTAG** y **procesamiento completo de 16384 píxeles**.
+Escenarios explícitos: **backpressure**, **expiración de TIMER_LIMIT**, **RAZ/WI** en direcciones no mapeadas, **pérdida de comandos vJTAG**, **procesamiento completo de 16384 píxeles** y **corte por timeout a mitad de frame**.
 
 ---
 
@@ -23,6 +23,7 @@ Escenarios explícitos: **backpressure**, **expiración de TIMER_LIMIT**, **RAZ/
 | Verilator 5.051 (`--lint-only`) | Lint de los fuentes de `sprint3` y de la ALU de Sprint 1 |
 | Quartus Prime (TimeQuest) | Síntesis, timing y reportes de recursos |
 | SignalTap | Captura de señales en hardware a 50 MHz |
+| Script de lecturas stale (`stale_test.py`) | Escrituras y lecturas en hardware para detectar lecturas con el valor anterior |
 
 ---
 
@@ -71,17 +72,18 @@ Escenarios explícitos: **backpressure**, **expiración de TIMER_LIMIT**, **RAZ/
 | 39 | `control_regs` | `test_start_clears_sticky` | AC 5 |
 | 40 | `custom_logic` | `test_idle_until_start` | AC 9 |
 | 41 | `custom_logic` | `test_threshold_written_to_x4` | AC 9 |
-| 42 | `custom_logic` | `test_pixel_written_to_x3` | AC 9 |
-| 43 | `custom_logic` | `test_alu_above_threshold` | AC 9 |
-| 44 | `custom_logic` | `test_alu_below_threshold` | AC 9 |
-| 45 | `custom_logic` | `test_pixel_count_written_to_x5` | AC 9 |
-| 46 | `custom_logic` | `test_timeout_aborts` | AC 8 |
-| 47 | `led_hex_driver` | `test_reset` | AC 6 |
-| 48 | `led_hex_driver` | `test_ledr_write` | AC 6 |
-| 49 | `led_hex_driver` | `test_hex_write` | AC 6 |
-| 50 | `led_hex_driver` | `test_no_write_without_valid` | AC 6 |
+| 42 | `custom_logic` | `test_x5_cleared_on_start` | AC 9 |
+| 43 | `custom_logic` | `test_pixel_written_to_x3` | AC 9 |
+| 44 | `custom_logic` | `test_alu_above_threshold` | AC 9 |
+| 45 | `custom_logic` | `test_alu_below_threshold` | AC 9 |
+| 46 | `custom_logic` | `test_pixel_count_written_to_x5` | AC 9 |
+| 47 | `custom_logic` | `test_timeout_aborts` | AC 8 |
+| 48 | `led_hex_driver` | `test_reset` | AC 6 |
+| 49 | `led_hex_driver` | `test_ledr_write` | AC 6 |
+| 50 | `led_hex_driver` | `test_hex_write` | AC 6 |
+| 51 | `led_hex_driver` | `test_no_write_without_valid` | AC 6 |
 
-**Total cocotb:** 50 tests, 9 módulos. Los tests 15–18 de `regfile_32` se agregaron para el conflicto entre escrituras de la FSM y del host.
+**Total cocotb:** 51 tests, 9 módulos. Los tests 15–18 de `regfile_32` se agregaron para el conflicto entre escrituras de la FSM y del host.
 
 ---
 
@@ -91,12 +93,12 @@ Escenarios explícitos: **backpressure**, **expiración de TIMER_LIMIT**, **RAZ/
 |---|-----------|-----------|----|
 | 1 | `tb_bus_arbiter` | vJTAG solo, FSM solo, prioridad, backpressure, `fsm_block`, `fsm_locked` | AC 1, AC 2, AC 8 |
 | 2 | `tb_hw_timer` | Reset, conteo con busy, expiración de TIMER_LIMIT, sticky, `start` y `soft_reset` | AC 8 |
-| 3 | `tb_custom_logic` | Idle hasta start, binarización, timeout aborta | AC 8, AC 9 |
+| 3 | `tb_custom_logic` | Idle hasta start, x4 y x5 limpios al arrancar, binarización, x5 = 1 un ciclo después del primer píxel completado, timeout aborta | AC 8, AC 9 |
 | 4 | `tb_top_level` | Integración de 4 píxeles (smoke test de integración) | AC 9 |
 | 5 | `tb_vjtag_bus_bridge` | Escritura, stall con dato estable, cola de un espacio, overrun sticky, lectura, estado del puente | AC 1, AC 2 |
-| 6 | `tb_top_level_16k` | 16384 píxeles binarizados, `done_sticky`, sin timeout, FSM en IDLE, entrada sin alterar, contador x5 | AC 9 |
+| 6 | `tb_top_level_16k` | 16384 píxeles binarizados, `done_sticky`, sin timeout, FSM en IDLE, entrada sin alterar, contador x5 = 16384, corte por timeout a mitad de frame con x5 parcial | AC 8, AC 9 |
 
-**Total Questa:** 90 tests en 6 testbenches (22 + 11 + 25 + 4 + 22 + 6).
+**Total Questa:** 93 tests en 6 testbenches (22 + 11 + 26 + 4 + 22 + 8).
 
 **Nota:** los escenarios RAZ/WI se verifican en cocotb (`mmio_router.test_raz` y `test_wi`). Questa no los repite porque son combinacionales y ya tienen cobertura unitaria completa.
 
@@ -110,7 +112,8 @@ Escenarios explícitos: **backpressure**, **expiración de TIMER_LIMIT**, **RAZ/
 
 ### 5.2 Expiración del temporizador
 - **cocotb:** `hw_timer.test_timeout` y `custom_logic.test_timeout_aborts`.
-- **Questa:** `tb_hw_timer` (expiración paso a paso) y `tb_custom_logic` (timeout durante una transacción en curso).
+- **Questa:** `tb_hw_timer` (expiración paso a paso), `tb_custom_logic` (timeout durante una transacción en curso) y `tb_top_level_16k` (timeout a mitad de frame, con x5 igual a los píxeles escritos).
+- **Hardware:** cumplido para el caso parcial. Con un `TIMER_LIMIT` que cortó a mitad de frame, x5 = 30 y los píxeles 0 a 29 coinciden con la binarización esperada. Pendiente: repetibilidad del corte con el mismo límite.
 
 ### 5.3 RAZ / WI
 - **cocotb:** `mmio_router.test_raz` y `test_wi`.
@@ -120,26 +123,29 @@ Escenarios explícitos: **backpressure**, **expiración de TIMER_LIMIT**, **RAZ/
 - **Questa:** `tb_vjtag_bus_bridge` T7. El estado de la cola se lee correctamente con el bus ocupado y libre.
 
 ### 5.5 Procesamiento completo
-- **Questa:** `tb_top_level_16k`. Procesa 16384 píxeles, verifica la binarización de cada uno, el bit `done_sticky` y el contador x5.
+- **Questa:** `tb_top_level_16k`. Procesa 16384 píxeles, verifica la binarización de cada uno, el bit `done_sticky`, el contador x5 y el corte parcial por timeout.
+- **Hardware:** cumplido. Una corrida sin timeout deja `read 0x20014` = `0x00004000`.
 
 ### 5.6 Verificación en hardware
-- **SignalTap:** dos capturas a 50 MHz (ver `results.md` §7). La primera muestra que `timeout_raw` levanta `fsm_block` y la FSM deja de pedir el bus (AC 8). La segunda muestra un acceso de vJTAG mientras la FSM procesa (AC 2).
+- **SignalTap:** dos capturas a 50 MHz (ver `results.md` §7). La primera muestra que `timeout_raw` levanta `fsm_block` y la FSM deja de pedir el bus (AC 8). La segunda muestra un acceso de vJTAG mientras la FSM procesa (AC 2). Ambas son anteriores a los cambios de x5.
+- **Lecturas (`stale_test.py`):** 2000 pares escritura-lectura por cada uno de tres retardos (0, 0.01 y 0.1 s), 0 errores y 0 lecturas con el valor anterior (AC 2). Pendiente: variante de lecturas consecutivas sin escritura intermedia.
+- **Pendientes en hardware:** SignalTap de la transferencia final (confirmar BYPASS al terminar) y repetibilidad del corte por timeout.
 
 ---
 
 ## 6. Trazabilidad AC ↔ pruebas
 
-| AC | Descripción | cocotb | Questa | SignalTap |
+| AC | Descripción | cocotb | Questa | SignalTap / hardware |
 |----|-------------|--------|--------|-----------|
 | AC 1 | Backpressure y stall | `bus_arbiter.test_backpressure`, `regfile_32.test_mmio_write_stalls_during_fsm_write` | `tb_bus_arbiter`, `tb_vjtag_bus_bridge` | — |
-| AC 2 | Prioridad fija y sin pérdida | `bus_arbiter.test_priority_vjtag` | `tb_bus_arbiter`, `tb_vjtag_bus_bridge` (T4, T4b) | Captura 2 (`results.md` §7.2) |
-| AC 3 | RAM 128 KB | `ram_128kb.*` | — | — |
+| AC 2 | Prioridad fija y sin pérdida | `bus_arbiter.test_priority_vjtag` | `tb_bus_arbiter`, `tb_vjtag_bus_bridge` (T4, T4b) | Captura 2 (`results.md` §7.2); `stale_test.py` |
+| AC 3 | RAM 128 KB | `ram_128kb.*` | — | RAM Summary: M10K, 128 bloques |
 | AC 4 | Banco RISC-V | `regfile_32.*`, `register_nb.*` | — | — |
 | AC 5 | CTRL/STATUS/TIMER/THRESHOLD | `control_regs.*` | — | — |
 | AC 6 | Decodificador MMIO | `mmio_router.*`, `led_hex_driver.*` | — | — |
 | AC 7 | RAZ / WI | `mmio_router.test_raz`, `test_wi` | — | — |
-| AC 8 | Temporizador y timeout | `hw_timer.*`, `custom_logic.test_timeout_aborts` | `tb_hw_timer`, `tb_custom_logic` | Captura 1 (`results.md` §7.1) |
-| AC 9 | Binarización y 16384 px | `custom_logic.*` | `tb_custom_logic`, `tb_top_level_16k` | — |
+| AC 8 | Temporizador y timeout | `hw_timer.*`, `custom_logic.test_timeout_aborts` | `tb_hw_timer`, `tb_custom_logic`, `tb_top_level_16k` (test 8) | Captura 1 (`results.md` §7.1); corte parcial en hardware (x5 = 30) |
+| AC 9 | Binarización, 16384 px y contador x5 | `custom_logic.*` | `tb_custom_logic`, `tb_top_level_16k` | Corrida completa en hardware (x5 = 16384) |
 
 ---
 
@@ -177,7 +183,7 @@ verilator --lint-only -Wall +define+SIMULATION --top-module top_level \
   sprint3/src/custom_logic.sv sprint3/src/top_level.sv
 ```
 
-Resultado de la ejecución del 2026-10-24 (Verilator 5.051): ninguna advertencia funcional (latches, anchos de bits, `case` incompleto, múltiples drivers). Con `-Wall` aparecen 31 advertencias de estilo:
+Resultado de la ejecución del 2026-10-24 (Verilator 5.051), **sobre el RTL anterior**; pendiente volver a correrlo con `custom_logic.sv` y `ram_128kb.sv` actuales. Ninguna advertencia funcional (latches, anchos de bits, `case` incompleto, múltiples drivers) en esa versión. Con `-Wall` aparecen 31 advertencias de estilo:
 
 | Aviso | Cantidad | Origen |
 |-------|----------|--------|
@@ -192,8 +198,11 @@ Resultado de la ejecución del 2026-10-24 (Verilator 5.051): ninguna advertencia
 | Criterio | Umbral | Estado |
 |----------|--------|--------|
 | Errores de compilación (Questa) | 0 | Cumple |
-| Tests cocotb pasados | 50/50 | Cumple |
-| Tests Questa pasados | 90/90 | Cumple |
+| Tests cocotb pasados | 51/51 | Cumple |
+| Tests Questa pasados | 93/93 | Cumple |
 | Testbenches Questa ejecutados | 6/6 | Cumple |
-| Lint Verilator (`-Wall`) | 0 advertencias funcionales (avisos de estilo documentados en §7) | Cumple |
+| Lint Verilator (`-Wall`) | 0 advertencias funcionales | Pendiente con el RTL actual |
 | Cobertura de ACs | 9/9 | Cumple |
+| Procesamiento completo en hardware | x5 = 16384 | Cumple |
+| Corte parcial por timeout en hardware | x5 = píxeles escritos | Cumple (x5 = 30, píxeles 0 a 29 verificados). Repetibilidad pendiente |
+| Timing con RTL actual | Slack positivo en ambos dominios | Pendiente |

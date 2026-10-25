@@ -64,7 +64,7 @@ Especifica el tipo de interfaz, los anchos de bus, el mapa MMIO, los campos de l
 
 | Bit | Nombre | Tipo | Descripción |
 |-----|--------|------|-------------|
-| 0 | `start` | W1P | Pulso de escritura: arranca la FSM, reinicia el temporizador y limpia los flags sticky |
+| 0 | `start` | W1P | Pulso de escritura: arranca la FSM, reinicia el temporizador, limpia los flags sticky y pone x5 en 0 |
 | 1 | `soft_reset` | W1P | Reinicio forzado de la FSM y limpieza de flags sticky |
 | 31:2 | Reservado | — | Escribir 0 |
 
@@ -100,7 +100,7 @@ Ver `architecture.md` §3 para la justificación de cada registro.
 | x2 | Dirección base de salida (0x10000) |
 | x3 | Valor del píxel leído |
 | x4 | Umbral TH |
-| x5 | Contador de píxeles procesados |
+| x5 | Contador de píxeles completados: 0 al arrancar, `k` tras escribir `k` píxeles, 16384 al terminar. Tras un timeout, el número de píxeles escritos |
 | x6–x31 | Libres |
 
 ---
@@ -125,7 +125,7 @@ Ver `architecture.md` §3 para la justificación de cada registro.
 
 1. `SET_ADDR` con la dirección de 32 bits.
 2. `READ`. El puente lanza la lectura al entrar en IR = 2 y el resultado queda en DR2.
-3. Capturar DR2 después de que el puente complete la transacción (el host espera antes de capturar).
+3. Capturar DR2 después de que el puente complete la transacción. El TCL no añade una espera explícita. En la prueba de 6000 pares escritura-lectura con retardos de 0 a 0.1 s no se observaron lecturas con el valor anterior. Esa prueba no cubre lecturas consecutivas sin escritura intermedia.
 
 ### 7.4 Estado del puente
 

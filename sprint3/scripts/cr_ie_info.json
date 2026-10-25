@@ -7,10 +7,10 @@
 	"error" : {
 		"executable" : "quartus_stp",
 		"comment" : "not_applicable",
-		"error_message" : "Access Violation at 0X00007FFB251C0700",
+		"error_message" : "Access Violation at 0X00007FFB03F30700",
 		"source_file" : "unknown",
 		"line" : "0",
-		"stack_trace" : "\t0x7ffb251c06ff: jtag_client + 0x106ff (?close_device@AJI_OPEN_JS@@UEAA?AW4AJI_ERROR@@XZ + 0x36f)\n\t0x7ffb812112b3: sld_hapi + 0x12b3 (??1HAPI_SMO_HUB@@QEAA@XZ + 0x73)\n\t0x7ffb81211217: sld_hapi + 0x1217 (??1HAPI_SMO_DEVICE@@QEAA@XZ + 0xa7)\n\t0x7ffb81211344: sld_hapi + 0x1344 (??1HAPI_SMO_MANAGER@@QEAA@XZ + 0x44)\n\t0x7ffb812154d7: sld_hapi + 0x54d7 (_CRT_INIT + 0xeb)\n\t0x7ffb81215759: sld_hapi + 0x5759 (__DllMainCRTStartup + 0xe1)\n\t0x7ffbae07ef69: ntdll + 0x11ef69 (RtlWow64SuspendThread + 0x4f99)\n\t0x7ffbadf7b2e2: ntdll + 0x1b2e2 (RtlRaiseException + 0x1532)\n\t0x7ffbadfe027e: ntdll + 0x8027e (LdrShutdownProcess + 0x17e)\n\t0x7ffbadfdef8d: ntdll + 0x7ef8d (RtlExitUserProcess + 0x9d)\n\t0x7ffbab9829bf: KERNELBASE + 0x1229bf (CeipIsOptedIn + 0x1e4f)\n\t0x7ffbab9263ec: KERNELBASE + 0xc63ec (CtrlRoutine + 0x12c)\n\t0x7ffbad68dda6: KERNEL32 + 0x2dda6 (BaseThreadInitThunk + 0x16)\n\t0x7ffbadfdee4b: ntdll + 0x7ee4b (RtlUserThreadStart + 0x2b)\n",
+		"stack_trace" : "\t0x7ffb03f306ff: jtag_client + 0x106ff (?close_device@AJI_OPEN_JS@@UEAA?AW4AJI_ERROR@@XZ + 0x36f)\n\t0x7ffb7e9d12b3: sld_hapi + 0x12b3 (??1HAPI_SMO_HUB@@QEAA@XZ + 0x73)\n\t0x7ffb7e9d1217: sld_hapi + 0x1217 (??1HAPI_SMO_DEVICE@@QEAA@XZ + 0xa7)\n\t0x7ffb7e9d1344: sld_hapi + 0x1344 (??1HAPI_SMO_MANAGER@@QEAA@XZ + 0x44)\n\t0x7ffb7e9d54d7: sld_hapi + 0x54d7 (_CRT_INIT + 0xeb)\n\t0x7ffb7e9d5759: sld_hapi + 0x5759 (__DllMainCRTStartup + 0xe1)\n\t0x7ffbae07ef69: ntdll + 0x11ef69 (RtlWow64SuspendThread + 0x4f99)\n\t0x7ffbadf7b2e2: ntdll + 0x1b2e2 (RtlRaiseException + 0x1532)\n\t0x7ffbadfe027e: ntdll + 0x8027e (LdrShutdownProcess + 0x17e)\n\t0x7ffbadfdef8d: ntdll + 0x7ef8d (RtlExitUserProcess + 0x9d)\n\t0x7ffbab9829bf: KERNELBASE + 0x1229bf (CeipIsOptedIn + 0x1e4f)\n\t0x7ffbab9263ec: KERNELBASE + 0xc63ec (CtrlRoutine + 0x12c)\n\t0x7ffbad68dda6: KERNEL32 + 0x2dda6 (BaseThreadInitThunk + 0x16)\n\t0x7ffbadfdee4b: ntdll + 0x7ee4b (RtlUserThreadStart + 0x2b)\n",
 		"subsystem" : "unknown"
 	},
 	"quartus" : {

@@ -84,8 +84,8 @@ module tb_custom_logic
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             rf[0] <= 32'd0;
-            rf[1] <= 32'h00000000;
-            rf[2] <= 32'h00000000;
+            rf[1] <= 32'd0;
+            rf[2] <= 32'd0;
             rf[3] <= 32'd0;
             rf[4] <= 32'd0;
             rf[5] <= 32'd0;
@@ -161,7 +161,7 @@ module tb_custom_logic
         check("idle_done",  1'b0, done);
         check("idle_valid", 1'b0, valid);
 
-        // ---- Ciclo 0: LATCH ----
+        // ---- LATCH: x4 = threshold ----
         start = 1;
         @(posedge clk);
         start = 0;
@@ -170,32 +170,31 @@ module tb_custom_logic
         check32("latch_waddr_x4", 5'd4, reg_waddr);
         check32("latch_wdata_th", 32'd128, reg_wdata);
 
-        // ---- Ciclo 1: READ_REQ ----
+        // ---- READ_REQ ----
         @(posedge clk);
         #1;
-        check("read_req_we",    1'b0, we);
-        check("read_req_valid", 1'b1, valid);
+        check("read_req_we",     1'b0, we);
+        check("read_req_valid",  1'b1, valid);
         check("read_req_reg_we", 1'b0, reg_we);
 
-        // ---- Ciclo 2: READ_WAIT ----
+        // ---- READ_WAIT ----
         @(posedge clk);
         #1;
         check("read_wait_we",    1'b0, we);
         check("read_wait_valid", 1'b1, valid);
 
-        // ---- Ciclo 3: WRITE_PIX ----
+        // ---- WRITE_PIX: x3 = píxel ----
         @(posedge clk);
         #1;
         check("write_pix_reg_we",     1'b1, reg_we);
         check32("write_pix_waddr_x3", 5'd3, reg_waddr);
         check32("write_pix_wdata",    32'd200, reg_wdata);
 
-        // ---- Ciclo 4: ALU ----
+        // ---- ALU ----
         @(posedge clk);
         #1;
-        // En ALU se captura alu_negative_reg. Nada externo que chequear.
 
-        // ---- Ciclo 5: WRITE_REQ ----
+        // ---- WRITE_REQ: escritura al bus, ready=valid ----
         @(posedge clk);
         #1;
         check("write_req_we",      1'b1, we);
@@ -203,35 +202,35 @@ module tb_custom_logic
         check32("write_req_wdata", 32'd255, wdata);
         check32("write_req_addr",  32'd0, addr);
 
-        // ---- Ciclo 6: WRITE_WAIT ----
+        // ---- Tras write_done: x5 = 1 ----
+        // En WRITE_REQ con ready=1 se escribe x5 = pixel_idx + 1 = 1.
         @(posedge clk);
         #1;
-        check("write_wait_we",    1'b1, we);
-        check("write_wait_valid", 1'b1, valid);
+        check("write_done_x5_we",  1'b1, reg_we);
+        check32("write_done_x5_waddr", 5'd5, reg_waddr);
+        check32("write_done_x5_wdata", 32'd1, reg_wdata);
 
-        // ---- Ciclo 7: READ_REQ del siguiente píxel ----
+        // ---- Siguiente píxel (READ_REQ) ----
         @(posedge clk);
         #1;
-        // Verificar que se escribió en mem_out[0]
         check32("mem_out_0", 32'd255, mem_out[0]);
 
         // ---- Píxel 1 (50 → 0) ----
-        // Esperar el resto del ciclo (ya estamos en READ_REQ, faltan 5 ciclos)
         wait_cycles(5);
         #1;
         check32("mem_out_1", 32'd0, mem_out[1]);
 
         // ---- Píxel 2 (128 → 255) ----
-        wait_cycles(6);
+        wait_cycles(5);
         #1;
         check32("mem_out_2", 32'd255, mem_out[2]);
 
         // ---- Píxel 3 (127 → 0) ----
-        wait_cycles(6);
+        wait_cycles(5);
         #1;
         check32("mem_out_3", 32'd0, mem_out[3]);
 
-        // ---- Test: timeout aborta ----
+        // ---- Timeout aborta ----
         soft_reset = 1;
         @(posedge clk);
         soft_reset = 0;

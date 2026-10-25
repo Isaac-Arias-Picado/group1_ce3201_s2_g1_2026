@@ -1,5 +1,5 @@
 Assembler report for vjtag_demo_top
-Thu Oct 22 19:00:32 2026
+Sun Oct 25 01:48:02 2026
 Quartus Prime Version 20.1.1 Build 720 11/11/2020 Patches 1.02i SJ Lite Edition
 
 
@@ -39,7 +39,7 @@ https://fpgasoftware.intel.com/eula.
 +---------------------------------------------------------------+
 ; Assembler Summary                                             ;
 +-----------------------+---------------------------------------+
-; Assembler Status      ; Successful - Thu Oct 22 19:00:32 2026 ;
+; Assembler Status      ; Successful - Sun Oct 25 01:48:02 2026 ;
 ; Revision Name         ; vjtag_demo_top                        ;
 ; Top-level Entity Name ; top_level                             ;
 ; Family                ; Cyclone V                             ;
@@ -78,8 +78,8 @@ https://fpgasoftware.intel.com/eula.
 +----------------+------------------------------------------------------------------------------+
 ; Option         ; Setting                                                                      ;
 +----------------+------------------------------------------------------------------------------+
-; JTAG usercode  ; 0x035E8C03                                                                   ;
-; Checksum       ; 0x035E8C03                                                                   ;
+; JTAG usercode  ; 0x035FD2AB                                                                   ;
+; Checksum       ; 0x035FD2AB                                                                   ;
 +----------------+------------------------------------------------------------------------------+
 
 
@@ -89,14 +89,14 @@ https://fpgasoftware.intel.com/eula.
 Info: *******************************************************************
 Info: Running Quartus Prime Assembler
     Info: Version 20.1.1 Build 720 11/11/2020 Patches 1.02i SJ Lite Edition
-    Info: Processing started: Thu Oct 22 19:00:24 2026
+    Info: Processing started: Sun Oct 25 01:47:56 2026
 Info: Command: quartus_asm --read_settings_files=off --write_settings_files=off vjtag_demo_top -c vjtag_demo_top
 Warning (18236): Number of processors has not been specified which may cause overloading on shared machines.  Set the global assignment NUM_PARALLEL_PROCESSORS in your QSF to an appropriate value for best performance.
 Info (115030): Assembler is generating device programming files
 Info: Quartus Prime Assembler was successful. 0 errors, 1 warning
-    Info: Peak virtual memory: 2102045 megabytes
-    Info: Processing ended: Thu Oct 22 19:00:32 2026
-    Info: Elapsed time: 00:00:08
-    Info: Total CPU time (on all processors): 00:00:06
+    Info: Peak virtual memory: 2102042 megabytes
+    Info: Processing ended: Sun Oct 25 01:48:02 2026
+    Info: Elapsed time: 00:00:06
+    Info: Total CPU time (on all processors): 00:00:07
 
 
