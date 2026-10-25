@@ -1,5 +1,5 @@
 Timing Analyzer report for vjtag_demo_top
-Tue Oct 20 23:45:51 2026
+Thu Oct 22 19:00:39 2026
 Quartus Prime Version 20.1.1 Build 720 11/11/2020 Patches 1.02i SJ Lite Edition
 
 
@@ -103,26 +103,26 @@ https://fpgasoftware.intel.com/eula.
 ; Number detected on machine ; 20          ;
 ; Maximum allowed            ; 16          ;
 ;                            ;             ;
-; Average used               ; 3.04        ;
+; Average used               ; 2.67        ;
 ; Maximum used               ; 16          ;
 ;                            ;             ;
 ; Usage by Processor         ; % Time Used ;
 ;     Processor 1            ; 100.0%      ;
-;     Processor 2            ;  16.0%      ;
-;     Processor 3            ;  15.5%      ;
-;     Processor 4            ;  15.1%      ;
-;     Processor 5            ;  13.2%      ;
-;     Processor 6            ;  13.2%      ;
-;     Processor 7            ;  13.1%      ;
-;     Processor 8            ;  13.1%      ;
-;     Processor 9            ;  13.1%      ;
-;     Processor 10           ;  13.1%      ;
-;     Processor 11           ;  13.1%      ;
-;     Processor 12           ;  13.1%      ;
-;     Processor 13           ;  13.1%      ;
-;     Processor 14           ;  13.1%      ;
-;     Processor 15           ;  13.0%      ;
-;     Processor 16           ;  13.0%      ;
+;     Processor 2            ;  13.9%      ;
+;     Processor 3            ;  13.5%      ;
+;     Processor 4            ;  13.2%      ;
+;     Processor 5            ;  10.8%      ;
+;     Processor 6            ;  10.8%      ;
+;     Processor 7            ;  10.8%      ;
+;     Processor 8            ;  10.8%      ;
+;     Processor 9            ;  10.8%      ;
+;     Processor 10           ;  10.7%      ;
+;     Processor 11           ;  10.7%      ;
+;     Processor 12           ;  10.7%      ;
+;     Processor 13           ;  10.3%      ;
+;     Processor 14           ;  10.1%      ;
+;     Processor 15           ;  10.1%      ;
+;     Processor 16           ;  10.1%      ;
 +----------------------------+-------------+
 
 
@@ -131,7 +131,7 @@ https://fpgasoftware.intel.com/eula.
 +--------------------+--------+--------------------------+
 ; SDC File Path      ; Status ; Read at                  ;
 +--------------------+--------+--------------------------+
-; vjtag_demo_top.sdc ; OK     ; Tue Oct 20 23:45:46 2026 ;
+; vjtag_demo_top.sdc ; OK     ; Thu Oct 22 19:00:34 2026 ;
 +--------------------+--------+--------------------------+
 
 
@@ -150,8 +150,8 @@ https://fpgasoftware.intel.com/eula.
 +-----------+-----------------+---------------------+------+
 ; Fmax      ; Restricted Fmax ; Clock Name          ; Note ;
 +-----------+-----------------+---------------------+------+
-; 67.35 MHz ; 67.35 MHz       ; altera_reserved_tck ;      ;
-; 90.78 MHz ; 90.78 MHz       ; CLOCK_50            ;      ;
+; 66.12 MHz ; 66.12 MHz       ; altera_reserved_tck ;      ;
+; 80.21 MHz ; 80.21 MHz       ; CLOCK_50            ;      ;
 +-----------+-----------------+---------------------+------+
 This panel reports FMAX for every clock in the design, regardless of the user-specified clock periods.  FMAX is only computed for paths where the source and destination registers or ports are driven by the same clock.  Paths of different clocks, including generated clocks, are ignored.  For paths between a clock and its inversion, FMAX is computed as if the rising and falling edges are scaled along with FMAX, such that the duty cycle (in terms of a percentage) is maintained. Altera recommends that you always use clock constraints and other slack reports for sign-off analysis.
 
@@ -167,8 +167,8 @@ HTML report is unavailable in plain text report export.
 +---------------------+--------+---------------+
 ; Clock               ; Slack  ; End Point TNS ;
 +---------------------+--------+---------------+
-; CLOCK_50            ; 8.984  ; 0.000         ;
-; altera_reserved_tck ; 10.388 ; 0.000         ;
+; CLOCK_50            ; 7.533  ; 0.000         ;
+; altera_reserved_tck ; 10.139 ; 0.000         ;
 +---------------------+--------+---------------+
 
 
@@ -177,8 +177,8 @@ HTML report is unavailable in plain text report export.
 +---------------------+-------+---------------+
 ; Clock               ; Slack ; End Point TNS ;
 +---------------------+-------+---------------+
-; CLOCK_50            ; 0.338 ; 0.000         ;
-; altera_reserved_tck ; 0.361 ; 0.000         ;
+; CLOCK_50            ; 0.354 ; 0.000         ;
+; altera_reserved_tck ; 0.362 ; 0.000         ;
 +---------------------+-------+---------------+
 
 
@@ -187,7 +187,7 @@ HTML report is unavailable in plain text report export.
 +---------------------+--------+---------------+
 ; Clock               ; Slack  ; End Point TNS ;
 +---------------------+--------+---------------+
-; altera_reserved_tck ; 30.981 ; 0.000         ;
+; altera_reserved_tck ; 31.461 ; 0.000         ;
 +---------------------+--------+---------------+
 
 
@@ -196,7 +196,7 @@ HTML report is unavailable in plain text report export.
 +---------------------+-------+---------------+
 ; Clock               ; Slack ; End Point TNS ;
 +---------------------+-------+---------------+
-; altera_reserved_tck ; 1.225 ; 0.000         ;
+; altera_reserved_tck ; 0.856 ; 0.000         ;
 +---------------------+-------+---------------+
 
 
@@ -205,8 +205,8 @@ HTML report is unavailable in plain text report export.
 +---------------------+--------+--------------------+
 ; Clock               ; Slack  ; End Point TNS      ;
 +---------------------+--------+--------------------+
-; CLOCK_50            ; 8.865  ; 0.000              ;
-; altera_reserved_tck ; 15.929 ; 0.000              ;
+; CLOCK_50            ; 8.866  ; 0.000              ;
+; altera_reserved_tck ; 15.921 ; 0.000              ;
 +---------------------+--------+--------------------+
 
 
@@ -217,7 +217,7 @@ The design MTBF is not calculated because there are no specified synchronizers i
 Number of Synchronizer Chains Found: 31
 Shortest Synchronizer Chain: 2 Registers
 Fraction of Chains for which MTBFs Could Not be Calculated: 1.000
-Worst Case Available Settling Time: 33.071 ns
+Worst Case Available Settling Time: 33.469 ns
 
 
 
@@ -227,8 +227,8 @@ Worst Case Available Settling Time: 33.071 ns
 +-----------+-----------------+---------------------+------+
 ; Fmax      ; Restricted Fmax ; Clock Name          ; Note ;
 +-----------+-----------------+---------------------+------+
-; 69.27 MHz ; 69.27 MHz       ; altera_reserved_tck ;      ;
-; 91.95 MHz ; 91.95 MHz       ; CLOCK_50            ;      ;
+; 68.92 MHz ; 68.92 MHz       ; altera_reserved_tck ;      ;
+; 81.53 MHz ; 81.53 MHz       ; CLOCK_50            ;      ;
 +-----------+-----------------+---------------------+------+
 This panel reports FMAX for every clock in the design, regardless of the user-specified clock periods.  FMAX is only computed for paths where the source and destination registers or ports are driven by the same clock.  Paths of different clocks, including generated clocks, are ignored.  For paths between a clock and its inversion, FMAX is computed as if the rising and falling edges are scaled along with FMAX, such that the duty cycle (in terms of a percentage) is maintained. Altera recommends that you always use clock constraints and other slack reports for sign-off analysis.
 
@@ -238,8 +238,8 @@ This panel reports FMAX for every clock in the design, regardless of the user-sp
 +---------------------+--------+---------------+
 ; Clock               ; Slack  ; End Point TNS ;
 +---------------------+--------+---------------+
-; CLOCK_50            ; 9.125  ; 0.000         ;
-; altera_reserved_tck ; 10.594 ; 0.000         ;
+; CLOCK_50            ; 7.735  ; 0.000         ;
+; altera_reserved_tck ; 10.351 ; 0.000         ;
 +---------------------+--------+---------------+
 
 
@@ -248,8 +248,8 @@ This panel reports FMAX for every clock in the design, regardless of the user-sp
 +---------------------+-------+---------------+
 ; Clock               ; Slack ; End Point TNS ;
 +---------------------+-------+---------------+
-; CLOCK_50            ; 0.315 ; 0.000         ;
-; altera_reserved_tck ; 0.381 ; 0.000         ;
+; CLOCK_50            ; 0.332 ; 0.000         ;
+; altera_reserved_tck ; 0.379 ; 0.000         ;
 +---------------------+-------+---------------+
 
 
@@ -258,7 +258,7 @@ This panel reports FMAX for every clock in the design, regardless of the user-sp
 +---------------------+--------+---------------+
 ; Clock               ; Slack  ; End Point TNS ;
 +---------------------+--------+---------------+
-; altera_reserved_tck ; 31.091 ; 0.000         ;
+; altera_reserved_tck ; 31.548 ; 0.000         ;
 +---------------------+--------+---------------+
 
 
@@ -267,7 +267,7 @@ This panel reports FMAX for every clock in the design, regardless of the user-sp
 +---------------------+-------+---------------+
 ; Clock               ; Slack ; End Point TNS ;
 +---------------------+-------+---------------+
-; altera_reserved_tck ; 1.140 ; 0.000         ;
+; altera_reserved_tck ; 0.810 ; 0.000         ;
 +---------------------+-------+---------------+
 
 
@@ -277,7 +277,7 @@ This panel reports FMAX for every clock in the design, regardless of the user-sp
 ; Clock               ; Slack  ; End Point TNS     ;
 +---------------------+--------+-------------------+
 ; CLOCK_50            ; 8.898  ; 0.000             ;
-; altera_reserved_tck ; 15.945 ; 0.000             ;
+; altera_reserved_tck ; 15.944 ; 0.000             ;
 +---------------------+--------+-------------------+
 
 
@@ -288,7 +288,7 @@ The design MTBF is not calculated because there are no specified synchronizers i
 Number of Synchronizer Chains Found: 31
 Shortest Synchronizer Chain: 2 Registers
 Fraction of Chains for which MTBFs Could Not be Calculated: 1.000
-Worst Case Available Settling Time: 33.340 ns
+Worst Case Available Settling Time: 33.641 ns
 
 
 
@@ -298,8 +298,8 @@ Worst Case Available Settling Time: 33.340 ns
 +---------------------+--------+---------------+
 ; Clock               ; Slack  ; End Point TNS ;
 +---------------------+--------+---------------+
-; altera_reserved_tck ; 12.881 ; 0.000         ;
-; CLOCK_50            ; 13.154 ; 0.000         ;
+; CLOCK_50            ; 12.247 ; 0.000         ;
+; altera_reserved_tck ; 12.791 ; 0.000         ;
 +---------------------+--------+---------------+
 
 
@@ -308,8 +308,8 @@ Worst Case Available Settling Time: 33.340 ns
 +---------------------+-------+---------------+
 ; Clock               ; Slack ; End Point TNS ;
 +---------------------+-------+---------------+
-; altera_reserved_tck ; 0.178 ; 0.000         ;
-; CLOCK_50            ; 0.183 ; 0.000         ;
+; altera_reserved_tck ; 0.177 ; 0.000         ;
+; CLOCK_50            ; 0.181 ; 0.000         ;
 +---------------------+-------+---------------+
 
 
@@ -318,7 +318,7 @@ Worst Case Available Settling Time: 33.340 ns
 +---------------------+--------+---------------+
 ; Clock               ; Slack  ; End Point TNS ;
 +---------------------+--------+---------------+
-; altera_reserved_tck ; 31.790 ; 0.000         ;
+; altera_reserved_tck ; 32.159 ; 0.000         ;
 +---------------------+--------+---------------+
 
 
@@ -327,7 +327,7 @@ Worst Case Available Settling Time: 33.340 ns
 +---------------------+-------+---------------+
 ; Clock               ; Slack ; End Point TNS ;
 +---------------------+-------+---------------+
-; altera_reserved_tck ; 0.669 ; 0.000         ;
+; altera_reserved_tck ; 0.476 ; 0.000         ;
 +---------------------+-------+---------------+
 
 
@@ -337,7 +337,7 @@ Worst Case Available Settling Time: 33.340 ns
 ; Clock               ; Slack  ; End Point TNS      ;
 +---------------------+--------+--------------------+
 ; CLOCK_50            ; 8.474  ; 0.000              ;
-; altera_reserved_tck ; 15.845 ; 0.000              ;
+; altera_reserved_tck ; 15.841 ; 0.000              ;
 +---------------------+--------+--------------------+
 
 
@@ -348,7 +348,7 @@ The design MTBF is not calculated because there are no specified synchronizers i
 Number of Synchronizer Chains Found: 31
 Shortest Synchronizer Chain: 2 Registers
 Fraction of Chains for which MTBFs Could Not be Calculated: 1.000
-Worst Case Available Settling Time: 35.631 ns
+Worst Case Available Settling Time: 36.014 ns
 
 
 
@@ -358,8 +358,8 @@ Worst Case Available Settling Time: 35.631 ns
 +---------------------+--------+---------------+
 ; Clock               ; Slack  ; End Point TNS ;
 +---------------------+--------+---------------+
-; altera_reserved_tck ; 13.357 ; 0.000         ;
-; CLOCK_50            ; 13.849 ; 0.000         ;
+; CLOCK_50            ; 13.015 ; 0.000         ;
+; altera_reserved_tck ; 13.267 ; 0.000         ;
 +---------------------+--------+---------------+
 
 
@@ -368,8 +368,8 @@ Worst Case Available Settling Time: 35.631 ns
 +---------------------+-------+---------------+
 ; Clock               ; Slack ; End Point TNS ;
 +---------------------+-------+---------------+
-; altera_reserved_tck ; 0.168 ; 0.000         ;
-; CLOCK_50            ; 0.174 ; 0.000         ;
+; altera_reserved_tck ; 0.170 ; 0.000         ;
+; CLOCK_50            ; 0.172 ; 0.000         ;
 +---------------------+-------+---------------+
 
 
@@ -378,7 +378,7 @@ Worst Case Available Settling Time: 35.631 ns
 +---------------------+--------+---------------+
 ; Clock               ; Slack  ; End Point TNS ;
 +---------------------+--------+---------------+
-; altera_reserved_tck ; 31.960 ; 0.000         ;
+; altera_reserved_tck ; 32.277 ; 0.000         ;
 +---------------------+--------+---------------+
 
 
@@ -387,7 +387,7 @@ Worst Case Available Settling Time: 35.631 ns
 +---------------------+-------+---------------+
 ; Clock               ; Slack ; End Point TNS ;
 +---------------------+-------+---------------+
-; altera_reserved_tck ; 0.599 ; 0.000         ;
+; altera_reserved_tck ; 0.429 ; 0.000         ;
 +---------------------+-------+---------------+
 
 
@@ -397,7 +397,7 @@ Worst Case Available Settling Time: 35.631 ns
 ; Clock               ; Slack  ; End Point TNS     ;
 +---------------------+--------+-------------------+
 ; CLOCK_50            ; 8.428  ; 0.000             ;
-; altera_reserved_tck ; 15.842 ; 0.000             ;
+; altera_reserved_tck ; 15.839 ; 0.000             ;
 +---------------------+--------+-------------------+
 
 
@@ -408,7 +408,7 @@ The design MTBF is not calculated because there are no specified synchronizers i
 Number of Synchronizer Chains Found: 31
 Shortest Synchronizer Chain: 2 Registers
 Fraction of Chains for which MTBFs Could Not be Calculated: 1.000
-Worst Case Available Settling Time: 36.084 ns
+Worst Case Available Settling Time: 36.358 ns
 
 
 
@@ -418,9 +418,9 @@ Worst Case Available Settling Time: 36.084 ns
 +----------------------+--------+-------+----------+---------+---------------------+
 ; Clock                ; Setup  ; Hold  ; Recovery ; Removal ; Minimum Pulse Width ;
 +----------------------+--------+-------+----------+---------+---------------------+
-; Worst-case Slack     ; 8.984  ; 0.168 ; 30.981   ; 0.599   ; 8.428               ;
-;  CLOCK_50            ; 8.984  ; 0.174 ; N/A      ; N/A     ; 8.428               ;
-;  altera_reserved_tck ; 10.388 ; 0.168 ; 30.981   ; 0.599   ; 15.842              ;
+; Worst-case Slack     ; 7.533  ; 0.170 ; 31.461   ; 0.429   ; 8.428               ;
+;  CLOCK_50            ; 7.533  ; 0.172 ; N/A      ; N/A     ; 8.428               ;
+;  altera_reserved_tck ; 10.139 ; 0.170 ; 31.461   ; 0.429   ; 15.839              ;
 ; Design-wide TNS      ; 0.0    ; 0.0   ; 0.0      ; 0.0     ; 0.0                 ;
 ;  CLOCK_50            ; 0.000  ; 0.000 ; N/A      ; N/A     ; 0.000               ;
 ;  altera_reserved_tck ; 0.000  ; 0.000 ; 0.000    ; 0.000   ; 0.000               ;
@@ -763,10 +763,10 @@ Worst Case Available Settling Time: 36.084 ns
 +---------------------+---------------------+------------+----------+----------+----------+
 ; From Clock          ; To Clock            ; RR Paths   ; FR Paths ; RF Paths ; FF Paths ;
 +---------------------+---------------------+------------+----------+----------+----------+
-; altera_reserved_tck ; altera_reserved_tck ; 8506       ; 0        ; 34       ; 0        ;
+; altera_reserved_tck ; altera_reserved_tck ; 8561       ; 0        ; 34       ; 0        ;
 ; CLOCK_50            ; altera_reserved_tck ; false path ; 0        ; 0        ; 0        ;
 ; altera_reserved_tck ; CLOCK_50            ; false path ; 0        ; 0        ; 0        ;
-; CLOCK_50            ; CLOCK_50            ; 7308108    ; 0        ; 0        ; 0        ;
+; CLOCK_50            ; CLOCK_50            ; 6845133    ; 0        ; 0        ; 0        ;
 +---------------------+---------------------+------------+----------+----------+----------+
 Entries labeled "false path" only account for clock-to-clock false paths and not path-based false paths. As a result, actual path counts may be lower than reported.
 
@@ -776,10 +776,10 @@ Entries labeled "false path" only account for clock-to-clock false paths and not
 +---------------------+---------------------+------------+----------+----------+----------+
 ; From Clock          ; To Clock            ; RR Paths   ; FR Paths ; RF Paths ; FF Paths ;
 +---------------------+---------------------+------------+----------+----------+----------+
-; altera_reserved_tck ; altera_reserved_tck ; 8506       ; 0        ; 34       ; 0        ;
+; altera_reserved_tck ; altera_reserved_tck ; 8561       ; 0        ; 34       ; 0        ;
 ; CLOCK_50            ; altera_reserved_tck ; false path ; 0        ; 0        ; 0        ;
 ; altera_reserved_tck ; CLOCK_50            ; false path ; 0        ; 0        ; 0        ;
-; CLOCK_50            ; CLOCK_50            ; 7308108    ; 0        ; 0        ; 0        ;
+; CLOCK_50            ; CLOCK_50            ; 6845133    ; 0        ; 0        ; 0        ;
 +---------------------+---------------------+------------+----------+----------+----------+
 Entries labeled "false path" only account for clock-to-clock false paths and not path-based false paths. As a result, actual path counts may be lower than reported.
 
@@ -884,7 +884,7 @@ No non-DPA dedicated SERDES Receiver circuitry present in device or used in desi
 Info: *******************************************************************
 Info: Running Quartus Prime Timing Analyzer
     Info: Version 20.1.1 Build 720 11/11/2020 Patches 1.02i SJ Lite Edition
-    Info: Processing started: Tue Oct 20 23:45:45 2026
+    Info: Processing started: Thu Oct 22 19:00:33 2026
 Info: Command: quartus_sta vjtag_demo_top -c vjtag_demo_top
 Info: qsta_default_script.tcl version: #1
 Warning (18236): Number of processors has not been specified which may cause overloading on shared machines.  Set the global assignment NUM_PARALLEL_PROCESSORS in your QSF to an appropriate value for best performance.
@@ -901,142 +901,142 @@ Info (332151): Clock uncertainty is not calculated until you update the timing n
 Info (332123): Deriving Clock Uncertainty. Please refer to report_sdc in the Timing Analyzer to see clock uncertainties.
 Info: Found TIMING_ANALYZER_REPORT_SCRIPT_INCLUDE_DEFAULT_ANALYSIS = ON
 Info: Analyzing Slow 1100mV 85C Model
-Info (332146): Worst-case setup slack is 8.984
+Info (332146): Worst-case setup slack is 7.533
     Info (332119):     Slack       End Point TNS Clock 
     Info (332119): ========= =================== =====================
-    Info (332119):     8.984               0.000 CLOCK_50 
-    Info (332119):    10.388               0.000 altera_reserved_tck 
-Info (332146): Worst-case hold slack is 0.338
+    Info (332119):     7.533               0.000 CLOCK_50 
+    Info (332119):    10.139               0.000 altera_reserved_tck 
+Info (332146): Worst-case hold slack is 0.354
     Info (332119):     Slack       End Point TNS Clock 
     Info (332119): ========= =================== =====================
-    Info (332119):     0.338               0.000 CLOCK_50 
-    Info (332119):     0.361               0.000 altera_reserved_tck 
-Info (332146): Worst-case recovery slack is 30.981
+    Info (332119):     0.354               0.000 CLOCK_50 
+    Info (332119):     0.362               0.000 altera_reserved_tck 
+Info (332146): Worst-case recovery slack is 31.461
     Info (332119):     Slack       End Point TNS Clock 
     Info (332119): ========= =================== =====================
-    Info (332119):    30.981               0.000 altera_reserved_tck 
-Info (332146): Worst-case removal slack is 1.225
+    Info (332119):    31.461               0.000 altera_reserved_tck 
+Info (332146): Worst-case removal slack is 0.856
     Info (332119):     Slack       End Point TNS Clock 
     Info (332119): ========= =================== =====================
-    Info (332119):     1.225               0.000 altera_reserved_tck 
-Info (332146): Worst-case minimum pulse width slack is 8.865
+    Info (332119):     0.856               0.000 altera_reserved_tck 
+Info (332146): Worst-case minimum pulse width slack is 8.866
     Info (332119):     Slack       End Point TNS Clock 
     Info (332119): ========= =================== =====================
-    Info (332119):     8.865               0.000 CLOCK_50 
-    Info (332119):    15.929               0.000 altera_reserved_tck 
+    Info (332119):     8.866               0.000 CLOCK_50 
+    Info (332119):    15.921               0.000 altera_reserved_tck 
 Info (332114): Report Metastability: Found 31 synchronizer chains.
     Info (332114): The design MTBF is not calculated because there are no specified synchronizers in the design.
     Info (332114): Number of Synchronizer Chains Found: 31
     Info (332114): Shortest Synchronizer Chain: 2 Registers
     Info (332114): Fraction of Chains for which MTBFs Could Not be Calculated: 1.000
-    Info (332114): Worst Case Available Settling Time: 33.071 ns
+    Info (332114): Worst Case Available Settling Time: 33.469 ns
     Info (332114): 
 Info: Analyzing Slow 1100mV 0C Model
 Info (334003): Started post-fitting delay annotation
 Info (334004): Delay annotation completed successfully
 Info (332123): Deriving Clock Uncertainty. Please refer to report_sdc in the Timing Analyzer to see clock uncertainties.
-Info (332146): Worst-case setup slack is 9.125
+Info (332146): Worst-case setup slack is 7.735
     Info (332119):     Slack       End Point TNS Clock 
     Info (332119): ========= =================== =====================
-    Info (332119):     9.125               0.000 CLOCK_50 
-    Info (332119):    10.594               0.000 altera_reserved_tck 
-Info (332146): Worst-case hold slack is 0.315
+    Info (332119):     7.735               0.000 CLOCK_50 
+    Info (332119):    10.351               0.000 altera_reserved_tck 
+Info (332146): Worst-case hold slack is 0.332
     Info (332119):     Slack       End Point TNS Clock 
     Info (332119): ========= =================== =====================
-    Info (332119):     0.315               0.000 CLOCK_50 
-    Info (332119):     0.381               0.000 altera_reserved_tck 
-Info (332146): Worst-case recovery slack is 31.091
+    Info (332119):     0.332               0.000 CLOCK_50 
+    Info (332119):     0.379               0.000 altera_reserved_tck 
+Info (332146): Worst-case recovery slack is 31.548
     Info (332119):     Slack       End Point TNS Clock 
     Info (332119): ========= =================== =====================
-    Info (332119):    31.091               0.000 altera_reserved_tck 
-Info (332146): Worst-case removal slack is 1.140
+    Info (332119):    31.548               0.000 altera_reserved_tck 
+Info (332146): Worst-case removal slack is 0.810
     Info (332119):     Slack       End Point TNS Clock 
     Info (332119): ========= =================== =====================
-    Info (332119):     1.140               0.000 altera_reserved_tck 
+    Info (332119):     0.810               0.000 altera_reserved_tck 
 Info (332146): Worst-case minimum pulse width slack is 8.898
     Info (332119):     Slack       End Point TNS Clock 
     Info (332119): ========= =================== =====================
     Info (332119):     8.898               0.000 CLOCK_50 
-    Info (332119):    15.945               0.000 altera_reserved_tck 
+    Info (332119):    15.944               0.000 altera_reserved_tck 
 Info (332114): Report Metastability: Found 31 synchronizer chains.
     Info (332114): The design MTBF is not calculated because there are no specified synchronizers in the design.
     Info (332114): Number of Synchronizer Chains Found: 31
     Info (332114): Shortest Synchronizer Chain: 2 Registers
     Info (332114): Fraction of Chains for which MTBFs Could Not be Calculated: 1.000
-    Info (332114): Worst Case Available Settling Time: 33.340 ns
+    Info (332114): Worst Case Available Settling Time: 33.641 ns
     Info (332114): 
 Info: Analyzing Fast 1100mV 85C Model
 Info (334003): Started post-fitting delay annotation
 Info (334004): Delay annotation completed successfully
 Info (332123): Deriving Clock Uncertainty. Please refer to report_sdc in the Timing Analyzer to see clock uncertainties.
-Info (332146): Worst-case setup slack is 12.881
+Info (332146): Worst-case setup slack is 12.247
     Info (332119):     Slack       End Point TNS Clock 
     Info (332119): ========= =================== =====================
-    Info (332119):    12.881               0.000 altera_reserved_tck 
-    Info (332119):    13.154               0.000 CLOCK_50 
-Info (332146): Worst-case hold slack is 0.178
+    Info (332119):    12.247               0.000 CLOCK_50 
+    Info (332119):    12.791               0.000 altera_reserved_tck 
+Info (332146): Worst-case hold slack is 0.177
     Info (332119):     Slack       End Point TNS Clock 
     Info (332119): ========= =================== =====================
-    Info (332119):     0.178               0.000 altera_reserved_tck 
-    Info (332119):     0.183               0.000 CLOCK_50 
-Info (332146): Worst-case recovery slack is 31.790
+    Info (332119):     0.177               0.000 altera_reserved_tck 
+    Info (332119):     0.181               0.000 CLOCK_50 
+Info (332146): Worst-case recovery slack is 32.159
     Info (332119):     Slack       End Point TNS Clock 
     Info (332119): ========= =================== =====================
-    Info (332119):    31.790               0.000 altera_reserved_tck 
-Info (332146): Worst-case removal slack is 0.669
+    Info (332119):    32.159               0.000 altera_reserved_tck 
+Info (332146): Worst-case removal slack is 0.476
     Info (332119):     Slack       End Point TNS Clock 
     Info (332119): ========= =================== =====================
-    Info (332119):     0.669               0.000 altera_reserved_tck 
+    Info (332119):     0.476               0.000 altera_reserved_tck 
 Info (332146): Worst-case minimum pulse width slack is 8.474
     Info (332119):     Slack       End Point TNS Clock 
     Info (332119): ========= =================== =====================
     Info (332119):     8.474               0.000 CLOCK_50 
-    Info (332119):    15.845               0.000 altera_reserved_tck 
+    Info (332119):    15.841               0.000 altera_reserved_tck 
 Info (332114): Report Metastability: Found 31 synchronizer chains.
     Info (332114): The design MTBF is not calculated because there are no specified synchronizers in the design.
     Info (332114): Number of Synchronizer Chains Found: 31
     Info (332114): Shortest Synchronizer Chain: 2 Registers
     Info (332114): Fraction of Chains for which MTBFs Could Not be Calculated: 1.000
-    Info (332114): Worst Case Available Settling Time: 35.631 ns
+    Info (332114): Worst Case Available Settling Time: 36.014 ns
     Info (332114): 
 Info: Analyzing Fast 1100mV 0C Model
 Info (332123): Deriving Clock Uncertainty. Please refer to report_sdc in the Timing Analyzer to see clock uncertainties.
-Info (332146): Worst-case setup slack is 13.357
+Info (332146): Worst-case setup slack is 13.015
     Info (332119):     Slack       End Point TNS Clock 
     Info (332119): ========= =================== =====================
-    Info (332119):    13.357               0.000 altera_reserved_tck 
-    Info (332119):    13.849               0.000 CLOCK_50 
-Info (332146): Worst-case hold slack is 0.168
+    Info (332119):    13.015               0.000 CLOCK_50 
+    Info (332119):    13.267               0.000 altera_reserved_tck 
+Info (332146): Worst-case hold slack is 0.170
     Info (332119):     Slack       End Point TNS Clock 
     Info (332119): ========= =================== =====================
-    Info (332119):     0.168               0.000 altera_reserved_tck 
-    Info (332119):     0.174               0.000 CLOCK_50 
-Info (332146): Worst-case recovery slack is 31.960
+    Info (332119):     0.170               0.000 altera_reserved_tck 
+    Info (332119):     0.172               0.000 CLOCK_50 
+Info (332146): Worst-case recovery slack is 32.277
     Info (332119):     Slack       End Point TNS Clock 
     Info (332119): ========= =================== =====================
-    Info (332119):    31.960               0.000 altera_reserved_tck 
-Info (332146): Worst-case removal slack is 0.599
+    Info (332119):    32.277               0.000 altera_reserved_tck 
+Info (332146): Worst-case removal slack is 0.429
     Info (332119):     Slack       End Point TNS Clock 
     Info (332119): ========= =================== =====================
-    Info (332119):     0.599               0.000 altera_reserved_tck 
+    Info (332119):     0.429               0.000 altera_reserved_tck 
 Info (332146): Worst-case minimum pulse width slack is 8.428
     Info (332119):     Slack       End Point TNS Clock 
     Info (332119): ========= =================== =====================
     Info (332119):     8.428               0.000 CLOCK_50 
-    Info (332119):    15.842               0.000 altera_reserved_tck 
+    Info (332119):    15.839               0.000 altera_reserved_tck 
 Info (332114): Report Metastability: Found 31 synchronizer chains.
     Info (332114): The design MTBF is not calculated because there are no specified synchronizers in the design.
     Info (332114): Number of Synchronizer Chains Found: 31
     Info (332114): Shortest Synchronizer Chain: 2 Registers
     Info (332114): Fraction of Chains for which MTBFs Could Not be Calculated: 1.000
-    Info (332114): Worst Case Available Settling Time: 36.084 ns
+    Info (332114): Worst Case Available Settling Time: 36.358 ns
     Info (332114): 
 Info (332102): Design is not fully constrained for setup requirements
 Info (332102): Design is not fully constrained for hold requirements
 Info: Quartus Prime Timing Analyzer was successful. 0 errors, 1 warning
-    Info: Peak virtual memory: 2102548 megabytes
-    Info: Processing ended: Tue Oct 20 23:45:51 2026
+    Info: Peak virtual memory: 2102550 megabytes
+    Info: Processing ended: Thu Oct 22 19:00:39 2026
     Info: Elapsed time: 00:00:06
-    Info: Total CPU time (on all processors): 00:00:13
+    Info: Total CPU time (on all processors): 00:00:14
 
 

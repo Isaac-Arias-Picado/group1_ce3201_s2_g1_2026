@@ -1,9 +1,13 @@
 import socket
 import argparse
 import os
-import readline
 import atexit
 import logging
+try:
+    import readline
+
+except ImportError:
+    import pyreadline3 as readline
 
 # Ancho fijo del bus vJTAG (coincide con vjtag_interface DW(32)).
 DATA_WIDTH = 32
@@ -18,7 +22,7 @@ STATUS_BUSY       = 0x1   # hay una transacción en vuelo
 STATUS_QUEUE_FULL = 0x2   # hay un comando en cola: no enviar otro
 STATUS_OVERRUN    = 0x4   # sticky: se perdieron comandos desde el reset
 
-HOST = '10.18.1.139'
+HOST = 'localhost'
 PORT = 2540
 SOCKET_TIMEOUT = 10.0
 HISTORY_FILE = os.path.expanduser("~/.jtag_fpga_history")

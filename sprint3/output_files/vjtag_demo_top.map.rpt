@@ -1,5 +1,5 @@
 Analysis & Synthesis report for vjtag_demo_top
-Tue Oct 20 23:42:56 2026
+Thu Oct 22 18:58:04 2026
 Quartus Prime Version 20.1.1 Build 720 11/11/2020 Patches 1.02i SJ Lite Edition
 
 
@@ -21,7 +21,7 @@ Quartus Prime Version 20.1.1 Build 720 11/11/2020 Patches 1.02i SJ Lite Edition
  13. Inverted Register Statistics
  14. Registers Packed Into Inferred Megafunctions
  15. Multiplexer Restructuring Statistics (Restructuring Performed)
- 16. Source assignments for ram_128kb:u_ram|altsyncram:mem_rtl_0|altsyncram_fdp1:auto_generated
+ 16. Source assignments for ram_128kb:u_ram|altsyncram:mem_rtl_0|altsyncram_agn1:auto_generated
  17. Parameter Settings for User Entity Instance: vjtag:u_vjtag|sld_virtual_jtag:virtual_jtag_0
  18. Parameter Settings for User Entity Instance: vjtag_interface:u_vjtag_interface
  19. Parameter Settings for User Entity Instance: vjtag_bus_bridge:u_bridge
@@ -102,7 +102,7 @@ https://fpgasoftware.intel.com/eula.
 +---------------------------------------------------------------------------------------------+
 ; Analysis & Synthesis Summary                                                                ;
 +---------------------------------+-----------------------------------------------------------+
-; Analysis & Synthesis Status     ; Successful - Tue Oct 20 23:42:56 2026                     ;
+; Analysis & Synthesis Status     ; Successful - Thu Oct 22 18:58:04 2026                     ;
 ; Quartus Prime Version           ; 20.1.1 Build 720 11/11/2020 Patches 1.02i SJ Lite Edition ;
 ; Revision Name                   ; vjtag_demo_top                                            ;
 ; Top-level Entity Name           ; top_level                                                 ;
@@ -229,7 +229,9 @@ https://fpgasoftware.intel.com/eula.
 ;     Processor 6            ;   0.0%      ;
 ;     Processor 7            ;   0.0%      ;
 ;     Processor 8            ;   0.0%      ;
-;     Processors 9-16        ;   0.0%      ;
+;     Processor 9            ;   0.0%      ;
+;     Processor 10           ;   0.0%      ;
+;     Processors 11-16       ;   0.0%      ;
 +----------------------------+-------------+
 
 
@@ -277,9 +279,10 @@ https://fpgasoftware.intel.com/eula.
 ; altrom.inc                                                         ; yes             ; Megafunction                                 ; c:/intelfpga_lite/20.1/quartus/libraries/megafunctions/altrom.inc                                              ;             ;
 ; altram.inc                                                         ; yes             ; Megafunction                                 ; c:/intelfpga_lite/20.1/quartus/libraries/megafunctions/altram.inc                                              ;             ;
 ; altdpram.inc                                                       ; yes             ; Megafunction                                 ; c:/intelfpga_lite/20.1/quartus/libraries/megafunctions/altdpram.inc                                            ;             ;
-; db/altsyncram_fdp1.tdf                                             ; yes             ; Auto-Generated Megafunction                  ; C:/group1_ce3201_s2_g1_2026/sprint3/quartus/db/altsyncram_fdp1.tdf                                             ;             ;
+; db/altsyncram_agn1.tdf                                             ; yes             ; Auto-Generated Megafunction                  ; C:/group1_ce3201_s2_g1_2026/sprint3/quartus/db/altsyncram_agn1.tdf                                             ;             ;
 ; db/decode_8la.tdf                                                  ; yes             ; Auto-Generated Megafunction                  ; C:/group1_ce3201_s2_g1_2026/sprint3/quartus/db/decode_8la.tdf                                                  ;             ;
 ; db/mux_5hb.tdf                                                     ; yes             ; Auto-Generated Megafunction                  ; C:/group1_ce3201_s2_g1_2026/sprint3/quartus/db/mux_5hb.tdf                                                     ;             ;
+; db/altsyncram_fdp1.tdf                                             ; yes             ; Auto-Generated Megafunction                  ; C:/group1_ce3201_s2_g1_2026/sprint3/quartus/db/altsyncram_fdp1.tdf                                             ;             ;
 +--------------------------------------------------------------------+-----------------+----------------------------------------------+----------------------------------------------------------------------------------------------------------------+-------------+
 
 
@@ -288,14 +291,14 @@ https://fpgasoftware.intel.com/eula.
 +---------------------------------------------+--------------+
 ; Resource                                    ; Usage        ;
 +---------------------------------------------+--------------+
-; Estimate of Logic utilization (ALMs needed) ; 1232         ;
+; Estimate of Logic utilization (ALMs needed) ; 1244         ;
 ;                                             ;              ;
-; Combinational ALUT usage for logic          ; 1147         ;
-;     -- 7 input functions                    ; 15           ;
-;     -- 6 input functions                    ; 526          ;
-;     -- 5 input functions                    ; 185          ;
-;     -- 4 input functions                    ; 123          ;
-;     -- <=3 input functions                  ; 298          ;
+; Combinational ALUT usage for logic          ; 1150         ;
+;     -- 7 input functions                    ; 35           ;
+;     -- 6 input functions                    ; 535          ;
+;     -- 5 input functions                    ; 159          ;
+;     -- 4 input functions                    ; 118          ;
+;     -- <=3 input functions                  ; 303          ;
 ;                                             ;              ;
 ; Dedicated logic registers                   ; 1751         ;
 ;                                             ;              ;
@@ -307,8 +310,8 @@ https://fpgasoftware.intel.com/eula.
 ;                                             ;              ;
 ; Maximum fan-out node                        ; KEY[0]~input ;
 ; Maximum fan-out                             ; 1609         ;
-; Total fan-out                               ; 14711        ;
-; Average fan-out                             ; 4.64         ;
+; Total fan-out                               ; 14764        ;
+; Average fan-out                             ; 4.65         ;
 +---------------------------------------------+--------------+
 
 
@@ -317,7 +320,7 @@ https://fpgasoftware.intel.com/eula.
 +-----------------------------------------------------------------------------------------------------------------------------------------+---------------------+---------------------------+-------------------+------------+------+--------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------------+--------------+
 ; Compilation Hierarchy Node                                                                                                              ; Combinational ALUTs ; Dedicated Logic Registers ; Block Memory Bits ; DSP Blocks ; Pins ; Virtual Pins ; Full Hierarchy Name                                                                                                                                                                                                                                                                                                                                   ; Entity Name                       ; Library Name ;
 +-----------------------------------------------------------------------------------------------------------------------------------------+---------------------+---------------------------+-------------------+------------+------+--------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------------+--------------+
-; |top_level                                                                                                                              ; 1147 (2)            ; 1751 (0)                  ; 1048576           ; 0          ; 67   ; 0            ; |top_level                                                                                                                                                                                                                                                                                                                                            ; top_level                         ; work         ;
+; |top_level                                                                                                                              ; 1150 (2)            ; 1751 (0)                  ; 1048576           ; 0          ; 67   ; 0            ; |top_level                                                                                                                                                                                                                                                                                                                                            ; top_level                         ; work         ;
 ;    |alu:u_alu|                                                                                                                          ; 33 (33)             ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|alu:u_alu                                                                                                                                                                                                                                                                                                                                  ; alu                               ; work         ;
 ;    |bcd2seven_seg_decoder:u_h0|                                                                                                         ; 7 (7)               ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|bcd2seven_seg_decoder:u_h0                                                                                                                                                                                                                                                                                                                 ; bcd2seven_seg_decoder             ; work         ;
 ;    |bcd2seven_seg_decoder:u_h1|                                                                                                         ; 7 (7)               ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|bcd2seven_seg_decoder:u_h1                                                                                                                                                                                                                                                                                                                 ; bcd2seven_seg_decoder             ; work         ;
@@ -325,18 +328,18 @@ https://fpgasoftware.intel.com/eula.
 ;    |bcd2seven_seg_decoder:u_h3|                                                                                                         ; 7 (7)               ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|bcd2seven_seg_decoder:u_h3                                                                                                                                                                                                                                                                                                                 ; bcd2seven_seg_decoder             ; work         ;
 ;    |bcd2seven_seg_decoder:u_h4|                                                                                                         ; 7 (7)               ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|bcd2seven_seg_decoder:u_h4                                                                                                                                                                                                                                                                                                                 ; bcd2seven_seg_decoder             ; work         ;
 ;    |bcd2seven_seg_decoder:u_h5|                                                                                                         ; 7 (7)               ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|bcd2seven_seg_decoder:u_h5                                                                                                                                                                                                                                                                                                                 ; bcd2seven_seg_decoder             ; work         ;
-;    |bus_arbiter:u_arbiter|                                                                                                              ; 66 (66)             ; 1 (1)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|bus_arbiter:u_arbiter                                                                                                                                                                                                                                                                                                                      ; bus_arbiter                       ; work         ;
-;    |control_regs:u_ctrl|                                                                                                                ; 11 (11)             ; 66 (66)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|control_regs:u_ctrl                                                                                                                                                                                                                                                                                                                        ; control_regs                      ; work         ;
+;    |bus_arbiter:u_arbiter|                                                                                                              ; 67 (67)             ; 1 (1)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|bus_arbiter:u_arbiter                                                                                                                                                                                                                                                                                                                      ; bus_arbiter                       ; work         ;
+;    |control_regs:u_ctrl|                                                                                                                ; 14 (14)             ; 66 (66)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|control_regs:u_ctrl                                                                                                                                                                                                                                                                                                                        ; control_regs                      ; work         ;
 ;    |custom_logic:u_custom|                                                                                                              ; 137 (137)           ; 118 (118)                 ; 0                 ; 0          ; 0    ; 0            ; |top_level|custom_logic:u_custom                                                                                                                                                                                                                                                                                                                      ; custom_logic                      ; work         ;
-;    |hw_timer:u_timer|                                                                                                                   ; 55 (55)             ; 33 (33)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|hw_timer:u_timer                                                                                                                                                                                                                                                                                                                           ; hw_timer                          ; work         ;
+;    |hw_timer:u_timer|                                                                                                                   ; 54 (54)             ; 33 (33)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|hw_timer:u_timer                                                                                                                                                                                                                                                                                                                           ; hw_timer                          ; work         ;
 ;    |led_hex_driver:u_ledhex|                                                                                                            ; 2 (2)               ; 34 (34)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|led_hex_driver:u_ledhex                                                                                                                                                                                                                                                                                                                    ; led_hex_driver                    ; work         ;
-;    |mmio_router:u_router|                                                                                                               ; 477 (477)           ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|mmio_router:u_router                                                                                                                                                                                                                                                                                                                       ; mmio_router                       ; work         ;
-;    |ram_128kb:u_ram|                                                                                                                    ; 38 (2)              ; 3 (1)                     ; 1048576           ; 0          ; 0    ; 0            ; |top_level|ram_128kb:u_ram                                                                                                                                                                                                                                                                                                                            ; ram_128kb                         ; work         ;
+;    |mmio_router:u_router|                                                                                                               ; 489 (489)           ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|mmio_router:u_router                                                                                                                                                                                                                                                                                                                       ; mmio_router                       ; work         ;
+;    |ram_128kb:u_ram|                                                                                                                    ; 37 (1)              ; 3 (1)                     ; 1048576           ; 0          ; 0    ; 0            ; |top_level|ram_128kb:u_ram                                                                                                                                                                                                                                                                                                                            ; ram_128kb                         ; work         ;
 ;       |altsyncram:mem_rtl_0|                                                                                                            ; 36 (0)              ; 2 (0)                     ; 1048576           ; 0          ; 0    ; 0            ; |top_level|ram_128kb:u_ram|altsyncram:mem_rtl_0                                                                                                                                                                                                                                                                                                       ; altsyncram                        ; work         ;
-;          |altsyncram_fdp1:auto_generated|                                                                                               ; 36 (0)              ; 2 (2)                     ; 1048576           ; 0          ; 0    ; 0            ; |top_level|ram_128kb:u_ram|altsyncram:mem_rtl_0|altsyncram_fdp1:auto_generated                                                                                                                                                                                                                                                                        ; altsyncram_fdp1                   ; work         ;
-;             |decode_8la:decode2|                                                                                                        ; 4 (4)               ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|ram_128kb:u_ram|altsyncram:mem_rtl_0|altsyncram_fdp1:auto_generated|decode_8la:decode2                                                                                                                                                                                                                                                     ; decode_8la                        ; work         ;
-;             |mux_5hb:mux3|                                                                                                              ; 32 (32)             ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|ram_128kb:u_ram|altsyncram:mem_rtl_0|altsyncram_fdp1:auto_generated|mux_5hb:mux3                                                                                                                                                                                                                                                           ; mux_5hb                           ; work         ;
-;    |regfile_32:u_regfile|                                                                                                               ; 152 (152)           ; 992 (0)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|regfile_32:u_regfile                                                                                                                                                                                                                                                                                                                       ; regfile_32                        ; work         ;
+;          |altsyncram_agn1:auto_generated|                                                                                               ; 36 (0)              ; 2 (2)                     ; 1048576           ; 0          ; 0    ; 0            ; |top_level|ram_128kb:u_ram|altsyncram:mem_rtl_0|altsyncram_agn1:auto_generated                                                                                                                                                                                                                                                                        ; altsyncram_agn1                   ; work         ;
+;             |decode_8la:decode2|                                                                                                        ; 4 (4)               ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|ram_128kb:u_ram|altsyncram:mem_rtl_0|altsyncram_agn1:auto_generated|decode_8la:decode2                                                                                                                                                                                                                                                     ; decode_8la                        ; work         ;
+;             |mux_5hb:mux3|                                                                                                              ; 32 (32)             ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|ram_128kb:u_ram|altsyncram:mem_rtl_0|altsyncram_agn1:auto_generated|mux_5hb:mux3                                                                                                                                                                                                                                                           ; mux_5hb                           ; work         ;
+;    |regfile_32:u_regfile|                                                                                                               ; 141 (141)           ; 992 (0)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|regfile_32:u_regfile                                                                                                                                                                                                                                                                                                                       ; regfile_32                        ; work         ;
 ;       |register_nb:g_reg[10].u_reg|                                                                                                     ; 0 (0)               ; 32 (32)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|regfile_32:u_regfile|register_nb:g_reg[10].u_reg                                                                                                                                                                                                                                                                                           ; register_nb                       ; work         ;
 ;       |register_nb:g_reg[11].u_reg|                                                                                                     ; 0 (0)               ; 32 (32)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|regfile_32:u_regfile|register_nb:g_reg[11].u_reg                                                                                                                                                                                                                                                                                           ; register_nb                       ; work         ;
 ;       |register_nb:g_reg[12].u_reg|                                                                                                     ; 0 (0)               ; 32 (32)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|regfile_32:u_regfile|register_nb:g_reg[12].u_reg                                                                                                                                                                                                                                                                                           ; register_nb                       ; work         ;
@@ -385,13 +388,13 @@ https://fpgasoftware.intel.com/eula.
 Note: For table entries with two numbers listed, the numbers in parentheses indicate the number of resources of the given type used by the specific entity alone. The numbers listed outside of parentheses indicate the total resources of the given type used by the specific entity and all of its sub-entities in the hierarchy.
 
 
-+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-; Analysis & Synthesis RAM Summary                                                                                                                                                            ;
-+--------------------------------------------------------------------------------+------------+------------------+--------------+--------------+--------------+--------------+---------+------+
-; Name                                                                           ; Type       ; Mode             ; Port A Depth ; Port A Width ; Port B Depth ; Port B Width ; Size    ; MIF  ;
-+--------------------------------------------------------------------------------+------------+------------------+--------------+--------------+--------------+--------------+---------+------+
-; ram_128kb:u_ram|altsyncram:mem_rtl_0|altsyncram_fdp1:auto_generated|ALTSYNCRAM ; M10K block ; Simple Dual Port ; 32768        ; 32           ; 32768        ; 32           ; 1048576 ; None ;
-+--------------------------------------------------------------------------------+------------+------------------+--------------+--------------+--------------+--------------+---------+------+
++---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; Analysis & Synthesis RAM Summary                                                                                                                                                      ;
++--------------------------------------------------------------------------------+------+------------------+--------------+--------------+--------------+--------------+---------+------+
+; Name                                                                           ; Type ; Mode             ; Port A Depth ; Port A Width ; Port B Depth ; Port B Width ; Size    ; MIF  ;
++--------------------------------------------------------------------------------+------+------------------+--------------+--------------+--------------+--------------+---------+------+
+; ram_128kb:u_ram|altsyncram:mem_rtl_0|altsyncram_agn1:auto_generated|ALTSYNCRAM ; AUTO ; Simple Dual Port ; 32768        ; 32           ; 32768        ; 32           ; 1048576 ; None ;
++--------------------------------------------------------------------------------+------+------------------+--------------+--------------+--------------+--------------+---------+------+
 
 
 +-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
@@ -466,13 +469,14 @@ Encoding Type:  One-Hot
 +---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------+
 
 
-+-------------------------------------------------------------------+
-; Registers Packed Into Inferred Megafunctions                      ;
-+--------------------------------+---------------------------+------+
-; Register Name                  ; Megafunction              ; Type ;
-+--------------------------------+---------------------------+------+
-; ram_128kb:u_ram|a_rdata[0..31] ; ram_128kb:u_ram|mem_rtl_0 ; RAM  ;
-+--------------------------------+---------------------------+------+
++-------------------------------------------------------------------------+
+; Registers Packed Into Inferred Megafunctions                            ;
++--------------------------------------+---------------------------+------+
+; Register Name                        ; Megafunction              ; Type ;
++--------------------------------------+---------------------------+------+
+; ram_128kb:u_ram|a_rdata[0..31]       ; ram_128kb:u_ram|mem_rtl_0 ; RAM  ;
+; ram_128kb:u_ram|mem[0..32767][0..31] ; ram_128kb:u_ram|mem_rtl_0 ; RAM  ;
++--------------------------------------+---------------------------+------+
 
 
 +--------------------------------------------------------------------------------------------------------------------------------------------------------------------+
@@ -488,13 +492,15 @@ Encoding Type:  One-Hot
 ; 3:1                ; 31 bits   ; 62 LEs        ; 62 LEs               ; 0 LEs                  ; No         ; |top_level|bus_arbiter:u_arbiter|bus_addr[20]        ;
 ; 5:1                ; 2 bits    ; 6 LEs         ; 6 LEs                ; 0 LEs                  ; No         ; |top_level|mmio_router:u_router|target.T_CTRL        ;
 ; 5:1                ; 14 bits   ; 42 LEs        ; 42 LEs               ; 0 LEs                  ; No         ; |top_level|regfile_32:u_regfile|write_data[0]        ;
-; 40:1               ; 29 bits   ; 754 LEs       ; 754 LEs              ; 0 LEs                  ; No         ; |top_level|mmio_router:u_router|Selector15           ;
-; 40:1               ; 3 bits    ; 78 LEs        ; 78 LEs               ; 0 LEs                  ; No         ; |top_level|mmio_router:u_router|Selector31           ;
+; 40:1               ; 8 bits    ; 208 LEs       ; 208 LEs              ; 0 LEs                  ; No         ; |top_level|mmio_router:u_router|Selector1            ;
+; 40:1               ; 14 bits   ; 364 LEs       ; 364 LEs              ; 0 LEs                  ; No         ; |top_level|mmio_router:u_router|Selector14           ;
+; 40:1               ; 7 bits    ; 182 LEs       ; 182 LEs              ; 0 LEs                  ; No         ; |top_level|mmio_router:u_router|Selector29           ;
+; 40:1               ; 3 bits    ; 78 LEs        ; 78 LEs               ; 0 LEs                  ; No         ; |top_level|mmio_router:u_router|Selector32           ;
 +--------------------+-----------+---------------+----------------------+------------------------+------------+------------------------------------------------------+
 
 
 +--------------------------------------------------------------------------------------------+
-; Source assignments for ram_128kb:u_ram|altsyncram:mem_rtl_0|altsyncram_fdp1:auto_generated ;
+; Source assignments for ram_128kb:u_ram|altsyncram:mem_rtl_0|altsyncram_agn1:auto_generated ;
 +---------------------------------+--------------------+------+------------------------------+
 ; Assignment                      ; Value              ; From ; To                           ;
 +---------------------------------+--------------------+------+------------------------------+
@@ -964,7 +970,7 @@ Note: In order to hide this table in the UI and the text report file, please set
 ; BYTEENA_ACLR_B                     ; NONE                 ; Untyped                   ;
 ; WIDTH_BYTEENA_A                    ; 1                    ; Untyped                   ;
 ; WIDTH_BYTEENA_B                    ; 1                    ; Untyped                   ;
-; RAM_BLOCK_TYPE                     ; M10K                 ; Untyped                   ;
+; RAM_BLOCK_TYPE                     ; AUTO                 ; Untyped                   ;
 ; BYTE_SIZE                          ; 8                    ; Untyped                   ;
 ; READ_DURING_WRITE_MODE_MIXED_PORTS ; OLD_DATA             ; Untyped                   ;
 ; READ_DURING_WRITE_MODE_PORT_A      ; NEW_DATA_NO_NBE_READ ; Untyped                   ;
@@ -982,7 +988,7 @@ Note: In order to hide this table in the UI and the text report file, please set
 ; ECC_PIPELINE_STAGE_ENABLED         ; FALSE                ; Untyped                   ;
 ; WIDTH_ECCSTATUS                    ; 3                    ; Untyped                   ;
 ; DEVICE_FAMILY                      ; Cyclone V            ; Untyped                   ;
-; CBXI_PARAMETER                     ; altsyncram_fdp1      ; Untyped                   ;
+; CBXI_PARAMETER                     ; altsyncram_agn1      ; Untyped                   ;
 +------------------------------------+----------------------+---------------------------+
 Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
 
@@ -1002,7 +1008,7 @@ Note: In order to hide this table in the UI and the text report file, please set
 ;     -- NUMWORDS_B                         ; 32768                                ;
 ;     -- ADDRESS_REG_B                      ; CLOCK0                               ;
 ;     -- OUTDATA_REG_B                      ; UNREGISTERED                         ;
-;     -- RAM_BLOCK_TYPE                     ; M10K                                 ;
+;     -- RAM_BLOCK_TYPE                     ; AUTO                                 ;
 ;     -- READ_DURING_WRITE_MODE_MIXED_PORTS ; OLD_DATA                             ;
 +-------------------------------------------+--------------------------------------+
 
@@ -1118,28 +1124,28 @@ Note: In order to hide this table in the UI and the text report file, please set
 ;     ENA CLR SCLR SLD  ; 29                          ;
 ;     ENA CLR SLD       ; 63                          ;
 ;     plain             ; 2                           ;
-; arriav_lcell_comb     ; 1059                        ;
+; arriav_lcell_comb     ; 1062                        ;
 ;     arith             ; 165                         ;
 ;         0 data inputs ; 1                           ;
 ;         1 data inputs ; 74                          ;
 ;         2 data inputs ; 28                          ;
 ;         4 data inputs ; 31                          ;
 ;         5 data inputs ; 31                          ;
-;     extend            ; 15                          ;
-;         7 data inputs ; 15                          ;
-;     normal            ; 879                         ;
+;     extend            ; 35                          ;
+;         7 data inputs ; 35                          ;
+;     normal            ; 862                         ;
 ;         0 data inputs ; 1                           ;
 ;         1 data inputs ; 7                           ;
-;         2 data inputs ; 54                          ;
-;         3 data inputs ; 96                          ;
-;         4 data inputs ; 79                          ;
-;         5 data inputs ; 130                         ;
-;         6 data inputs ; 512                         ;
+;         2 data inputs ; 60                          ;
+;         3 data inputs ; 95                          ;
+;         4 data inputs ; 74                          ;
+;         5 data inputs ; 104                         ;
+;         6 data inputs ; 521                         ;
 ; boundary_port         ; 94                          ;
 ; stratixv_ram_block    ; 128                         ;
 ;                       ;                             ;
-; Max LUT depth         ; 9.70                        ;
-; Average LUT depth     ; 4.27                        ;
+; Max LUT depth         ; 8.90                        ;
+; Average LUT depth     ; 4.41                        ;
 +-----------------------+-----------------------------+
 
 
@@ -1148,7 +1154,7 @@ Note: In order to hide this table in the UI and the text report file, please set
 +----------------+--------------+
 ; Partition Name ; Elapsed Time ;
 +----------------+--------------+
-; Top            ; 00:00:02     ;
+; Top            ; 00:02:30     ;
 +----------------+--------------+
 
 
@@ -1158,7 +1164,7 @@ Note: In order to hide this table in the UI and the text report file, please set
 Info: *******************************************************************
 Info: Running Quartus Prime Analysis & Synthesis
     Info: Version 20.1.1 Build 720 11/11/2020 Patches 1.02i SJ Lite Edition
-    Info: Processing started: Tue Oct 20 23:42:37 2026
+    Info: Processing started: Thu Oct 22 18:50:22 2026
 Info: Command: quartus_map --read_settings_files=on --write_settings_files=off vjtag_demo_top -c vjtag_demo_top
 Warning (18236): Number of processors has not been specified which may cause overloading on shared machines.  Set the global assignment NUM_PARALLEL_PROCESSORS in your QSF to an appropriate value for best performance.
 Info (20030): Parallel compilation is enabled and will use 16 of the 20 processors detected
@@ -1215,6 +1221,7 @@ Info (12128): Elaborating entity "vjtag_bus_bridge" for hierarchy "vjtag_bus_bri
 Info (12128): Elaborating entity "bus_arbiter" for hierarchy "bus_arbiter:u_arbiter" File: C:/group1_ce3201_s2_g1_2026/sprint3/src/top_level.sv Line: 102
 Info (12128): Elaborating entity "mmio_router" for hierarchy "mmio_router:u_router" File: C:/group1_ce3201_s2_g1_2026/sprint3/src/top_level.sv Line: 127
 Info (12128): Elaborating entity "ram_128kb" for hierarchy "ram_128kb:u_ram" File: C:/group1_ce3201_s2_g1_2026/sprint3/src/top_level.sv Line: 139
+Warning (10999): Verilog HDL warning at ram_128kb.sv(25): can't infer memory for variable 'mem' with attribute '"M10K"'. File: C:/group1_ce3201_s2_g1_2026/sprint3/src/ram_128kb.sv Line: 25
 Info (12128): Elaborating entity "regfile_32" for hierarchy "regfile_32:u_regfile" File: C:/group1_ce3201_s2_g1_2026/sprint3/src/top_level.sv Line: 152
 Info (12128): Elaborating entity "register_nb" for hierarchy "regfile_32:u_regfile|register_nb:g_reg[1].u_reg" File: C:/group1_ce3201_s2_g1_2026/sprint3/src/regfile_32.sv Line: 74
 Info (12128): Elaborating entity "control_regs" for hierarchy "control_regs:u_ctrl" File: C:/group1_ce3201_s2_g1_2026/sprint3/src/top_level.sv Line: 165
@@ -1227,7 +1234,7 @@ Info (10264): Verilog HDL Case Statement information at custom_logic.sv(91): all
 Info (10264): Verilog HDL Case Statement information at custom_logic.sv(113): all case item expressions in this case statement are onehot File: C:/group1_ce3201_s2_g1_2026/sprint3/src/custom_logic.sv Line: 113
 Info (10264): Verilog HDL Case Statement information at custom_logic.sv(220): all case item expressions in this case statement are onehot File: C:/group1_ce3201_s2_g1_2026/sprint3/src/custom_logic.sv Line: 220
 Info (11170): Starting IP generation for the debug fabric: alt_sld_fab.
-Info (11172): 2026.10.20.23:42:45 Progress: Loading sldf40996c6/alt_sld_fab_wrapper_hw.tcl
+Info (11172): 2026.10.22.18:54:54 Progress: Loading sldf40996c6/alt_sld_fab_wrapper_hw.tcl
 Info (11172): Alt_sld_fab.alt_sld_fab: SLD fabric agents which did not specify prefer_host were connected to JTAG
 Info (11172): Alt_sld_fab: Generating alt_sld_fab "alt_sld_fab" for QUARTUS_SYNTH
 Info (11172): Alt_sld_fab: "alt_sld_fab" instantiated alt_sld_fab "alt_sld_fab"
@@ -1250,8 +1257,6 @@ Info (12021): Found 2 design units, including 1 entities, in source file db/ip/s
     Info (12023): Found entity 1: alt_sld_fab_alt_sld_fab_sldfabric File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/db/ip/sldf40996c6/submodules/alt_sld_fab_alt_sld_fab_sldfabric.vhd Line: 11
 Info (12021): Found 1 design units, including 1 entities, in source file db/ip/sldf40996c6/submodules/alt_sld_fab_alt_sld_fab_splitter.sv
     Info (12023): Found entity 1: alt_sld_fab_alt_sld_fab_splitter File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/db/ip/sldf40996c6/submodules/alt_sld_fab_alt_sld_fab_splitter.sv Line: 3
-Info (276014): Found 1 instances of uninferred RAM logic
-    Info (276007): RAM logic "ram_128kb:u_ram|mem" is uninferred due to asynchronous read logic File: C:/group1_ce3201_s2_g1_2026/sprint3/src/ram_128kb.sv Line: 25
 Info (19000): Inferred 1 megafunctions from design logic
     Info (276029): Inferred altsyncram megafunction from the following design logic: "ram_128kb:u_ram|mem_rtl_0" 
         Info (286033): Parameter OPERATION_MODE set to DUAL_PORT
@@ -1268,7 +1273,6 @@ Info (19000): Inferred 1 megafunctions from design logic
         Info (286033): Parameter ADDRESS_REG_B set to CLOCK0
         Info (286033): Parameter INDATA_ACLR_A set to NONE
         Info (286033): Parameter WRCONTROL_ACLR_A set to NONE
-        Info (286033): Parameter RAM_BLOCK_TYPE set to M10K
         Info (286033): Parameter READ_DURING_WRITE_MODE_MIXED_PORTS set to OLD_DATA
 Info (12130): Elaborated megafunction instantiation "ram_128kb:u_ram|altsyncram:mem_rtl_0"
 Info (12133): Instantiated megafunction "ram_128kb:u_ram|altsyncram:mem_rtl_0" with the following parameter:
@@ -1286,10 +1290,9 @@ Info (12133): Instantiated megafunction "ram_128kb:u_ram|altsyncram:mem_rtl_0" w
     Info (12134): Parameter "ADDRESS_REG_B" = "CLOCK0"
     Info (12134): Parameter "INDATA_ACLR_A" = "NONE"
     Info (12134): Parameter "WRCONTROL_ACLR_A" = "NONE"
-    Info (12134): Parameter "RAM_BLOCK_TYPE" = "M10K"
     Info (12134): Parameter "READ_DURING_WRITE_MODE_MIXED_PORTS" = "OLD_DATA"
-Info (12021): Found 1 design units, including 1 entities, in source file db/altsyncram_fdp1.tdf
-    Info (12023): Found entity 1: altsyncram_fdp1 File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/db/altsyncram_fdp1.tdf Line: 32
+Info (12021): Found 1 design units, including 1 entities, in source file db/altsyncram_agn1.tdf
+    Info (12023): Found entity 1: altsyncram_agn1 File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/db/altsyncram_agn1.tdf Line: 32
 Info (12021): Found 1 design units, including 1 entities, in source file db/decode_8la.tdf
     Info (12023): Found entity 1: decode_8la File: C:/group1_ce3201_s2_g1_2026/sprint3/quartus/db/decode_8la.tdf Line: 23
 Info (12021): Found 1 design units, including 1 entities, in source file db/mux_5hb.tdf
@@ -1313,15 +1316,15 @@ Warning (21074): Design contains 13 input pin(s) that do not drive logic
     Warning (15610): No output dependent on input pin "SW[7]" File: C:/group1_ce3201_s2_g1_2026/sprint3/src/top_level.sv Line: 6
     Warning (15610): No output dependent on input pin "SW[8]" File: C:/group1_ce3201_s2_g1_2026/sprint3/src/top_level.sv Line: 6
     Warning (15610): No output dependent on input pin "SW[9]" File: C:/group1_ce3201_s2_g1_2026/sprint3/src/top_level.sv Line: 6
-Info (21057): Implemented 2922 device resources after synthesis - the final resource count might be different
+Info (21057): Implemented 2925 device resources after synthesis - the final resource count might be different
     Info (21058): Implemented 18 input pins
     Info (21059): Implemented 53 output pins
-    Info (21061): Implemented 2722 logic cells
+    Info (21061): Implemented 2725 logic cells
     Info (21064): Implemented 128 RAM segments
-Info: Quartus Prime Analysis & Synthesis was successful. 0 errors, 16 warnings
-    Info: Peak virtual memory: 2102191 megabytes
-    Info: Processing ended: Tue Oct 20 23:42:56 2026
-    Info: Elapsed time: 00:00:19
-    Info: Total CPU time (on all processors): 00:00:32
+Info: Quartus Prime Analysis & Synthesis was successful. 0 errors, 17 warnings
+    Info: Peak virtual memory: 2111470 megabytes
+    Info: Processing ended: Thu Oct 22 18:58:04 2026
+    Info: Elapsed time: 00:07:42
+    Info: Total CPU time (on all processors): 00:07:42
 
 

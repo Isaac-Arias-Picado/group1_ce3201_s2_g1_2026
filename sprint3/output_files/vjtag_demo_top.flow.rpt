@@ -1,5 +1,5 @@
 Flow report for vjtag_demo_top
-Tue Oct 20 23:45:51 2026
+Thu Oct 22 19:00:39 2026
 Quartus Prime Version 20.1.1 Build 720 11/11/2020 Patches 1.02i SJ Lite Edition
 
 
@@ -41,15 +41,15 @@ https://fpgasoftware.intel.com/eula.
 +---------------------------------------------------------------------------------------------+
 ; Flow Summary                                                                                ;
 +---------------------------------+-----------------------------------------------------------+
-; Flow Status                     ; Successful - Tue Oct 20 23:45:44 2026                     ;
+; Flow Status                     ; Successful - Thu Oct 22 19:00:32 2026                     ;
 ; Quartus Prime Version           ; 20.1.1 Build 720 11/11/2020 Patches 1.02i SJ Lite Edition ;
 ; Revision Name                   ; vjtag_demo_top                                            ;
 ; Top-level Entity Name           ; top_level                                                 ;
 ; Family                          ; Cyclone V                                                 ;
 ; Device                          ; 5CSXFC6D6F31C6                                            ;
 ; Timing Models                   ; Final                                                     ;
-; Logic utilization (in ALMs)     ; 1,020 / 41,910 ( 2 % )                                    ;
-; Total registers                 ; 1797                                                      ;
+; Logic utilization (in ALMs)     ; 1,024 / 41,910 ( 2 % )                                    ;
+; Total registers                 ; 1796                                                      ;
 ; Total pins                      ; 67 / 499 ( 13 % )                                         ;
 ; Total virtual pins              ; 0                                                         ;
 ; Total block memory bits         ; 1,048,576 / 5,662,720 ( 19 % )                            ;
@@ -68,7 +68,7 @@ https://fpgasoftware.intel.com/eula.
 +-------------------+---------------------+
 ; Option            ; Setting             ;
 +-------------------+---------------------+
-; Start date & time ; 10/20/2026 23:42:37 ;
+; Start date & time ; 10/22/2026 18:50:22 ;
 ; Main task         ; Compilation         ;
 ; Revision Name     ; vjtag_demo_top      ;
 +-------------------+---------------------+
@@ -79,7 +79,8 @@ https://fpgasoftware.intel.com/eula.
 +-------------------------------------+---------------------------------------------------------+----------------+-------------+------------+
 ; Assignment Name                     ; Value                                                   ; Default Value  ; Entity Name ; Section Id ;
 +-------------------------------------+---------------------------------------------------------+----------------+-------------+------------+
-; COMPILER_SIGNATURE_ID               ; 91761179252.179256135713056                             ; --             ; --          ; --         ;
+; COMPILER_SIGNATURE_ID               ; 91768199513.179271662217788                             ; --             ; --          ; --         ;
+; ENABLE_SIGNALTAP                    ; On                                                      ; --             ; --          ; --         ;
 ; MAX_CORE_JUNCTION_TEMP              ; 85                                                      ; --             ; --          ; --         ;
 ; MIN_CORE_JUNCTION_TEMP              ; 0                                                       ; --             ; --          ; --         ;
 ; MISC_FILE                           ; vjtag/synthesis/../vjtag.cmp                            ; --             ; --          ; --         ;
@@ -96,6 +97,7 @@ https://fpgasoftware.intel.com/eula.
 ; SOPCINFO_FILE                       ; vjtag/synthesis/../../vjtag.sopcinfo                    ; --             ; --          ; --         ;
 ; SYNTHESIS_ONLY_QIP                  ; On                                                      ; --             ; --          ; --         ;
 ; TOP_LEVEL_ENTITY                    ; top_level                                               ; vjtag_demo_top ; --          ; --         ;
+; USE_SIGNALTAP_FILE                  ; ../output_files/stp1.stp                                ; --             ; --          ; --         ;
 +-------------------------------------+---------------------------------------------------------+----------------+-------------+------------+
 
 
@@ -104,11 +106,11 @@ https://fpgasoftware.intel.com/eula.
 +----------------------+--------------+-------------------------+---------------------+------------------------------------+
 ; Module Name          ; Elapsed Time ; Average Processors Used ; Peak Virtual Memory ; Total CPU Time (on all processors) ;
 +----------------------+--------------+-------------------------+---------------------+------------------------------------+
-; Analysis & Synthesis ; 00:00:18     ; 1.0                     ; 2102191 MB          ; 00:00:31                           ;
-; Fitter               ; 00:02:40     ; 1.1                     ; 2105060 MB          ; 00:18:04                           ;
-; Assembler            ; 00:00:05     ; 1.0                     ; 2102042 MB          ; 00:00:05                           ;
-; Timing Analyzer      ; 00:00:06     ; 3.0                     ; 2102548 MB          ; 00:00:13                           ;
-; Total                ; 00:03:09     ; --                      ; --                  ; 00:18:53                           ;
+; Analysis & Synthesis ; 00:07:37     ; 1.0                     ; 2111470 MB          ; 00:07:38                           ;
+; Fitter               ; 00:02:17     ; 1.1                     ; 2105063 MB          ; 00:17:21                           ;
+; Assembler            ; 00:00:08     ; 1.0                     ; 2102045 MB          ; 00:00:06                           ;
+; Timing Analyzer      ; 00:00:06     ; 2.7                     ; 2102550 MB          ; 00:00:14                           ;
+; Total                ; 00:10:08     ; --                      ; --                  ; 00:25:19                           ;
 +----------------------+--------------+-------------------------+---------------------+------------------------------------+
 
 
