@@ -15,12 +15,12 @@ module tb_top_level_16k;
     int errors;
     int tests_run;
     int fd;
-    
+
     // Variable global estática para el force
     integer i;
 
-    localparam int IN_BASE_WORD  = 0;       
-    localparam int OUT_BASE_WORD = 16384;   
+    localparam int IN_BASE_WORD  = 0;
+    localparam int OUT_BASE_WORD = 16384;
     localparam int TOTAL_PIXELS  = 16384;
 
     top_level u_top (
@@ -43,18 +43,23 @@ module tb_top_level_16k;
         else                    return 32'd0;
     endfunction
 
+    // Lee x5 directamente del regfile
+    function automatic logic [31:0] read_x5();
+        return u_top.u_regfile.reg_flat[5*32 +: 32];
+    endfunction
+
     task automatic jtag_write(input [31:0] addr, input [31:0] data);
-        ir_in = 2'b11; #10; 
-        v_sdr = 1; 
+        ir_in = 2'b11; #10;
+        v_sdr = 1;
         for (int j = 0; j < 32; j++) begin tdi = addr[j]; #10; tck = 1; #10; tck = 0; end
-        v_sdr = 0; 
-        udr = 1; #10; tck = 1; #10; tck = 0; #10; udr = 0; 
-        
-        ir_in = 2'b01; #10; 
-        v_sdr = 1; 
+        v_sdr = 0;
+        udr = 1; #10; tck = 1; #10; tck = 0; #10; udr = 0;
+
+        ir_in = 2'b01; #10;
+        v_sdr = 1;
         for (int j = 0; j < 32; j++) begin tdi = data[j]; #10; tck = 1; #10; tck = 0; end
-        v_sdr = 0; 
-        udr = 1; #10; tck = 1; #10; tck = 0; #10; udr = 0; 
+        v_sdr = 0;
+        udr = 1; #10; tck = 1; #10; tck = 0; #10; udr = 0;
         ir_in = 2'b00;
         repeat (4) begin
             #10;
@@ -62,7 +67,7 @@ module tb_top_level_16k;
             #10;
             tck = 0;
         end
-        #100; 
+        #100;
     endtask
 
     task automatic check32(input string name, input logic [31:0] expected, input logic [31:0] actual);
@@ -78,22 +83,21 @@ module tb_top_level_16k;
     initial begin
         errors = 0;
         tests_run = 0;
-        
+
         tck = 0; tdi = 0; udr = 0; ir_in = 0; v_cdr = 0; v_sdr = 0;
-        
+
         KEY = 4'b1111;
         #100 KEY[0] = 0; #100 KEY[0] = 1; // Reset
         #100;
 
+        fd = $fopen("pixels_in.hex", "w");
+        for (int k = 0; k < TOTAL_PIXELS; k++) begin
+            $fdisplay(fd, "%08h", pix_in(k));
+        end
+        $fclose(fd);
+        $readmemh("pixels_in.hex", u_top.u_ram.mem, IN_BASE_WORD, IN_BASE_WORD + TOTAL_PIXELS - 1);
 
-fd = $fopen("pixels_in.hex", "w");
-for (int k = 0; k < TOTAL_PIXELS; k++) begin
-    $fdisplay(fd, "%08h", pix_in(k));
-end
-$fclose(fd);
-$readmemh("pixels_in.hex", u_top.u_ram.mem, IN_BASE_WORD, IN_BASE_WORD + TOTAL_PIXELS - 1);
-
-        // Configurar registros por JTAG (usa el bus real, pero sin saturarlo)
+        // Configurar registros por JTAG
         jtag_write(32'h20004, 32'h00000000); // x1 = input_base
         jtag_write(32'h20008, 32'h00010000); // x2 = output_base
         jtag_write(32'h4000C, 32'd128);      // THRESHOLD = 128
@@ -109,7 +113,7 @@ $readmemh("pixels_in.hex", u_top.u_ram.mem, IN_BASE_WORD, IN_BASE_WORD + TOTAL_P
                 $display("-> Procesamiento de 16k terminado (done=1).");
             end
             begin
-                #5_000_000; // 5 ms virtuales (suficiente para 2 ms de proceso + margen)
+                #5_000_000; // 5 ms virtuales
                 $display("-> ERROR: Timeout del testbench.");
                 errors = errors + 1;
             end
@@ -124,7 +128,7 @@ $readmemh("pixels_in.hex", u_top.u_ram.mem, IN_BASE_WORD, IN_BASE_WORD + TOTAL_P
             automatic int temp_errors = 0;
             for (i = 0; i < TOTAL_PIXELS; i++) begin
                 if (u_top.u_ram.mem[OUT_BASE_WORD + i] !== expected_out(i)) begin
-                    if (temp_errors < 5) 
+                    if (temp_errors < 5)
                         $display("   Error en pixel %0d: esperado %0d, obtenido %0d", i, expected_out(i), u_top.u_ram.mem[OUT_BASE_WORD + i]);
                     temp_errors++;
                 end
@@ -156,7 +160,40 @@ $readmemh("pixels_in.hex", u_top.u_ram.mem, IN_BASE_WORD, IN_BASE_WORD + TOTAL_P
         end
 
         // --- TEST 7: Contador x5 ---
-        check32("Contador_x5", 32'd16383, u_top.u_regfile.reg_flat[5*32 +: 32]);
+        check32("Contador_x5", 32'd16384, read_x5());
+
+        // --- TEST 8: Timeout a mitad de frame ---
+        $display("Test 8: Timeout a mitad de frame...");
+        begin : block_partial
+            int n_done;
+            int bad;
+            int j;
+
+            for (j = 0; j < TOTAL_PIXELS; j++)
+                u_top.u_ram.mem[OUT_BASE_WORD + j] = 32'hDEADBEEF;
+
+            jtag_write(32'h40008, 32'd2000);
+            jtag_write(32'h40000, 32'h00000001);
+
+            wait (u_top.timeout_raw == 1'b1 || u_top.fsm_done == 1'b1);
+            #100;
+
+            n_done = read_x5();
+            $display("   x5 tras timeout = %0d", n_done);
+
+            check32("Timeout_x5_parcial", 32'd0,
+                    (n_done > 0 && n_done < TOTAL_PIXELS) ? 32'd0 : 32'd1);
+
+            bad = 0;
+            for (j = 0; j < TOTAL_PIXELS; j++) begin
+                if (j < n_done) begin
+                    if (u_top.u_ram.mem[OUT_BASE_WORD + j] !== expected_out(j)) bad++;
+                end else begin
+                    if (u_top.u_ram.mem[OUT_BASE_WORD + j] !== 32'hDEADBEEF) bad++;
+                end
+            end
+            check32("Timeout_x5_coincide_con_escritos", 32'd0, bad);
+        end
 
         $display("==================================================");
         $display("Tests: %0d, Errors: %0d", tests_run, errors);

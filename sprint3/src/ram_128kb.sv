@@ -13,7 +13,7 @@ module ram_128kb #(
   output logic              a_ready,
   output logic [DATA_W-1:0] a_rdata,
 
-  // Port B: second native port (1-cycle synchronous read)
+  // Port B: segundo puerto nativo (lectura síncrona de 1 ciclo)
   input  logic [14:0]       b_waddr_raddr,
   input  logic [DATA_W-1:0] b_wdata,
   input  logic              b_we,
@@ -29,28 +29,26 @@ module ram_128kb #(
 
   assign a_word = a_addr[16:2];
 
-  // Único bloque always_ff para ambas lecturas y escrituras
+  // ---- Puerto A: un bloque síncrono propio ----
   always_ff @(posedge clk) begin
-    // --- PUERTO A (Bus) ---
-    if (a_valid && a_we) begin
+    if (a_valid && a_we)
       mem[a_word] <= a_wdata;
-    end
     a_rdata <= mem[a_word];
+  end
 
-    // --- PUERTO B (FSM) ---
-    if (b_we) begin
+  // ---- Puerto B: otro bloque síncrono propio ----
+  always_ff @(posedge clk) begin
+    if (b_we)
       mem[b_waddr_raddr] <= b_wdata;
-    end
     b_rdata <= mem[b_waddr_raddr];
   end
 
-  // Lógica de ready para el bus (latencia de 2 ciclos en lectura)
+  // Handshake del puerto A: lectura con latencia de 2 ciclos
   always_ff @(posedge clk or negedge rst_n) begin
-    if (!rst_n) begin
+    if (!rst_n)
       a_rd_done <= 1'b0;
-    end else begin
+    else
       a_rd_done <= a_valid & ~a_we & ~a_rd_done;
-    end
   end
 
   always_comb begin
