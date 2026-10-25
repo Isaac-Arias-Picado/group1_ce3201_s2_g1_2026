@@ -169,5 +169,5 @@ python3 parse_logs.py transcript.log
 | Tests cocotb pasados | 50/50 | Cumple |
 | Tests Questa pasados | 91/91 | Cumple |
 | Testbenches Questa ejecutados | 6/6 | Cumple |
-| Lint Verilator | 0 fallos | Pendiente de ejecutar |
+| Lint Verilator | 0 fallos | Cumple |
 | Cobertura de ACs | 9/9 | Cumple |

@@ -44,6 +44,78 @@ Relojes: `tck` (vJTAG, generado por el IP) y `CLOCK_50` (50 MHz). El único cruc
 
 Todos los subordinates usan el handshake `valid/ready`. Un manager mantiene `addr`, `wdata` y `we` estables mientras `ready = 0`.
 
+### 2.1 Diagramas de bloques de los subordinates
+
+`[N]` = ancho de la señal en bits.
+
+**`regfile_32`**
+
+```text
+                   ┌────────────────────────┐
+        clk [1] ──►│                        │──► mmio_ready [1]
+      rst_n [1] ──►│                        │──► mmio_rdata [32]
+                   │                        │
+  mmio_addr [7] ──►│                        │──► rs1_data [32]
+mmio_wdata [32] ──►│                        │──► rs2_data [32]
+    mmio_we [1] ──►│                        │
+ mmio_valid [1] ──►│       regfile_32       │
+                   │       DATA_W=32        │
+  fsm_waddr [5] ──►│                        │
+ fsm_wdata [32] ──►│                        │
+     fsm_we [1] ──►│                        │
+                   │                        │
+    rs1_idx [5] ──►│                        │
+    rs2_idx [5] ──►│                        │
+                   └────────────────────────┘
+```
+
+**`register_nb`** (se instancia 31 veces dentro de `regfile_32`, x1–x31)
+
+```text
+             ┌────────────────────────┐
+  clk [1] ──►│                        │──► q [32]
+rst_n [1] ──►│      register_nb       │
+             │        WIDTH=32        │
+   we [1] ──►│                        │
+   d [32] ──►│                        │
+             └────────────────────────┘
+```
+
+**`ram_128kb`**
+
+```text
+                      ┌──────────────────────────┐
+           clk [1] ──►│                          │──► a_ready [1]
+         rst_n [1] ──►│                          │──► a_rdata [32]
+                      │                          │
+       a_addr [17] ──►│                          │──► b_rdata [32]
+      a_wdata [32] ──►│        ram_128kb         │
+          a_we [1] ──►│  DATA_W=32  DEPTH=32768  │
+       a_valid [1] ──►│                          │
+                      │                          │
+b_waddr_raddr [15] ──►│                          │
+      b_wdata [32] ──►│                          │
+          b_we [1] ──►│                          │
+                      └──────────────────────────┘
+```
+
+**`led_hex_driver`**
+
+```text
+                   ┌────────────────────────┐
+        clk [1] ──►│                        │──► ledr_ready [1]
+      rst_n [1] ──►│                        │──► ledr_rdata [32]
+                   │                        │
+ ledr_valid [1] ──►│                        │──► hex_ready [1]
+    ledr_we [1] ──►│     led_hex_driver     │──► hex_rdata [32]
+ledr_wdata [32] ──►│     sin parámetros     │
+                   │                        │──► ledr_out [10]
+  hex_valid [1] ──►│                        │──► hex_out [24]
+     hex_we [1] ──►│                        │
+ hex_wdata [32] ──►│                        │
+                   └────────────────────────┘
+```
+
 ---
 
 ## 3. Convención de registros x0–x31
@@ -67,6 +139,20 @@ El ICD original reservaba x3 como contador y x31 como telemetría. Se decidió u
 
 ## 4. Temporizador (`hw_timer`)
 
+```text
+                    ┌────────────────────────┐
+         clk [1] ──►│                        │──► count [32]
+       rst_n [1] ──►│                        │──► timeout [1]
+                    │        hw_timer        │
+       start [1] ──►│        WIDTH=32        │
+  soft_reset [1] ──►│                        │
+        busy [1] ──►│                        │
+timer_limit [32] ──►│                        │
+                    └────────────────────────┘
+```
+
+`[N]` = ancho de la señal en bits.
+
 - Cuenta ciclos de 50 MHz **solo mientras `busy = 1`**.
 - `start` (CTRL[0]) limpia el contador y el flag de timeout.
 - `soft_reset` (CTRL[1]) limpia el contador y el flag de timeout.
@@ -78,6 +164,29 @@ El ICD original reservaba x3 como contador y x31 como telemetría. Se decidió u
 
 ## 5. Árbitro de bus (`bus_arbiter`)
 
+```text
+                    ┌────────────────────────┐
+         clk [1] ──►│                        │──► vjtag_ready [1]
+       rst_n [1] ──►│                        │──► vjtag_rdata [32]
+                    │                        │
+ vjtag_addr [32] ──►│                        │──► fsm_ready [1]
+vjtag_wdata [32] ──►│                        │──► fsm_rdata [32]
+    vjtag_we [1] ──►│                        │
+ vjtag_valid [1] ──►│                        │──► bus_addr [32]
+                    │      bus_arbiter       │──► bus_wdata [32]
+   fsm_addr [32] ──►│  ADDR_W=32  DATA_W=32  │──► bus_we [1]
+  fsm_wdata [32] ──►│                        │──► bus_valid [1]
+      fsm_we [1] ──►│                        │
+   fsm_valid [1] ──►│                        │
+   fsm_block [1] ──►│                        │
+                    │                        │
+   bus_ready [1] ──►│                        │
+  bus_rdata [32] ──►│                        │
+                    └────────────────────────┘
+```
+
+`[N]` = ancho de la señal en bits.
+
 - **Prioridad fija:** si vJTAG y la FSM piden el bus al mismo tiempo, gana vJTAG (AC 2).
 - **`fsm_locked`:** registro interno que mantiene el bus para la FSM mientras el subordinate no ha respondido (`fsm_locked <= grant_fsm & ~bus_ready`). Así vJTAG no interrumpe una transacción en vuelo.
 - **`fsm_block`:** desactiva las peticiones de la FSM después de un timeout sin afectar a vJTAG (AC 8).
@@ -86,6 +195,26 @@ El ICD original reservaba x3 como contador y x31 como telemetría. Se decidió u
 ---
 
 ## 6. Puente vJTAG (`vjtag_bus_bridge`)
+
+```text
+                         ┌────────────────────────┐
+              tck [1] ──►│                        │──► jtag_data_in [32]
+             aclr [1] ──►│                        │──► jtag_overrun [1]
+                         │                        │
+              clk [1] ──►│                        │──► bus_addr [32]
+            rst_n [1] ──►│                        │──► bus_wdata [32]
+                         │    vjtag_bus_bridge    │──► bus_we [1]
+            ir_in [2] ──►│      AW=32  DW=32      │──► bus_valid [1]
+jtag_write_toggle [1] ──►│                        │
+       jtag_addr [32] ──►│                        │
+   jtag_data_out [32] ──►│                        │
+                         │                        │
+        bus_ready [1] ──►│                        │
+       bus_rdata [32] ──►│                        │
+                         └────────────────────────┘
+```
+
+`[N]` = ancho de la señal en bits. `jtag_addr` usa `AW` bits y `jtag_data_out` / `jtag_data_in` usan `DW` bits (valores por defecto mostrados).
 
 El puente cruza los datos entre `tck` y `CLOCK_50` con un protocolo request/ack por toggles.
 
@@ -101,6 +230,32 @@ Limitación conocida: el puente lanza el comando en el siguiente flanco de `tck`
 
 ## 7. Decodificador MMIO (`mmio_router`)
 
+```text
+                   ┌────────────────────────┐
+  mgr_addr [32] ──►│                        │──► mgr_ready [1]
+ mgr_wdata [32] ──►│                        │──► mgr_rdata [32]
+     mgr_we [1] ──►│                        │
+  mgr_valid [1] ──►│                        │──► ram_valid [1]
+                   │                        │
+  ram_ready [1] ──►│                        │──► regs_valid [1]
+ ram_rdata [32] ──►│                        │
+                   │                        │──► ledr_valid [1]
+ regs_ready [1] ──►│      mmio_router       │
+regs_rdata [32] ──►│  ADDR_W=32  DATA_W=32  │──► hex_valid [1]
+                   │                        │
+ ledr_ready [1] ──►│                        │──► ctrl_valid [1]
+ledr_rdata [32] ──►│                        │
+                   │                        │
+  hex_ready [1] ──►│                        │
+ hex_rdata [32] ──►│                        │
+                   │                        │
+ ctrl_ready [1] ──►│                        │
+ctrl_rdata [32] ──►│                        │
+                   └────────────────────────┘
+```
+
+`[N]` = ancho de la señal en bits.
+
 | Rango | Destino | Comportamiento |
 |-------|---------|----------------|
 | 0x00000–0x1FFFF | RAM | Lectura/escritura normal |
@@ -115,6 +270,31 @@ Ninguna dirección no mapeada bloquea el bus (AC 7).
 ---
 
 ## 8. FSM de binarización (`custom_logic`)
+
+```text
+                       ┌────────────────────────────────────────────┐
+            clk [1] ──►│                                            │──► busy [1]
+          rst_n [1] ──►│                                            │──► done [1]
+                       │                                            │
+          start [1] ──►│                                            │──► addr [32]
+     soft_reset [1] ──►│                                            │──► wdata [32]
+     threshold [32] ──►│                                            │──► we [1]
+        timeout [1] ──►│                                            │──► valid [1]
+                       │                                            │
+          ready [1] ──►│                custom_logic                │──► rs1_idx [5]
+         rdata [32] ──►│  ADDR_W=32  DATA_W=32  TOTAL_PIXELS=16384  │──► rs2_idx [5]
+                       │                                            │
+      rs1_data [32] ──►│                                            │──► reg_waddr [5]
+      rs2_data [32] ──►│                                            │──► reg_wdata [32]
+                       │                                            │──► reg_we [1]
+    alu_result [32] ──►│                                            │
+alu_flags [flags_t] ──►│                                            │──► alu_src_a [32]
+                       │                                            │──► alu_src_b [32]
+                       │                                            │──► alu_op [alu_op_t]
+                       └────────────────────────────────────────────┘
+```
+
+`[N]` = ancho de la señal en bits. `flags_t` y `alu_op_t` son tipos de `alu_types_pkg`.
 
 Estados: IDLE → LATCH → READ_REQ → READ_WAIT → WRITE_PIX → ALU → WRITE_REQ → WRITE_WAIT → (siguiente píxel o FINISH). ABORT se alcanza desde cualquier estado si hay `timeout`.
 

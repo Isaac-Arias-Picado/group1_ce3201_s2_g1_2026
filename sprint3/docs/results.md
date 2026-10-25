@@ -13,61 +13,68 @@ CE 3201 — Taller de Diseño Digital · Tarjeta DE10-Standard · Reloj base 50 
 | Compilación Quartus | Sin errores | Cumple |
 | Timing (setup y hold) | Slack positivo en ambos dominios | Cumple |
 | Uso de M10K | 128 bloques | Cumple |
+| Verificación en hardware (SignalTap) | 2 capturas: el timeout bloquea a la FSM; vJTAG accede con la FSM activa | Evidencia en §7 |
 
 ---
 
 ## 2. Simulación en Questa
 
-Comando: `vsim -c -do run_questa.do | Tee-Object -FilePath transcript.log` seguido de `python3 parse_logs.py transcript.log`.
+Comandos (PowerShell, Windows nativo, en `sprint3\tests\sv`):
 
-| # | Testbench | Tests | Fallos | Resultado |
-|---|-----------|-------|--------|-----------|
-| 1 | `tb_bus_arbiter` | 22 | 0 | ALL_TESTS_PASSED |
-| 2 | `tb_hw_timer` | 11 | 0 | ALL_TESTS_PASSED |
-| 3 | `tb_custom_logic` | 25 | 0 | ALL_TESTS_PASSED |
-| 4 | `tb_top_level` | 4 | 0 | ALL_TESTS_PASSED |
-| 5 | `tb_vjtag_bus_bridge` | 22 | 0 | ALL_TESTS_PASSED |
-| 6 | `tb_top_level_16k` | 7 | 0 | ALL_TESTS_PASSED |
+```powershell
+vsim -c -do run_questa.do -l transcript.log
+py parse_logs.py transcript.log
+```
 
-**Total:** 91 tests, 0 fallos. Resumen de `parse_logs.py`:
-==================================================
-QUESTA TEST SUMMARY
-==================================================
-Fecha: 2026-10-20 23:26:36
-Archivo de log: transcript.log
---------------------------------------------------
-Compilacion/simulacion - Errores: 0
-Compilacion/simulacion - Warnings: 0
-Testbenches ejecutados: 6/6
-Tests totales: 91
-Tests fallidos: 0
-Marcas ALL_TESTS_PASSED: 6/6
---------------------------------------------------
-ERRORS=0
-WARNINGS=0
-ALL_TESTS_PASSED
-==================================================
+Última ejecución: 2026-10-24 22:00, ModelSim - Intel FPGA Edition 2020.1 (compilador 2020.02). Se compilaron 16 archivos de diseño y 6 testbenches con 0 errores y 0 warnings; `top_level.sv` se compila con `+define+SIMULATION`.
 
+| # | Testbench | Tests | Fallos | Resultado | Cobertura |
+|---|-----------|-------|--------|-----------|-----------|
+| 1 | `tb_bus_arbiter` | 22 | 0 | ALL_TESTS_PASSED | vJTAG solo, FSM sola, prioridad de vJTAG (AC 2), backpressure (AC 1), `fsm_block` y `fsm_locked` |
+| 2 | `tb_hw_timer` | 11 | 0 | ALL_TESTS_PASSED | Reset, conteo, timeout al llegar al límite, timeout sticky, limpieza con `start` y con `soft_reset` |
+| 3 | `tb_custom_logic` | 25 | 0 | ALL_TESTS_PASSED | Salidas de cada estado de la FSM (IDLE, LATCH, READ, WRITE_PIX, WRITE_REQ, WRITE_WAIT), 4 píxeles escritos a memoria y aborto por timeout |
+| 4 | `tb_top_level` | 4 | 0 | ALL_TESTS_PASSED | Sistema completo con 4 píxeles: 200 → 255, 50 → 0, 128 → 255, 127 → 0 |
+| 5 | `tb_vjtag_bus_bridge` | 22 | 0 | ALL_TESTS_PASSED | Escritura simple, estabilidad de datos bajo stall, cola de un espacio, `overrun` sticky, lecturas y palabra de estado |
+| 6 | `tb_top_level_16k` | 7 | 0 | ALL_TESTS_PASSED | Procesamiento de la imagen completa de 16384 píxeles |
 
-Lo que cubre `tb_top_level_16k`: procesamiento de 16384 píxeles de la imagen de prueba, binarización verificada píxel por píxel, bit `done_sticky` activo al terminar, timeout inactivo, FSM en IDLE, y entrada sin alterar.
+**Total:** 91 tests (22 + 11 + 25 + 4 + 22 + 7), 0 fallos. Salida de `parse_logs.py`:
+
+```text
+Procesando archivo: transcript.log
+Resumen escrito en: questa_test_summary.log
+ERRORS=0, WARNINGS=0
+Estado: PASSED
+```
+
+Conteo del transcript: 6 de 6 testbenches terminan con `ALL_TESTS_PASSED`.
+
+Tiempos simulados: `tb_top_level` termina en 1 979.75 µs; en `tb_top_level_16k` la señal `done` se activa a los 1 973.81 µs.
+
+Lo que cubre `tb_top_level_16k`: procesamiento de 16384 píxeles de la imagen de prueba, binarización verificada píxel por píxel, bit `done_sticky` activo al terminar (STATUS bit 1), timeout inactivo, `busy` en bajo, FSM en IDLE, y entrada sin alterar.
 
 ---
 
 ## 3. Simulación en cocotb
 
-| Módulo | Tests | Resultado |
-|--------|-------|-----------|
-| bus_arbiter | 6 | PASS |
-| ram_128kb | 2 | PASS |
-| register_nb | 3 | PASS |
-| regfile_32 | 7 | PASS |
-| hw_timer | 6 | PASS |
-| mmio_router | 7 | PASS |
-| control_regs | 8 | PASS |
-| custom_logic | 7 | PASS |
-| led_hex_driver | 4 | PASS |
+Comando (dentro del devcontainer, corre los nueve módulos):
 
-**Total:** 50 tests, 0 fallos. Verilator 5.051, cocotb 2.0.1.
+```bash
+make -C sprint3/tests/cocotb
+```
+
+| Módulo | Tests | Resultado | Casos cubiertos |
+|--------|-------|-----------|-----------------|
+| bus_arbiter | 6 | PASS | vJTAG solo, FSM sola, prioridad de vJTAG (AC 2), backpressure (AC 1), `fsm_block`, `fsm_locked` |
+| ram_128kb | 2 | PASS | Escritura y lectura por el puerto A, escritura independiente por el puerto B |
+| register_nb | 3 | PASS | Reset, escritura, retención del valor con `we = 0` |
+| regfile_32 | 7 | PASS | x0 siempre 0 (AC 4), escritura y lectura de x1–x31, lectura MMIO, escritura de la FSM, la FSM no altera otros registros, escritura MMIO detenida mientras la FSM escribe, lecturas MMIO sin detenerse |
+| hw_timer | 6 | PASS | Reset, conteo con `busy`, timeout al llegar a `timer_limit`, timeout sticky, limpieza con `start` y con `soft_reset` |
+| mmio_router | 7 | PASS | Rangos de RAM, regfile, LEDR/HEX y CTRL, RAZ y WI en direcciones no mapeadas (AC 7), límites exactos de cada rango |
+| control_regs | 8 | PASS | TIMER_LIMIT y THRESHOLD (lectura/escritura), pulsos `start` y `soft_reset`, `busy`, `done` sticky, `timeout` sticky, `start` limpia los bits sticky |
+| custom_logic | 7 | PASS | IDLE hasta `start`, umbral en x4, píxel en x3, píxel ≥ umbral → 255, píxel < umbral → 0, contador en x5, aborto por timeout |
+| led_hex_driver | 4 | PASS | Reset, escritura de LEDR, escritura de HEX, sin `valid` no hay escritura |
+
+**Total:** 50 tests, 0 fallos. Verilator 5.051, cocotb 2.0.1, Python 3.12.4. `vjtag_bus_bridge` y `top_level` se verifican solo en Questa.
 
 Se agregaron cuatro tests a `test_regfile_32.py`. Verifican que la FSM y el host no corrompan registros cuando escriben al mismo tiempo.
 
@@ -124,7 +131,31 @@ La RAM se sintetizó en M10K y no en lógica. Eso confirma el requisito AC 3.
 
 ---
 
-## 7. Ancho de datos vJTAG (desviación del PDF)
+## 7. Verificación en hardware (SignalTap)
+
+Capturas de SignalTap sobre las instancias `u_arbiter` (`bus_arbiter`) y `u_ctrl` (`control_regs`), tomadas en la DE10-Standard el 2026/10/21. En el eje horizontal, 0 es la muestra de disparo.
+
+### 7.1 El timeout bloquea a la FSM (AC 8)
+
+Captura 2026/10/21 18:35:51. Antes del disparo, `fsm_valid`, `fsm_ready` y `bus_valid` pulsan juntas: la FSM está transfiriendo píxeles. En la muestra 0 sube `timeout_raw` y, a la vez, `fsm_block`; ambas se mantienen en alto. Desde ese punto la FSM deja de ocupar el bus (`bus_valid` y `fsm_ready` quedan en bajo). `vjtag_valid` y `vjtag_ready` permanecen en bajo durante toda la captura.
+
+
+![Figura 1. Captura de SignalTap: el timeout levanta fsm_block y la FSM deja de pedir el bus](../img/signaltap_timeout_fsm_block.jpg)
+
+*Figura 1. `timeout_raw` sube en la muestra 0 y `fsm_block` lo sigue; la FSM deja de ocupar el bus.*
+
+### 7.2 vJTAG accede mientras la FSM procesa (AC 2)
+
+Captura 2026/10/21 18:32:47. Durante el procesamiento, `fsm_valid`, `fsm_ready` y `bus_valid` pulsan de forma repetida, con `timeout_raw` y `fsm_block` en bajo. En la muestra 0 aparece un pulso de `vjtag_valid` y `vjtag_ready` sube en el mismo instante: el acceso del host se completa con la FSM activa y sin que haya timeout.
+
+
+![Figura 2. Captura de SignalTap: acceso de vJTAG mientras la FSM está procesando](../img/signaltap_vjtag_durante_fsm.jpg)
+
+*Figura 2. Un acceso de vJTAG (`vjtag_valid` y `vjtag_ready` en la muestra 0) ocurre mientras la FSM está activa.*
+
+---
+
+## 8. Ancho de datos vJTAG (desviación del PDF)
 
 El PDF indica que `jtag_fpga.py -dw` tiene 8 bits por defecto. El equipo usa 32 bits, por estas razones:
 

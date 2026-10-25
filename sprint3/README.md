@@ -1,66 +1,67 @@
-# FPGA JTAG Communication Interface via Virtual JTAG
+# Interfaz de Comunicación FPGA–JTAG mediante Virtual JTAG
 
-## Overview
+## Descripción general
 
-This project implements a parameterised, bidirectional communication interface between a host PC and a Cyclone V FPGA using the Virtual JTAG (vJTAG) IP core and a small TCP bridge. The current implementation is a working example built around the DE10-Standard board and the files in this folder:
+Este proyecto implementa una interfaz de comunicación bidireccional y parametrizable entre un PC host y una FPGA Cyclone V, usando el IP Virtual JTAG (vJTAG) y un pequeño puente TCP. La implementación de referencia está construida alrededor de la tarjeta DE10-Standard y de los archivos de esta carpeta:
 
-- [1] `vjtag_interface.sv`: hardware logic for the instruction decoder and the address/data register behaviour
-- [2] `vjtag_demo_top.sv`: top-level FPGA design connecting the vJTAG core to the internal logic
-- [3] `jtag_server.tcl`: Quartus System Console server that exposes JTAG operations over a TCP socket
-- [4] `jtag_fpga.py`: Python client used to issue read/write commands over the socket
+- [1] `vjtag_interface.sv`: lógica de hardware del decodificador de instrucciones y del comportamiento de los registros de dirección y datos
+- [2] `vjtag_demo_top.sv`: diseño top-level de la FPGA que conecta el núcleo vJTAG con la lógica interna (demo independiente)
+- [3] `jtag_server.tcl`: servidor de Quartus que expone las operaciones JTAG mediante un socket TCP
+- [4] `jtag_fpga.py`: cliente en Python que envía comandos de lectura/escritura por el socket
 
-The current hardware design supports:
+La interfaz también se reutiliza como enlace con el host del sistema de procesamiento de imágenes del Sprint 3 de CE-3201 (ver [Integración en el Sprint 3](#integración-en-el-sprint-3-procesamiento-de-imágenes)), donde opera con `DW = 32`.
 
-- 32-bit address writes
-- Parameterised data width (`DW`, currently set to 16 in the example design)
-- Write operations to FPGA registers
-- Readback of FPGA state values using a selected address
-- A dedicated 2-bit instruction space with an extra address-update state
+El diseño de hardware actual soporta:
 
-## Prerequisites
+- Escritura de direcciones de 32 bits
+- Ancho de datos parametrizable (`DW`): 16 en la demo independiente, 32 en el Sprint 3
+- Operaciones de escritura a registros de la FPGA
+- Lectura de valores de estado de la FPGA mediante una dirección seleccionada
+- Un espacio de instrucciones de 2 bits con un estado adicional para actualizar la dirección
 
-- **Operating System**: Windows or Linux distribution supported by Intel Quartus.
-- **Python**: Python 3.6 or newer (the client script relies on f-strings for formatting).
-- **Quartus Prime**: A working installation of Quartus Prime (Lite, Standard, or Pro edition). The system path must include the `quartus_stp` executable to run the TCL server.
-- **Virtual JTAG IP**: The project requires a generated Virtual JTAG IP core. Use the Quartus IP Catalog to generate an Altera Virtual JTAG IP instance. Save the component and ensure the resulting `.qip` file is added to the project files. The configured data width in the IP settings must match the `DW` parameter in your Verilog modules.
+## Requisitos previos
 
-## System Architecture
+- **Sistema operativo**: Windows o una distribución de Linux soportada por Intel Quartus.
+- **Python**: Python 3.6 o superior (el script cliente usa f-strings para dar formato).
+- **Quartus Prime**: una instalación funcional de Quartus Prime (Lite, Standard o Pro). El ejecutable `quartus_stp` debe estar en el PATH para correr el servidor TCL.
+- **IP Virtual JTAG**: el proyecto requiere un núcleo Virtual JTAG generado. Use el IP Catalog de Quartus para generar una instancia de Altera Virtual JTAG. Guarde el componente y asegúrese de que el archivo `.qip` resultante esté agregado a los archivos del proyecto. El ancho de datos configurado en el IP debe coincidir con el parámetro `DW` de sus módulos Verilog.
 
-The host and FPGA communicate through a stack spanning a Python terminal client, a local TCP socket, the Quartus JTAG daemon, and the physical USB-Blaster connection. 
+## Arquitectura del sistema
+
+El host y la FPGA se comunican a través de una pila que abarca un cliente de terminal en Python, un socket TCP local, el demonio JTAG de Quartus y la conexión física USB-Blaster.
 
 ```mermaid
 sequenceDiagram
-    participant Client as Python Client (jtag_fpga.py)
-    participant Server as TCL Server (jtag_server.tcl)
-    participant vJTAG as Virtual JTAG IP
-    participant HW as FPGA Logic (vjtag_interface.sv)
+    participant Client as Cliente Python (jtag_fpga.py)
+    participant Server as Servidor TCL (jtag_server.tcl)
+    participant vJTAG as IP Virtual JTAG
+    participant HW as Lógica FPGA (vjtag_interface.sv)
 
-    Client->>Server: TCP request (e.g., WRITE <addr_bin> <data_bin>)
-    Server->>vJTAG: JTAG shift operations (IR = 3, DR = addr)
-    Server->>vJTAG: JTAG shift operations (IR = 1 or 2, DR = data)
-    vJTAG->>HW: Assert virtual_state_sdr / virtual_state_udr
-    HW-->>vJTAG: Capture data_in on virtual_state_cdr (if READ)
-    vJTAG-->>Server: JTAG shift readback (DR contents)
-    Server-->>Client: TCP response (hex string)
-
+    Client->>Server: Petición TCP (ej. WRITE <addr_bin> <data_bin>)
+    Server->>vJTAG: Operaciones de shift JTAG (IR = 3, DR = addr)
+    Server->>vJTAG: Operaciones de shift JTAG (IR = 1 o 2, DR = data)
+    vJTAG->>HW: Activa virtual_state_sdr / virtual_state_udr
+    HW-->>vJTAG: Captura data_in en virtual_state_cdr (si es READ)
+    vJTAG-->>Server: Lectura por shift JTAG (contenido de DR)
+    Server-->>Client: Respuesta TCP (cadena hexadecimal)
 ```
 
-## Hardware design
+## Diseño de hardware
 
-The top-level FPGA design in `vjtag_demo_top.sv` uses a `DW` of 16 and `AW` of 32. It creates a vJTAG instance and connects its signals to `vjtag_interface`.
+El top-level independiente en `vjtag_demo_top.sv` usa `DW` de 16 y `AW` de 32. Crea una instancia de vJTAG y conecta sus señales a `vjtag_interface`.
 
-The example register map is:
+El mapa de registros de ejemplo es:
 
 * `0x0000_0000`: `counter`
 * `0x0000_0004`: `scratchpad`
-* `0x0000_0008`: `SW` readback
-* default: `0xDEAD`
+* `0x0000_0008`: lectura de `SW`
+* por defecto: `0xDEAD`
 
-The design includes a counter driven by hardware buttons on the DE10-Standard and a 1 Hz pulse. A dedicated `configure` path writes `jtag_data` into this counter when active.
+El diseño incluye un contador controlado por los botones de la DE10-Standard y un pulso de 1 Hz. Una ruta dedicada `configure` escribe `jtag_data` en este contador cuando está activa.
 
-## Current JTAG instruction mapping
+## Mapeo actual de instrucciones JTAG
 
-The SystemVerilog implementation uses a 2-bit IR with four states defined in `vjtag_interface.sv`:
+La implementación en SystemVerilog usa un IR de 2 bits con cuatro estados definidos en `vjtag_interface.sv`:
 
 ```sv
 typedef enum logic [1:0] {
@@ -69,123 +70,122 @@ typedef enum logic [1:0] {
     READ     = 2'b10,
     SET_ADDR = 2'b11
 } jtag_ir_state_t;
-
 ```
 
-The behaviour maps to:
+El comportamiento es:
 
-* `SET_ADDR`: shifts a 32-bit address into `DR_ADDR` on `v_sdr`
-* `WRITE`: shifts the write payload into `DR1` on `v_sdr`
-* `READ`: captures `data_in` into `DR2` on `v_cdr`, shifting data on `v_sdr` when needed
-* `BYPASS`: maintains the 1-bit bypass register
+* `SET_ADDR`: desplaza una dirección de 32 bits hacia `DR_ADDR` en `v_sdr`
+* `WRITE`: desplaza el dato a escribir hacia `DR1` en `v_sdr`
+* `READ`: captura `data_in` en `DR2` en `v_cdr`, desplazando los datos en `v_sdr` cuando se necesita
+* `BYPASS`: mantiene el registro de bypass de 1 bit
 
-When `udr` occurs while `ir_state == WRITE`, the module updates `data_out` from `DR1`. It also toggles `jtag_write_toggle` to mark a write event for the surrounding FPGA logic.
+Cuando ocurre `udr` con `ir_state == WRITE`, el módulo actualiza `data_out` desde `DR1`. También invierte `jtag_write_toggle` para marcar un evento de escritura a la lógica circundante de la FPGA.
 
-## Software protocol
+## Protocolo de software
 
-The server and client use a binary-based request format over a TCP socket on port `2540`.
+El servidor y el cliente usan un formato de petición basado en cadenas binarias sobre un socket TCP en el puerto `2540`.
 
-### TCL server
+### Servidor TCL
 
-`jtag_server.tcl` uses a socket server supporting two commands:
+`jtag_server.tcl` usa un servidor de sockets que soporta dos comandos:
 
-* `WRITE <32-bit-address-binary> <data-width-bit-pattern>`
-* `READ <32-bit-address-binary>`
+* `WRITE <dirección-binaria-32-bits> <patrón-de-bits-del-ancho-de-datos>`
+* `READ <dirección-binaria-32-bits>`
 
-The server performs this sequence:
+El servidor ejecuta esta secuencia:
 
-1. Open the vJTAG device.
-2. Set the current address via `IR = 3` and shift a 32-bit address into the address register.
-3. For writes, set `IR = 1` and shift the data payload to `DR1`.
-4. For reads, set `IR = 2` and read back `DR2` using `device_virtual_dr_shift -value_in_hex`.
-5. Close the device.
+1. Abre el dispositivo vJTAG.
+2. Fija la dirección actual con `IR = 3` y desplaza una dirección de 32 bits hacia el registro de dirección.
+3. Para escrituras, fija `IR = 1` y desplaza el dato hacia `DR1`.
+4. Para lecturas, fija `IR = 2` y lee `DR2` con `device_virtual_dr_shift -value_in_hex`.
+5. Cierra el dispositivo.
 
-The Python client sends the address and value as full-width binary strings. The server expects the exact width encoded by the Tcl variable `VJTAG_DATA_WIDTH`.
+El cliente Python envía la dirección y el valor como cadenas binarias de ancho completo. El servidor espera exactamente el ancho codificado en la variable Tcl `VJTAG_DATA_WIDTH`, que se toma del primer argumento de línea de comandos (por defecto: 8 bits).
 
-### Python client
+### Cliente Python
 
-`jtag_fpga.py` accepts a data width using `-dw` / `--data_width` and supports:
+`jtag_fpga.py` acepta el ancho de datos con `-dw` / `--data_width` y soporta:
 
-* `write <address> <value>`
-* `read <address> <expected_value>`
+* `write <dirección> <valor>`
+* `read <dirección> <valor_esperado>`
 * `verbose <quiet|normal|debug>`
 * `history`
 * `exit`
 
-The client converts numeric arguments with `int(arg, 0)`. It sends writes as a binary bit-string using:
+El cliente convierte los argumentos numéricos con `int(arg, 0)`. Envía las escrituras como una cadena de bits binaria mediante:
 
 ```python
 bin_addr = format(address, f'0{ADDR_WIDTH}b')
 bin_data = format(int_value_to_write, f'0{DATA_WIDTH}b')
 request = f"WRITE {bin_addr} {bin_data}\n"
-
 ```
 
-For reads, the server returns a hexadecimal value string. The client converts it back with `int(response_hex, 16)`.
+Para las lecturas, el servidor devuelve una cadena hexadecimal. El cliente la convierte de vuelta con `int(response_hex, 16)`.
 
-## Configuration requirements
+## Requisitos de configuración
 
-The following values must match:
+Los siguientes valores deben coincidir:
 
-1. The `DW` parameter in `vjtag_interface.sv`
-2. The `DW` parameter used in the top-level FPGA instance in `vjtag_demo_top.sv`
-3. The Virtual JTAG user data register width in Quartus
-4. The `VJTAG_DATA_WIDTH` value used by `jtag_server.tcl`
-5. The `-dw` / `--data_width` passed to `jtag_fpga.py`
+1. El parámetro `DW` en `vjtag_interface.sv`
+2. El parámetro `DW` usado en la instancia top-level de la FPGA (`vjtag_demo_top.sv` o `top_level.sv` del Sprint 3)
+3. El ancho del registro de datos de usuario del Virtual JTAG en Quartus
+4. El valor `VJTAG_DATA_WIDTH` usado por `jtag_server.tcl`
+5. El `-dw` / `--data_width` pasado a `jtag_fpga.py`
 
-The current example uses `DW = 16` and `AW = 32`.
+| Proyecto | `DW` | `AW` | Inicio del servidor | Inicio del cliente |
+| :--- | :--- | :--- | :--- | :--- |
+| Demo independiente | 16 | 32 | `quartus_stp -t jtag_server.tcl 16` | `python3 jtag_fpga.py -dw 16` |
+| Sprint 3 | 32 | 32 | `quartus_stp -t jtag_server.tcl 32` | `py jtag_fpga.py -dw 32` |
 
-## Practical setup
+## Configuración práctica
 
-### 1. Add the design files to Quartus
+### 1. Agregar los archivos de diseño a Quartus
 
-Generate the Virtual JTAG IP and add its QIP file to the Quartus project:
+Genere el IP Virtual JTAG y agregue su archivo QIP al proyecto de Quartus:
 
-1. In the Quartus **IP Catalog**, search for `jtag` and select **Altera Virtual JTAG**.
+1. En el **IP Catalog** de Quartus, busque `jtag` y seleccione **Altera Virtual JTAG**.
 
-    ![Step 1: Select Altera Virtual JTAG from the IP Catalog](img/vjtag_setup0.png)
+    ![Paso 1: Seleccionar Altera Virtual JTAG desde el IP Catalog](img/vjtag_setup0.png)
 
-2. In the IP Parameter Editor, set **Instruction Register Width** to `2` to match the two-bit instruction encoding used by this design. Leave **Automatic Instance Index Assignment** enabled.
+2. En el IP Parameter Editor, fije **Instruction Register Width** en `2` para que coincida con la codificación de instrucciones de dos bits de este diseño. Deje habilitado **Automatic Instance Index Assignment**.
 
-    ![Step 2: Configure the Virtual JTAG instruction register width](img/vjtag_setup.png)
+    ![Paso 2: Configurar el ancho del registro de instrucciones del Virtual JTAG](img/vjtag_setup.png)
 
-3. Create the IP variation with entity name `vjtag`. Save it in the Quartus project directory and select the project target device and family (Cyclone V for the DE10-Standard example). Confirm the settings, then select **Generate HDL** and **Finish** in the IP Parameter Editor.
+3. Cree la variación del IP con el nombre de entidad `vjtag`. Guárdela en el directorio del proyecto de Quartus y seleccione el dispositivo y la familia objetivo del proyecto (Cyclone V para el ejemplo de la DE10-Standard). Confirme la configuración, luego seleccione **Generate HDL** y **Finish** en el IP Parameter Editor.
 
-    ![Step 3: Name and save the vJTAG IP variation](img/vjtag_setup1.png)
+    ![Paso 3: Nombrar y guardar la variación del IP vJTAG](img/vjtag_setup1.png)
 
-4. Add the generated QIP file to the project. In Quartus, open **Project > Add/Remove Files in Project**, browse to `vjtag/synthesis/vjtag.qip` under the project directory, and add it. Also ensure the project includes `vjtag_demo_top.sv` and `vjtag_interface.sv`.
+4. Agregue el archivo QIP generado al proyecto. En Quartus, abra **Project > Add/Remove Files in Project**, busque `vjtag/synthesis/vjtag.qip` dentro del directorio del proyecto y agréguelo. Asegúrese también de que el proyecto incluya el top-level y `vjtag_interface.sv`.
 
-    If you prefer to edit the `.qsf` directly, the equivalent assignment (when the IP is generated in the project directory) is:
+    Si prefiere editar el `.qsf` directamente, la asignación equivalente (cuando el IP se genera en el directorio del proyecto) es:
 
     ```tcl
     set_global_assignment -name QIP_FILE vjtag/synthesis/vjtag.qip
     ```
 
-    Keep the generated IP folder and its contents together; the QIP references files within that folder.
+    Mantenga la carpeta del IP generado y su contenido juntos; el QIP hace referencia a archivos dentro de esa carpeta.
 
-### 2. Compile and programme the FPGA
+### 2. Compilar y programar la FPGA
 
-Compile the project and load it onto the DE10-Standard FPGA target using Quartus or the board programmer.
+Compile el proyecto y cárguelo en la FPGA DE10-Standard usando Quartus o el programador de la tarjeta.
 
-### 3. Start the TCP bridge
+### 3. Iniciar el puente TCP
 
-Open a shell where `quartus_stp` is available and run (in Windows you may need to look for Quartus installation path):
+Abra una terminal donde `quartus_stp` esté disponible y ejecute (en Windows puede que necesite buscar la ruta de instalación de Quartus):
 
 ```bash
 quartus_stp -t jtag_server.tcl 16
-
 ```
 
-If the script starts without an argument, it defaults to 8-bit mode.
+Si el script se inicia sin argumento, usa por defecto el modo de 8 bits. Use `32` para el diseño del Sprint 3.
 
-### 4. Run the Python client
+### 4. Ejecutar el cliente Python
 
 ```bash
 python3 jtag_fpga.py -dw 16
-
 ```
 
-You can then issue commands such as:
+Luego puede emitir comandos como:
 
 ```text
 write 0x00000000 0x1234
@@ -193,54 +193,176 @@ read 0x00000000 0x1234
 verbose debug
 history
 exit
-
 ```
 
-## Example behaviour
+## Comportamiento de ejemplo
 
-In the provided example design:
+En el diseño de ejemplo independiente:
 
-* `write 0x00000004 0xA5A5` stores the value in the FPGA `scratchpad`
-* `read 0x00000000` returns the current `counter` value
-* `read 0x00000008` reads the current hardware switch value
-* `read 0x0000000C` returns `0xDEAD` as the address is unmapped
+* `write 0x00000004 0xA5A5` almacena el valor en el `scratchpad` de la FPGA
+* `read 0x00000000` devuelve el valor actual de `counter`
+* `read 0x00000008` lee el valor actual de los interruptores de hardware
+* `read 0x0000000C` devuelve `0xDEAD` porque la dirección no está mapeada
 
-If the address is not recognised, the `vjtag_demo_top.sv` logic defaults to returning `0xDEAD`.
+Si la dirección no se reconoce, la lógica de `vjtag_demo_top.sv` devuelve `0xDEAD` por defecto.
 
-## Troubleshooting
+## Integración en el Sprint 3 (Procesamiento de Imágenes)
 
-### Data width mismatch
+En el Sprint 3 la interfaz vJTAG deja de ser una demo independiente: es el maestro orientado al host de un sistema completo de procesamiento de imágenes. El host envía una imagen en escala de grises de 128x128 por JTAG, la FPGA la almacena en RAM, la binariza con una FSM + ALU (`custom_logic`) y el host lee el resultado.
 
-Check that all of the following agree:
+### Ruta de datos
 
-* `DW` in `vjtag_demo_top.sv`
-* `DW` in `vjtag_interface.sv`
-* Virtual JTAG data register width in Quartus
-* `VJTAG_DATA_WIDTH` in `jtag_server.tcl`
-* `--data_width` in `jtag_fpga.py`
+```text
+Host Python ──TCP:2540──> jtag_server.tcl ──USB-Blaster──> IP vJTAG
+    └─> vjtag_interface  (dominio tck: SET_ADDR / WRITE / READ / BYPASS)
+        └─> vjtag_bus_bridge  (cola + sincronizadores de 3 FF, tck -> CLOCK_50)
+            └─> bus_arbiter  (ready/valid; vJTAG tiene prioridad fija sobre la FSM)
+                └─> mmio_router  (RAM, Regfile, LED/HEX, Control Regs; RAZ/WI)
+                    └─ custom_logic (FSM de binarización) <-> hw_timer (watchdog)
+```
 
-### Wrong IR state or no data returned
+Puntos clave:
 
-Verify that the vJTAG instance exposes `ir_in`, `virtual_state_cdr`, `virtual_state_sdr`, `virtual_state_udr`, and `tck` correctly. Check that the logic in `vjtag_interface.sv` receives the expected values on the JTAG clock edges.
+* **Cruce de dominios de reloj:** `vjtag_interface` corre en `tck`; el resto del sistema corre en `CLOCK_50`. `vjtag_bus_bridge` traslada las transacciones usando una cola y sincronizadores de 3 flip-flops.
+* **Arbitraje:** el árbitro da prioridad fija a vJTAG, excepto que la FSM retiene el bus (`fsm_locked`) mientras está en medio de una transacción.
+* **Accesos no mapeados:** el `mmio_router` devuelve cero en las lecturas (RAZ) e ignora las escrituras (WI), reemplazando el valor por defecto `0xDEAD` de la demo independiente.
+* **Watchdog:** un `hw_timer` de 32 bits aborta el procesamiento y levanta la bandera sticky `timeout` si la FSM se cuelga.
 
-### Address not updating
+### Mapa de memoria del Sprint 3
 
-The address register updates only when `ir_state == SET_ADDR` and `v_sdr` is active. Confirm that the TCL server issues `IR = 3` before shifting the address bits.
+| Rango (Hex) | Destino | Descripción |
+| :--- | :--- | :--- |
+| `0x00000–0x0FFFF` | RAM (entrada) | Imagen original de 128x128, un píxel por palabra de 32 bits |
+| `0x10000–0x1FFFF` | RAM (salida) | Imagen binarizada |
+| `0x20000–0x2007C` | Regfile | x0 (cero) a x31. x1=input_base, x2=output_base, x3=pixel, x4=TH, x5=count |
+| `0x30000` | LEDR | 10 LEDs |
+| `0x30004` | HEX | 6 displays de 7 segmentos |
+| `0x40000` | CTRL | Bit 0: start, Bit 1: soft_reset |
+| `0x40004` | STATUS | Bit 0: busy, Bit 1: done (sticky), Bit 2: timeout (sticky) |
+| `0x40008` | TIMER_LIMIT | Límite de ciclos del watchdog |
+| `0x4000C` | THRESHOLD | Umbral de binarización |
 
-### Connection refusal
+### Ejecución end-to-end
 
-The Python client fails to connect if the TCL server is not running or if the expected port is unavailable. Ensure `quartus_stp` is started and the server is listening on port `2540`.
+1. Compile el proyecto en Quartus y programe la FPGA (`.sof`).
+2. Inicie el servidor TCL con un ancho de datos de 32 bits:
 
-## Notes
+    ```bash
+    cd scripts
+    quartus_stp -t jtag_server.tcl 32
+    ```
 
-The address path and the data path are explicit. They must stay synchronised across hardware and software.
+3. En otra terminal, inicie la consola del Sprint 3 (`consola.py`) y procese una imagen desde su prompt:
 
-## References
+    ```bash
+    py consola.py
+    ```
 
-[1] `vjtag_interface.sv` — hardware instruction decode and address/data register logic.
+    ```text
+    Sprint3> image ruta/a/imagen.jpg 128 500000
+    ```
 
-[2] `vjtag_demo_top.sv` — FPGA top-level design and register map.
+    Consulte [Uso de la consola del Sprint 3](#uso-de-la-consola-del-sprint-3-consolapy) más abajo para ver todos los comandos.
 
-[3] `jtag_server.tcl` — Quartus System Console TCP bridge that accesses the vJTAG interface.
+### Uso de la consola del Sprint 3 (`consola.py`)
 
-[4] `jtag_fpga.py` — Python client used to send read/write requests to the FPGA bridge.
+`consola.py` es la herramienta interactiva del host para el Sprint 3. Importa `jtag_fpga.py` (mantenga ambos archivos en la misma carpeta), se conecta al servidor TCL en `localhost:2540` y muestra un prompt `Sprint3>`. El servidor TCL debe estar corriendo (`quartus_stp -t jtag_server.tcl 32`) y la FPGA programada; de lo contrario, la consola indica que no pudo conectarse y termina.
+
+**Dependencias adicionales de Python:** `numpy`, `Pillow` y `matplotlib` (`pip install numpy pillow matplotlib`).
+
+```bash
+cd scripts
+py consola.py
+```
+
+Al iniciar imprime la lista de comandos y el mapa MMIO. Los comandos disponibles son:
+
+| Comando | Descripción | Ejemplo |
+| :--- | :--- | :--- |
+| `write <addr> <valor>` | Escribe un valor de 32 bits en una dirección MMIO. Los números aceptan decimal o hexadecimal con `0x`. | `write 0x30000 255` |
+| `read <addr> [esperado]` | Lee una dirección y la muestra en hexadecimal y decimal. Si se da `esperado`, imprime `MATCH` o `MISMATCH`. | `read 0x40004` |
+| `image <ruta> <th> <timer>` | Ejecuta el flujo completo sobre una imagen: configurar, subir, procesar, leer, verificar y graficar. | `image test.png 128 500000` |
+| `exit` | Cierra la conexión y sale (Ctrl+C también funciona). | `exit` |
+
+**Displays HEX (`0x30004`).** Los seis displays muestran dígitos decimales, por lo que la consola hace la conversión por usted:
+
+* `write 0x30004 1234` (decimal simple) se convierte a BCD antes de enviarse.
+* `write 0x30004 0x123456` (con `0x`) se envía como valor BCD crudo, sin conversión.
+* `read 0x30004` imprime el valor decimal decodificado junto con la palabra cruda; un valor `esperado` sin `0x` también se interpreta como decimal.
+
+**Ejemplos de control manual:**
+
+```text
+Sprint3> write 0x30000 0x3FF        # enciende los 10 LEDs
+Sprint3> write 0x30004 4321         # muestra 4321 en los displays HEX
+Sprint3> write 0x4000C 128          # fija el umbral
+Sprint3> write 0x40000 1            # inicia (bit 0)
+Sprint3> read 0x40004               # STATUS: bit 0 busy, bit 1 done, bit 2 timeout
+Sprint3> read 0x20014               # x5 (contador de píxeles)
+```
+
+**Qué hace `image <ruta> <th> <timer>`:**
+
+1. Carga la imagen, la convierte a escala de grises y la redimensiona a 128x128 (16384 píxeles).
+2. Escribe la configuración: `x1` (`0x20004`) = base de entrada `0x00000`, `x2` (`0x20008`) = base de salida `0x10000`, `THRESHOLD` (`0x4000C`) = `<th>`, `TIMER_LIMIT` (`0x40008`) = `<timer>`.
+3. Sube cada píxel a la RAM de entrada (`0x00000 + 4*i`).
+4. Escribe `1` en `CTRL` (`0x40000`) para iniciar el procesamiento.
+5. Consulta `STATUS` cada 0.1 s hasta que `done` (bit 1) o `timeout` (bit 2) se active.
+6. Lee la RAM de salida (`0x10000 + 4*i`). Si hubo `timeout`, lee `x5` para saber cuántos píxeles se procesaron y rellena el resto con blanco (255).
+7. Si el procesamiento terminó, compara contra el resultado esperado (`255` si el píxel >= umbral, de lo contrario `0`) e imprime `EXITO` o el número de píxeles que no coinciden.
+8. Abre una ventana de Matplotlib con las imágenes de entrada y salida lado a lado.
+
+**Notas:**
+
+* Cada acceso JTAG va seguido de una pausa de 10 ms (`JTAG_DELAY`), por lo que subir y leer los 16384 píxeles toma varios minutos. El progreso se imprime cada 2048 píxeles.
+* `<timer>` es el límite del watchdog en ciclos de reloj. Si aparece `¡TIMEOUT detectado!`, ejecute de nuevo con un valor mayor.
+* La consola usa `jtag_fpga.write_value_to_fpga` / `read_value_from_fpga`, por lo que el ancho de datos configurado en `jtag_fpga.py` debe ser de 32 bits, igual que el servidor y el hardware (ver [Requisitos de configuración](#requisitos-de-configuración)). El cliente de bajo nivel sigue disponible con `py jtag_fpga.py -dw 32`.
+
+### Notas de configuración del Sprint 3
+
+* El IP vJTAG usa un Instruction Register Width de 2 y un ancho de datos dinámico (32 bits).
+* `top_level.sv` (en `src/`) es el top-level de Quartus; el `.qsf` lista todos los archivos `.sv` y las asignaciones de pines de la DE10-Standard.
+* `top_level.sv` usa `ifdef SIMULATION` para no instanciar el IP de Altera en Questa; en su lugar se usan puertos de simulación.
+* Pruebas: 46 tests unitarios en cocotb (`bus_arbiter`, `ram_128kb`, `regfile_32`, `custom_logic`, ...) y 62 tests de integración en Questa (`bus_arbiter`, `hw_timer`, `custom_logic`, `top_level`). Ver `docs/` para `ICD.md`, `architecture.md`, `testplan.md` y `results.md`.
+
+## Solución de problemas
+
+### Desajuste en el ancho de datos
+
+Verifique que todos los siguientes coincidan:
+
+* `DW` en el top-level (`vjtag_demo_top.sv` o `top_level.sv`)
+* `DW` en `vjtag_interface.sv`
+* Ancho del registro de datos del Virtual JTAG en Quartus
+* `VJTAG_DATA_WIDTH` en `jtag_server.tcl`
+* `--data_width` en `jtag_fpga.py`
+
+### Estado de IR incorrecto o no se devuelven datos
+
+Verifique que la instancia vJTAG exponga correctamente `ir_in`, `virtual_state_cdr`, `virtual_state_sdr`, `virtual_state_udr` y `tck`. Compruebe que la lógica de `vjtag_interface.sv` reciba los valores esperados en los flancos del reloj JTAG.
+
+### La dirección no se actualiza
+
+El registro de dirección solo se actualiza cuando `ir_state == SET_ADDR` y `v_sdr` está activo. Confirme que el servidor TCL emita `IR = 3` antes de desplazar los bits de la dirección.
+
+### Conexión rechazada
+
+El cliente Python no puede conectarse si el servidor TCL no está corriendo o si el puerto esperado no está disponible. Asegúrese de que `quartus_stp` esté iniciado y de que el servidor escuche en el puerto `2540`.
+
+### Sprint 3: el procesamiento nunca termina
+
+Lea `STATUS` (`0x40004`): si el bit 2 (`timeout`) está activo, el watchdog abortó la ejecución. Aumente `TIMER_LIMIT` (`0x40008`), active `soft_reset` en `CTRL` y vuelva a iniciar. Confirme también que el umbral se escribió en `0x4000C` antes de `start`.
+
+## Notas
+
+La ruta de direcciones y la ruta de datos son explícitas. Deben mantenerse sincronizadas entre el hardware y el software.
+
+## Referencias
+
+[1] `vjtag_interface.sv` — decodificación de instrucciones y lógica de los registros de dirección y datos.
+
+[2] `vjtag_demo_top.sv` — diseño top-level de la FPGA y mapa de registros (demo independiente).
+
+[3] `jtag_server.tcl` — puente TCP de Quartus que accede a la interfaz vJTAG.
+
+[4] `jtag_fpga.py` — cliente Python que envía peticiones de lectura/escritura al puente de la FPGA.
