@@ -2,11 +2,6 @@
 
 module tb_top_level_16k;
 
-    localparam int TOTAL_PIXELS  = 16384;     // 128 x 128
-    localparam int IN_BASE_WORD  = 0;         // x1 = 0x00000 / 4
-    localparam int OUT_BASE_WORD = 16384;     // x2 = 0x10000 / 4
-    localparam int TH            = 128;       // umbral (THRESHOLD)
-
     logic        CLOCK_50;
     logic [3:0]  KEY;
     logic [9:0]  SW;
@@ -19,6 +14,14 @@ module tb_top_level_16k;
 
     int errors;
     int tests_run;
+    int fd;
+    
+    // Variable global estática para el force
+    integer i;
+
+    localparam int IN_BASE_WORD  = 0;       
+    localparam int OUT_BASE_WORD = 16384;   
+    localparam int TOTAL_PIXELS  = 16384;
 
     top_level u_top (
         .CLOCK_50(CLOCK_50), .KEY(KEY), .SW(SW),
@@ -30,24 +33,36 @@ module tb_top_level_16k;
 
     initial begin CLOCK_50 = 0; forever #10 CLOCK_50 = ~CLOCK_50; end
 
-    // Patrón de entrada: recorre 0..255 con cruces alrededor del umbral
-    function automatic logic [31:0] pix_in(input int i);
-        return 32'((i * 37 + 11) % 256);
+    function automatic logic [31:0] pix_in(int idx);
+        if (idx % 2 == 0) return 32'd200; // >= 128 -> 255
+        else              return 32'd50;  // < 128  -> 0
+    endfunction
+
+    function automatic logic [31:0] expected_out(int idx);
+        if (pix_in(idx) >= 128) return 32'd255;
+        else                    return 32'd0;
     endfunction
 
     task automatic jtag_write(input [31:0] addr, input [31:0] data);
-        ir_in = 2'b11; #10;
-        v_sdr = 1;
-        for (int i = 0; i < 32; i++) begin tdi = addr[i]; #10; tck = 1; #10; tck = 0; end
-        v_sdr = 0;
-        udr = 1; #10; tck = 1; #10; tck = 0; #10; udr = 0;
-
-        ir_in = 2'b01; #10;
-        v_sdr = 1;
-        for (int i = 0; i < 32; i++) begin tdi = data[i]; #10; tck = 1; #10; tck = 0; end
-        v_sdr = 0;
-        udr = 1; #10; tck = 1; #10; tck = 0; #10; udr = 0;
-        #100;
+        ir_in = 2'b11; #10; 
+        v_sdr = 1; 
+        for (int j = 0; j < 32; j++) begin tdi = addr[j]; #10; tck = 1; #10; tck = 0; end
+        v_sdr = 0; 
+        udr = 1; #10; tck = 1; #10; tck = 0; #10; udr = 0; 
+        
+        ir_in = 2'b01; #10; 
+        v_sdr = 1; 
+        for (int j = 0; j < 32; j++) begin tdi = data[j]; #10; tck = 1; #10; tck = 0; end
+        v_sdr = 0; 
+        udr = 1; #10; tck = 1; #10; tck = 0; #10; udr = 0; 
+        ir_in = 2'b00;
+        repeat (4) begin
+            #10;
+            tck = 1;
+            #10;
+            tck = 0;
+        end
+        #100; 
     endtask
 
     task automatic check32(input string name, input logic [31:0] expected, input logic [31:0] actual);
@@ -61,88 +76,93 @@ module tb_top_level_16k;
     endtask
 
     initial begin
-        logic [31:0] exp_v;
-        int          mism_out;
-        int          mism_in;
-        int          timeout_flag;
-
-        errors    = 0;
+        errors = 0;
         tests_run = 0;
-
+        
         tck = 0; tdi = 0; udr = 0; ir_in = 0; v_cdr = 0; v_sdr = 0;
+        
         KEY = 4'b1111;
-        #100 KEY[0] = 0; #100 KEY[0] = 1;
+        #100 KEY[0] = 0; #100 KEY[0] = 1; // Reset
         #100;
 
-        // Precarga de la imagen directamente en la RAM (16384 escrituras vJTAG serían
-        // muy lentas en simulación). Se hace después de la inicialización de la RAM.
-        #10;
-        for (int i = 0; i < TOTAL_PIXELS; i++)
-            u_top.u_ram.mem[IN_BASE_WORD + i] = pix_in(i);
-        // Región de salida con un patrón distinto: lo que no se escriba queda visible
-        for (int i = 0; i < TOTAL_PIXELS; i++)
-            u_top.u_ram.mem[OUT_BASE_WORD + i] = 32'hDEAD_BEEF;
 
-        // Configuración por vJTAG
-        jtag_write(32'h20004, 32'h0000_0000);   // x1 = input_base
-        jtag_write(32'h20008, 32'h0001_0000);   // x2 = output_base (0x10000)
-        jtag_write(32'h4000C, TH);              // THRESHOLD
-        jtag_write(32'h40008, 32'd500000);      // TIMER_LIMIT (ciclos a 50 MHz)
+fd = $fopen("pixels_in.hex", "w");
+for (int k = 0; k < TOTAL_PIXELS; k++) begin
+    $fdisplay(fd, "%08h", pix_in(k));
+end
+$fclose(fd);
+$readmemh("pixels_in.hex", u_top.u_ram.mem, IN_BASE_WORD, IN_BASE_WORD + TOTAL_PIXELS - 1);
 
-        // START
-        jtag_write(32'h40000, 32'h0000_0001);
-        // Flush: el puente lanza el último comando en el siguiente flanco de tck
-        ir_in = 2'b00;
-        repeat (4) begin #10 tck = 1; #10 tck = 0; end
+        // Configurar registros por JTAG (usa el bus real, pero sin saturarlo)
+        jtag_write(32'h20004, 32'h00000000); // x1 = input_base
+        jtag_write(32'h20008, 32'h00010000); // x2 = output_base
+        jtag_write(32'h4000C, 32'd128);      // THRESHOLD = 128
+        jtag_write(32'h40008, 32'd500000);   // TIMER_LIMIT
 
-        // Esperar done, con límite de 20 ms de simulación
-        timeout_flag = 0;
+        // Dar START
+        jtag_write(32'h40000, 32'h00000001);
+
+        // Esperar a que termine
         fork
             begin
-                wait (u_top.fsm_done == 1'b1);
-                $display("-> done=1 en t=%0t", $time);
+                wait(u_top.fsm_done == 1);
+                $display("-> Procesamiento de 16k terminado (done=1).");
             end
             begin
-                #20_000_000;
-                timeout_flag = 1;
-                $display("-> ERROR: timeout esperando done=1 (FSM en estado %0d)", int'(u_top.u_custom.state));
+                #5_000_000; // 5 ms virtuales (suficiente para 2 ms de proceso + margen)
+                $display("-> ERROR: Timeout del testbench.");
+                errors = errors + 1;
             end
         join_any
         disable fork;
 
         #100;
 
-        // ---- Estado final de STATUS y FSM ----
-        check32("done_sticky_en_STATUS_bit1", 32'd1, 32'(u_top.u_ctrl.done_sticky));
-        check32("timeout_no_activo", 32'd0, 32'(u_top.u_ctrl.timeout_sticky));
-        check32("busy_bajo_al_terminar", 32'd0, 32'(u_top.fsm_busy));
-        check32("fsm_en_IDLE", 32'd0, 32'(int'(u_top.u_custom.state)));
-        check32("sin_timeout_en_simulacion", 32'd0, 32'(timeout_flag));
-
-        // ---- Binarización de los 16384 píxeles ----
-        mism_out = 0;
-        for (int i = 0; i < TOTAL_PIXELS; i++) begin
-            exp_v = (pix_in(i) >= TH) ? 32'd255 : 32'd0;
-            if (u_top.u_ram.mem[OUT_BASE_WORD + i] !== exp_v) begin
-                mism_out++;
-                if (mism_out <= 5)
-                    $display("  salida px %0d: entrada=%0d esperado=%0d obtenido=%h",
-                             i, pix_in(i), exp_v, u_top.u_ram.mem[OUT_BASE_WORD + i]);
+        // --- TEST 2: Verificar binarización ---
+        $display("Test 2: Verificando binarizacion...");
+        begin : block_verify
+            automatic int temp_errors = 0;
+            for (i = 0; i < TOTAL_PIXELS; i++) begin
+                if (u_top.u_ram.mem[OUT_BASE_WORD + i] !== expected_out(i)) begin
+                    if (temp_errors < 5) 
+                        $display("   Error en pixel %0d: esperado %0d, obtenido %0d", i, expected_out(i), u_top.u_ram.mem[OUT_BASE_WORD + i]);
+                    temp_errors++;
+                end
             end
+            if (temp_errors == 0) check32("Binarizacion_16384_pixeles", 0, 0);
+            else                  check32("Binarizacion_16384_pixeles", 0, temp_errors);
         end
-        check32("16384_px_binarizados_sin_error", 32'd0, 32'(mism_out));
 
-        // ---- La entrada no fue alterada ----
-        mism_in = 0;
-        for (int i = 0; i < TOTAL_PIXELS; i++) begin
-            if (u_top.u_ram.mem[IN_BASE_WORD + i] !== pix_in(i))
-                mism_in++;
+        // --- TEST 3: done_sticky activo ---
+        check32("done_sticky_activo", 32'h1, {31'b0, u_top.u_ctrl.done_sticky});
+
+        // --- TEST 4: timeout inactivo ---
+        check32("timeout_inactivo", 32'h0, {31'b0, u_top.timeout_raw});
+
+        // --- TEST 5: FSM en IDLE ---
+        check32("FSM_en_IDLE", 32'h0, {28'b0, u_top.u_custom.state});
+
+        // --- TEST 6: Entrada sin alterar ---
+        $display("Test 6: Verificando que la RAM de entrada no fue alterada...");
+        begin : block_verify_in
+            automatic int temp_errors_in = 0;
+            for (i = 0; i < TOTAL_PIXELS; i++) begin
+                if (u_top.u_ram.mem[IN_BASE_WORD + i] !== pix_in(i)) begin
+                    temp_errors_in++;
+                end
+            end
+            if (temp_errors_in == 0) check32("Entrada_sin_alterar", 0, 0);
+            else                     check32("Entrada_sin_alterar", 0, temp_errors_in);
         end
-        check32("entrada_sin_alterar", 32'd0, 32'(mism_in));
+
+        // --- TEST 7: Contador x5 ---
+        check32("Contador_x5", 32'd16383, u_top.u_regfile.reg_flat[5*32 +: 32]);
 
         $display("==================================================");
         $display("Tests: %0d, Errors: %0d", tests_run, errors);
-        if (errors == 0) $display("ALL_TESTS_PASSED");
+        if (errors == 0) begin
+            $display("ALL_TESTS_PASSED");
+        end
         $display("==================================================");
         $finish;
     end

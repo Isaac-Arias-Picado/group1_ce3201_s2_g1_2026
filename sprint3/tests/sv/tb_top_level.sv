@@ -56,10 +56,6 @@ module tb_top_level;
         
         tck = 0; tdi = 0; udr = 0; ir_in = 0; v_cdr = 0; v_sdr = 0;
         
-        // Llenar el resto de la RAM con 0 para evitar que procese 'x'
-        for (int i = 4; i < 16384; i++) begin
-            u_top.u_ram.mem[i] = 32'd0;
-        end
 
         KEY = 4'b1111;
         #100 KEY[0] = 0; #100 KEY[0] = 1;
