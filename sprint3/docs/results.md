@@ -8,7 +8,7 @@ CE 3201 — Taller de Diseño Digital · Tarjeta DE10-Standard · Reloj base 50 
 
 | Área | Resultado | Estado |
 |------|-----------|--------|
-| Simulación Questa | 6 testbenches, 91 tests, 0 fallos | Cumple |
+| Simulación Questa | 6 testbenches, 90 tests, 0 fallos | Cumple |
 | Simulación cocotb | 50 tests, 50 pasan | Cumple |
 | Compilación Quartus | Sin errores | Cumple |
 | Timing (setup y hold) | Slack positivo en ambos dominios | Cumple |
@@ -26,7 +26,7 @@ vsim -c -do run_questa.do -l transcript.log
 py parse_logs.py transcript.log
 ```
 
-Última ejecución: 2026-10-24 22:00, ModelSim - Intel FPGA Edition 2020.1 (compilador 2020.02). Se compilaron 16 archivos de diseño y 6 testbenches con 0 errores y 0 warnings; `top_level.sv` se compila con `+define+SIMULATION`.
+Última ejecución: 2026-10-24 22:32, ModelSim - Intel FPGA Edition 2020.1 (compilador 2020.02). Se compilaron 16 archivos de diseño y 6 testbenches con 0 errores y 0 warnings; `top_level.sv` se compila con `+define+SIMULATION`.
 
 | # | Testbench | Tests | Fallos | Resultado | Cobertura |
 |---|-----------|-------|--------|-----------|-----------|
@@ -35,22 +35,13 @@ py parse_logs.py transcript.log
 | 3 | `tb_custom_logic` | 25 | 0 | ALL_TESTS_PASSED | Salidas de cada estado de la FSM (IDLE, LATCH, READ, WRITE_PIX, WRITE_REQ, WRITE_WAIT), 4 píxeles escritos a memoria y aborto por timeout |
 | 4 | `tb_top_level` | 4 | 0 | ALL_TESTS_PASSED | Sistema completo con 4 píxeles: 200 → 255, 50 → 0, 128 → 255, 127 → 0 |
 | 5 | `tb_vjtag_bus_bridge` | 22 | 0 | ALL_TESTS_PASSED | Escritura simple, estabilidad de datos bajo stall, cola de un espacio, `overrun` sticky, lecturas y palabra de estado |
-| 6 | `tb_top_level_16k` | 7 | 0 | ALL_TESTS_PASSED | Procesamiento de la imagen completa de 16384 píxeles |
+| 6 | `tb_top_level_16k` | 6 | 0 | ALL_TESTS_PASSED | Procesamiento de la imagen completa de 16384 píxeles, `done_sticky`, timeout inactivo, FSM en IDLE, entrada sin alterar y contador x5 |
 
-**Total:** 91 tests (22 + 11 + 25 + 4 + 22 + 7), 0 fallos. Salida de `parse_logs.py`:
+**Total:** 90 tests (22 + 11 + 25 + 4 + 22 + 6), 0 fallos. Conteo del transcript: 6 de 6 testbenches terminan con `ALL_TESTS_PASSED`, con `Errors: 0` en cada compilación y en cada simulación.
 
-```text
-Procesando archivo: transcript.log
-Resumen escrito en: questa_test_summary.log
-ERRORS=0, WARNINGS=0
-Estado: PASSED
-```
+Tiempos simulados: `tb_top_level` termina en 1 979.75 µs y `tb_top_level_16k` en 1 974.13 µs.
 
-Conteo del transcript: 6 de 6 testbenches terminan con `ALL_TESTS_PASSED`.
-
-Tiempos simulados: `tb_top_level` termina en 1 979.75 µs; en `tb_top_level_16k` la señal `done` se activa a los 1 973.81 µs.
-
-Lo que cubre `tb_top_level_16k`: procesamiento de 16384 píxeles de la imagen de prueba, binarización verificada píxel por píxel, bit `done_sticky` activo al terminar (STATUS bit 1), timeout inactivo, `busy` en bajo, FSM en IDLE, y entrada sin alterar.
+Lo que cubre `tb_top_level_16k`: procesamiento de 16384 píxeles de la imagen de prueba, binarización verificada píxel por píxel, bit `done_sticky` activo al terminar, timeout inactivo, FSM en IDLE, entrada sin alterar y contador de píxeles en x5.
 
 ---
 
@@ -115,9 +106,9 @@ La RAM se sintetizó en M10K y no en lógica. Eso confirma el requisito AC 3.
 
 **Validez de la verificación.** Las pruebas en Questa cubren los dos caminos críticos del sistema: el bus con prioridad y backpressure, y el procesamiento completo de la imagen. El testbench de 16384 píxeles usa una imagen de prueba que cruza el umbral, así que una binarización incorrecta en cualquier punto del procesamiento se detectaría.
 
-**Pérdida de comandos vJTAG.** Durante el desarrollo, el puente descartaba comandos cuando había una transacción pendiente. Eso se corrigió con una cola de un espacio. Con esa cola, dos comandos consecutivos nunca se pierden. Un tercer comando solo se pierde si el bus no responde antes de que llegue. Para evitar esa situación, la función `write` de `jtag_fpga.py` consulta el estado del puente antes de cada envío y espera si la cola está llena. Con el host operando de esa forma, no se pierden comandos. Esta garantía depende del software del host; el hardware por sí solo solo protege hasta dos comandos.
+**Pérdida de comandos vJTAG.** Durante el desarrollo, el puente descartaba comandos cuando había una transacción pendiente. Eso se corrigió con una cola de un espacio. Con esa cola, dos comandos consecutivos nunca se pierden. Un tercer comando solo se pierde si el bus no responde antes de que llegue. Para evitar esa situación, los comandos interactivos `write` y `read` de `jtag_fpga.py` consultan el estado del puente antes de cada envío y esperan si la cola está llena; `consola.py` no consulta el estado y espacia los accesos con una pausa de 10 ms. Con el host operando de esa forma, no se pierden comandos. Esta garantía depende del software del host; el hardware por sí solo solo protege hasta dos comandos.
 
-**Último comando del testbench.** En simulación, el puente lanza cada comando en el siguiente flanco de `tck`. Si el testbench no genera flancos después del último comando, ese comando nunca se ejecuta. Esto explicó un fallo inicial de `tb_top_level`. En hardware se espera que no ocurra, porque el host envía BYPASS al final de cada operación; esto debe confirmarse con la captura de SignalTap de la transferencia.
+**Último comando del testbench.** En simulación, el puente lanza cada comando en el siguiente flanco de `tck`. Si el testbench no genera flancos después del último comando, ese comando nunca se ejecuta. Esto explicó un fallo inicial de `tb_top_level`. En hardware se espera que no ocurra, porque `jtag_server.tcl` envía BYPASS (`IR = 0`) al final de cada operación; falta confirmarlo con una captura de SignalTap de la transferencia.
 
 **Cruce de dominios.** El handshake con toggles y la sincronización de 3 flip-flops no depende de que el dato llegue en un ciclo específico. Los datos multibit se mantienen estables hasta que llega el reconocimiento. Los resultados de timing confirman que el cruce cumple con holgura positiva.
 
@@ -139,8 +130,9 @@ Capturas de SignalTap sobre las instancias `u_arbiter` (`bus_arbiter`) y `u_ctrl
 
 Captura 2026/10/21 18:35:51. Antes del disparo, `fsm_valid`, `fsm_ready` y `bus_valid` pulsan juntas: la FSM está transfiriendo píxeles. En la muestra 0 sube `timeout_raw` y, a la vez, `fsm_block`; ambas se mantienen en alto. Desde ese punto la FSM deja de ocupar el bus (`bus_valid` y `fsm_ready` quedan en bajo). `vjtag_valid` y `vjtag_ready` permanecen en bajo durante toda la captura.
 
+<!-- AGREGAR IMAGEN: captura de SignalTap del 2026/10/21 18:35:51 (timeout_raw y fsm_block suben en la muestra 0) -->
 
-![Figura 1. Captura de SignalTap: el timeout levanta fsm_block y la FSM deja de pedir el bus](../img/signaltap_timeout_fsm_block.jpg)
+![Figura 1. Captura de SignalTap: el timeout levanta fsm_block y la FSM deja de pedir el bus](img/signaltap_timeout_fsm_block.jpg)
 
 *Figura 1. `timeout_raw` sube en la muestra 0 y `fsm_block` lo sigue; la FSM deja de ocupar el bus.*
 
@@ -148,8 +140,9 @@ Captura 2026/10/21 18:35:51. Antes del disparo, `fsm_valid`, `fsm_ready` y `bus_
 
 Captura 2026/10/21 18:32:47. Durante el procesamiento, `fsm_valid`, `fsm_ready` y `bus_valid` pulsan de forma repetida, con `timeout_raw` y `fsm_block` en bajo. En la muestra 0 aparece un pulso de `vjtag_valid` y `vjtag_ready` sube en el mismo instante: el acceso del host se completa con la FSM activa y sin que haya timeout.
 
+<!-- AGREGAR IMAGEN: captura de SignalTap del 2026/10/21 18:32:47 (pulso de vjtag_valid / vjtag_ready en la muestra 0) -->
 
-![Figura 2. Captura de SignalTap: acceso de vJTAG mientras la FSM está procesando](../img/signaltap_vjtag_durante_fsm.jpg)
+![Figura 2. Captura de SignalTap: acceso de vJTAG mientras la FSM está procesando](img/signaltap_vjtag_durante_fsm.jpg)
 
 *Figura 2. Un acceso de vJTAG (`vjtag_valid` y `vjtag_ready` en la muestra 0) ocurre mientras la FSM está activa.*
 

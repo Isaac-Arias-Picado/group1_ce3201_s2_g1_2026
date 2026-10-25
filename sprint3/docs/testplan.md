@@ -18,8 +18,9 @@ Escenarios explícitos: **backpressure**, **expiración de TIMER_LIMIT**, **RAZ/
 | Herramienta | Uso |
 |-------------|-----|
 | cocotb 2.0.1 + Verilator 5.051 | Pruebas unitarias |
-| Questa Intel FPGA Edition 2020.1 | Testbenches SV con `.wlf` |
+| ModelSim - Intel FPGA Edition 2020.1 (Questa) | Testbenches SV con `.wlf` |
 | `parse_logs.py` | Resumen del `transcript.log` de Questa |
+| Verilator 5.051 (`--lint-only`) | Lint de los fuentes de `sprint3` y de la ALU de Sprint 1 |
 | Quartus Prime (TimeQuest) | Síntesis, timing y reportes de recursos |
 | SignalTap | Captura de señales en hardware a 50 MHz |
 
@@ -93,9 +94,9 @@ Escenarios explícitos: **backpressure**, **expiración de TIMER_LIMIT**, **RAZ/
 | 3 | `tb_custom_logic` | Idle hasta start, binarización, timeout aborta | AC 8, AC 9 |
 | 4 | `tb_top_level` | Integración de 4 píxeles (smoke test de integración) | AC 9 |
 | 5 | `tb_vjtag_bus_bridge` | Escritura, stall con dato estable, cola de un espacio, overrun sticky, lectura, estado del puente | AC 1, AC 2 |
-| 6 | `tb_top_level_16k` | 16384 píxeles binarizados, bit `done` de STATUS, sin timeout, FSM en IDLE, entrada sin alterar | AC 9 |
+| 6 | `tb_top_level_16k` | 16384 píxeles binarizados, `done_sticky`, sin timeout, FSM en IDLE, entrada sin alterar, contador x5 | AC 9 |
 
-**Total Questa:** 91 tests en 6 testbenches (22 + 11 + 25 + 4 + 22 + 7).
+**Total Questa:** 90 tests en 6 testbenches (22 + 11 + 25 + 4 + 22 + 6).
 
 **Nota:** los escenarios RAZ/WI se verifican en cocotb (`mmio_router.test_raz` y `test_wi`). Questa no los repite porque son combinacionales y ya tienen cobertura unitaria completa.
 
@@ -119,23 +120,26 @@ Escenarios explícitos: **backpressure**, **expiración de TIMER_LIMIT**, **RAZ/
 - **Questa:** `tb_vjtag_bus_bridge` T7. El estado de la cola se lee correctamente con el bus ocupado y libre.
 
 ### 5.5 Procesamiento completo
-- **Questa:** `tb_top_level_16k`. Procesa 16384 píxeles, verifica la binarización de cada uno y el bit `done`.
+- **Questa:** `tb_top_level_16k`. Procesa 16384 píxeles, verifica la binarización de cada uno, el bit `done_sticky` y el contador x5.
+
+### 5.6 Verificación en hardware
+- **SignalTap:** dos capturas a 50 MHz (ver `results.md` §7). La primera muestra que `timeout_raw` levanta `fsm_block` y la FSM deja de pedir el bus (AC 8). La segunda muestra un acceso de vJTAG mientras la FSM procesa (AC 2).
 
 ---
 
 ## 6. Trazabilidad AC ↔ pruebas
 
-| AC | Descripción | cocotb | Questa |
-|----|-------------|--------|--------|
-| AC 1 | Backpressure y stall | `bus_arbiter.test_backpressure`, `regfile_32.test_mmio_write_stalls_during_fsm_write` | `tb_bus_arbiter`, `tb_vjtag_bus_bridge` |
-| AC 2 | Prioridad fija y sin pérdida | `bus_arbiter.test_priority_vjtag` | `tb_bus_arbiter`, `tb_vjtag_bus_bridge` (T4, T4b) |
-| AC 3 | RAM 128 KB | `ram_128kb.*` | — |
-| AC 4 | Banco RISC-V | `regfile_32.*`, `register_nb.*` | — |
-| AC 5 | CTRL/STATUS/TIMER/THRESHOLD | `control_regs.*` | — |
-| AC 6 | Decodificador MMIO | `mmio_router.test_boundaries` | — |
-| AC 7 | RAZ / WI | `mmio_router.test_raz`, `test_wi` | — |
-| AC 8 | Temporizador y timeout | `hw_timer.*`, `custom_logic.test_timeout_aborts` | `tb_hw_timer`, `tb_custom_logic` |
-| AC 9 | Binarización y 16384 px | `custom_logic.*` | `tb_custom_logic`, `tb_top_level_16k` |
+| AC | Descripción | cocotb | Questa | SignalTap |
+|----|-------------|--------|--------|-----------|
+| AC 1 | Backpressure y stall | `bus_arbiter.test_backpressure`, `regfile_32.test_mmio_write_stalls_during_fsm_write` | `tb_bus_arbiter`, `tb_vjtag_bus_bridge` | — |
+| AC 2 | Prioridad fija y sin pérdida | `bus_arbiter.test_priority_vjtag` | `tb_bus_arbiter`, `tb_vjtag_bus_bridge` (T4, T4b) | Captura 2 (`results.md` §7.2) |
+| AC 3 | RAM 128 KB | `ram_128kb.*` | — | — |
+| AC 4 | Banco RISC-V | `regfile_32.*`, `register_nb.*` | — | — |
+| AC 5 | CTRL/STATUS/TIMER/THRESHOLD | `control_regs.*` | — | — |
+| AC 6 | Decodificador MMIO | `mmio_router.*`, `led_hex_driver.*` | — | — |
+| AC 7 | RAZ / WI | `mmio_router.test_raz`, `test_wi` | — | — |
+| AC 8 | Temporizador y timeout | `hw_timer.*`, `custom_logic.test_timeout_aborts` | `tb_hw_timer`, `tb_custom_logic` | Captura 1 (`results.md` §7.1) |
+| AC 9 | Binarización y 16384 px | `custom_logic.*` | `tb_custom_logic`, `tb_top_level_16k` | — |
 
 ---
 
@@ -144,20 +148,42 @@ Escenarios explícitos: **backpressure**, **expiración de TIMER_LIMIT**, **RAZ/
 ### cocotb
 ```bash
 cd sprint3/tests/cocotb
-make all
+make
 ```
 
 ### Questa
 ```powershell
 cd sprint3\tests\sv
-vsim -c -do run_questa.do | Tee-Object -FilePath transcript.log
-python3 parse_logs.py transcript.log
+vsim -c -do run_questa.do -l transcript.log
+py parse_logs.py transcript.log
 ```
 
 `parse_logs.py` valida:
 - Que se ejecutaron 6 testbenches.
 - Que hay 6 marcas `ALL_TESTS_PASSED`.
-- Que el log se lee correctamente en UTF-16 (con BOM, como lo genera PowerShell) o en UTF-8.
+- Que el log se lee correctamente en UTF-16 (con BOM, como lo genera `Tee-Object` de PowerShell) o en UTF-8.
+
+### Lint (Verilator)
+Desde la raíz del repositorio, dentro del devcontainer. `+define+SIMULATION` evita instanciar el IP `vjtag` de Altera, que Verilator no tiene.
+
+```bash
+verilator --lint-only -Wall +define+SIMULATION --top-module top_level \
+  sprint1/src/alu_types_pkg.sv sprint1/src/alu.sv \
+  sprint3/blocks/bcd2seven/bcd2seven_seg_pkg.sv sprint3/blocks/bcd2seven/bcd2seven_seg_decoder.sv \
+  sprint3/blocks/vjtag_interface/vjtag_interface.sv \
+  sprint3/src/register_nb.sv sprint3/src/regfile_32.sv sprint3/src/ram_128kb.sv \
+  sprint3/src/bus_arbiter.sv sprint3/src/mmio_router.sv sprint3/src/control_regs.sv \
+  sprint3/src/hw_timer.sv sprint3/src/led_hex_driver.sv sprint3/src/vjtag_bus_bridge.sv \
+  sprint3/src/custom_logic.sv sprint3/src/top_level.sv
+```
+
+Resultado de la ejecución del 2026-10-24 (Verilator 5.051): ninguna advertencia funcional (latches, anchos de bits, `case` incompleto, múltiples drivers). Con `-Wall` aparecen 31 advertencias de estilo:
+
+| Aviso | Cantidad | Origen |
+|-------|----------|--------|
+| `EOFNEWLINE` | 11 | Falta el salto de línea al final de archivos de Sprint 1 y Sprint 3 |
+| `PINCONNECTEMPTY` | 6 | Salidas de depuración y estado que `top_level.sv` deja sin conectar a propósito (`debug_dr1`, `debug_dr2`, `b_rdata`, `done_sticky`, `timeout_sticky`, `count`) |
+| `UNUSEDSIGNAL` | 14 | Bits bajos de direcciones alineadas a palabra, entradas de la tarjeta sin uso (`SW`, `KEY[3:1]`), `jtag_overrun`, y señales que el diseño no necesita (`mgr_wdata` y `mgr_we` del router, `alu_result` y flags no usados en `custom_logic`) |
 
 ---
 
@@ -167,7 +193,7 @@ python3 parse_logs.py transcript.log
 |----------|--------|--------|
 | Errores de compilación (Questa) | 0 | Cumple |
 | Tests cocotb pasados | 50/50 | Cumple |
-| Tests Questa pasados | 91/91 | Cumple |
+| Tests Questa pasados | 90/90 | Cumple |
 | Testbenches Questa ejecutados | 6/6 | Cumple |
-| Lint Verilator | 0 fallos | Cumple |
+| Lint Verilator (`-Wall`) | 0 advertencias funcionales (avisos de estilo documentados en §7) | Cumple |
 | Cobertura de ACs | 9/9 | Cumple |

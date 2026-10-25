@@ -137,7 +137,7 @@ Leer la dirección `0xFFFFFFF0` (con el flujo de lectura de §7.3) devuelve:
 | 1 | `queue_full` | Hay un comando en cola. No enviar otro, o se descartará |
 | 2 | `overrun` | Sticky: se descartó al menos un comando desde el último reset |
 
-**Regla del host:** escribir solo cuando `queue_full = 0`. `jtag_fpga.py` lo verifica automáticamente antes de cada `write` y `read`.
+**Regla del host:** escribir solo cuando `queue_full = 0`. Los comandos interactivos `write` y `read` de `jtag_fpga.py` lo verifican automáticamente antes de cada envío. `consola.py` no lo verifica: espacia los accesos con una pausa de 10 ms.
 
 ### 7.5 Ancho de datos
 
