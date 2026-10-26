@@ -298,47 +298,65 @@ alu_flags [flags_t] ──►│                                            │�
 
 Estados: IDLE → LATCH → READ_REQ → READ_WAIT → WRITE_PIX → ALU → WRITE_REQ → (READ_REQ para el siguiente píxel, o FINISH al completar 16384). ABORT se alcanza desde cualquier estado activo si hay `timeout`.
 
-- **IDLE:** al llegar `start`, escribe 0 en x5 y pasa a LATCH.
+- **IDLE:** al llegar `start` (y sin `soft_reset`), escribe 0 en x5 y pasa a LATCH.
 - **LATCH:** copia x1 y x2 (bases) y escribe TH en x4.
-- **READ_REQ / READ_WAIT:** lee el píxel de la RAM por el bus.
+- **READ_REQ / READ_WAIT:** lee el píxel de la RAM por el bus. `READ_WAIT` captura `rdata` en `pixel_reg` cuando `ready = 1`.
 - **WRITE_PIX:** guarda el píxel en x3.
 - **ALU:** calcula `x3 − x4` con la ALU de 32 bits y captura el bit N.
 - **WRITE_REQ:** presenta `valid` y `we` hasta que `ready` confirma la escritura del píxel (`255` si `N = 0`, o `0` si `N = 1`). En ese mismo ciclo incrementa `pixel_idx` y activa `x5_pending`. No hay estado de espera posterior.
-- **x5_pending:** registro que escribe x5 en el ciclo siguiente a la confirmación, con el valor ya incrementado. Está fuera del camino combinacional de `ready`, para no crear un lazo con `fsm_ready` (ver §9).
+- **x5_pending:** registro (no estado) que vale 1 en el ciclo siguiente a cada confirmación de `WRITE_REQ`. Mientras vale 1, fuerza `reg_we = 1`, `reg_waddr = 5` y `reg_wdata = pixel_idx`, sin importar en qué estado esté la FSM. Así x5 se escribe aunque el timeout llegue en ese mismo ciclo. Está fuera del camino combinacional de `ready`, para no crear un lazo con `fsm_ready` (ver §9). Solo `soft_reset` lo cancela.
 - **FINISH:** `done` se activa durante un ciclo y `done_sticky` queda en 1. Ocurre después de procesar 16384 píxeles (AC 9).
+- **soft_reset:** desde cualquier estado lleva la FSM a IDLE y limpia `pixel_idx`. No está dibujado en el diagrama para no saturarlo.
 
-Diagrama de estados:
+Diagrama de estados (las transiciones usan las condiciones de `custom_logic.sv`):
 
 ```mermaid
 stateDiagram-v2
     [*] --> IDLE
-    IDLE --> LATCH: start
+
+    IDLE --> LATCH: start && !soft_reset
     note right of IDLE
         Al start: x5 ← 0
     end note
 
-    LATCH --> READ_REQ: sin timeout
-    READ_REQ --> READ_WAIT: sin timeout
-    READ_WAIT --> WRITE_PIX: ready
-    WRITE_PIX --> ALU: sin timeout
-    ALU --> WRITE_REQ: sin timeout
+    LATCH --> READ_REQ: !timeout
+    LATCH --> ABORT: timeout
     note right of LATCH
         x1, x2 ← bases
         x4 ← TH
     end note
-    note right of WRITE_PIX
-        x3 ← píxel
+
+    READ_REQ --> READ_WAIT: !timeout
+    READ_REQ --> ABORT: timeout
+    note right of READ_REQ
+        valid=1, we=0
     end note
+
+    READ_WAIT --> WRITE_PIX: ready
+    READ_WAIT --> ABORT: timeout
+    note right of READ_WAIT
+        captura rdata en pixel_reg
+    end note
+
+    WRITE_PIX --> ALU: !timeout
+    WRITE_PIX --> ABORT: timeout
+    note right of WRITE_PIX
+        x3 ← pixel_reg
+    end note
+
+    ALU --> WRITE_REQ: !timeout
+    ALU --> ABORT: timeout
     note right of ALU
         x3 − x4, captura bit N
     end note
 
-    WRITE_REQ --> READ_REQ: ready y idx < 16383
-    WRITE_REQ --> FINISH: ready y idx = 16383
+    WRITE_REQ --> READ_REQ: ready && pixel_idx != 16383
+    WRITE_REQ --> FINISH: ready && pixel_idx == 16383
+    WRITE_REQ --> ABORT: timeout
     note right of WRITE_REQ
         valid=1, we=1 hasta ready
-        al ready: idx ← idx + 1
-        ciclo siguiente: x5 ← idx (x5_pending)
+        al ready: pixel_idx ← pixel_idx + 1
+        y x5_pending ← 1 (registro, no estado)
     end note
 
     FINISH --> IDLE
@@ -347,12 +365,6 @@ stateDiagram-v2
         done_sticky = 1
     end note
 
-    LATCH --> ABORT: timeout
-    READ_REQ --> ABORT: timeout
-    READ_WAIT --> ABORT: timeout
-    WRITE_PIX --> ABORT: timeout
-    ALU --> ABORT: timeout
-    WRITE_REQ --> ABORT: timeout
     ABORT --> IDLE
 ```
 
