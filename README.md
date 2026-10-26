@@ -5,7 +5,7 @@
 
 # CE-3201 Taller de Diseño Digital
 
-Repositorio base para los sprints del curso CE-3201 Taller de Diseño Digital. Este repositorio centraliza el código fuente, la documentación y los flujos de integración continua (CI) organizados modularmente por sprints (`sprint0`, `sprint1`, `sprint2`).
+Repositorio base para los sprints del curso CE-3201 Taller de Diseño Digital. Este repositorio centraliza el código fuente, la documentación y los flujos de integración continua (CI) organizados modularmente por sprints (`sprint0`, `sprint1`, `sprint2`, `sprint3`).
 
 ## Estructura General del Repositorio
 
@@ -27,6 +27,14 @@ Repositorio base para los sprints del curso CE-3201 Taller de Diseño Digital. E
     * `quartus/`: Proyecto de Quartus (`.qsf`, `timing_constraints.sdc`).
     * `src/`: Banco de registros discreto (`register_bank.sv`, `register_16b.sv`), sincronizadores y detector de flancos (`sync_double_flop.sv`, `edge_detector.sv`, `reset_bridge.sv`), FSM de Ensamblaje (`input_fsm.sv`), FSM de Ejecución (`exec_fsm.sv`), reutilizando la ALU del Sprint 1.
     * `tests/cocotb/` y `tests/sv/`: Bancos de prueba por módulo (un subdirectorio de cocotb por bloque).
+* `sprint3/`: Directorio correspondiente al Sprint 3 (Procesamiento de imágenes, Custom Logic y Comunicación vJTAG):
+    * `docs/`: Documentación técnica del sprint (`ICD.md`, `architecture.md`, `testplan.md`, `results.md`).
+    * `quartus/`: Proyecto de Quartus (`.qsf`, `.qpf`) e IP del Virtual JTAG (`vjtag/`).
+    * `src/`: Lógica del sistema (`bus_arbiter.sv`, `mmio_router.sv`, `custom_logic.sv`, `top_level.sv`, etc.).
+    * `blocks/`: Bloques reutilizados (`vjtag_interface.sv`, decodificadores BCD).
+    * `scripts/`: Servidor TCL (`jtag_server.tcl`) y cliente Python (`jtag_fpga.py`).
+    * `tests/cocotb/`: Pruebas unitarias por módulo en cocotb.
+    * `tests/sv/`: Testbenches de integración en Questa.
 * `Dockerfile`: Imagen de contenedor para la ejecución estandarizada en la nube.
 * `Makefile`: Orquestrador global de tareas para el repositorio.
 * `README.md`: Documentación principal del repositorio.
@@ -35,7 +43,7 @@ Repositorio base para los sprints del curso CE-3201 Taller de Diseño Digital. E
 
 * **Simulación open-source (Verilator, Cocotb, Icarus):** corre dentro del `.devcontainer/` (Docker), tanto localmente (Docker Desktop + WSL2 en Windows, o Docker nativo en Linux) como en CI, donde GitHub Actions levanta el mismo devcontainer sobre `ubuntu-latest`. No hace falta instalar estas herramientas fuera del contenedor.
 * **Questa / ModelSim (obligatorio para los testbenches SystemVerilog, `tests/sv/`):** las instrucciones del curso exigen Questa para esta parte — Icarus **no** es un sustituto válido, solo se usa como verificación adicional open-source en CI (ver abajo). Corre en Windows nativo, **fuera** del devcontainer; en este repo se usa ModelSim-Intel FPGA Starter Edition (instalado junto con Quartus Prime Lite, típicamente en `C:\intelFPGA_lite\<version>\modelsim_ase\win64`). Verificá que `vsim` esté en el `PATH` (`Get-Command vsim` en PowerShell) antes de correr `make simulate_questa`.
-* **Síntesis y programación de la FPGA (Quartus Prime, DE10-Standard vía USB-Blaster):** requiere Windows nativo (o Linux nativo con los drivers correspondientes); no corre dentro del devcontainer.
+* **Síntesis y programación de la FPGA (Quartus Prime, DE10-Standard vía USB-Blaster):** requiere Windows nativo (o Linux nativo con los drivers correspondientes); no corre dentro del devcontainer. A partir del Sprint 3 también se necesita `quartus_stp` en el `PATH` para levantar el servidor JTAG (`jtag_server.tcl`).
 
 ## Flujo de Trabajo General
 
@@ -71,6 +79,12 @@ python parse_logs.py transcript.log   # genera questa_test_summary.log real
 
 ```bash
 make -C sprintN/tests/cocotb/<modulo>
+```
+
+En el Sprint 3 el Makefile de `tests/cocotb/` corre todos los módulos de una vez:
+
+```bash
+make -C sprint3/tests/cocotb
 ```
 
 **Icarus (opcional, solo replica el check open-source del Gatekeeper)** — *no*
