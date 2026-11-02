@@ -5,6 +5,10 @@
 *.swo
 *~
 
+# Archivos PDF (Evita que se suban PDFs accidentales como el de la basura)
+*.pdf
+!sprint*/docs/**/*.pdf
+
 # Python test and cache artefacts
 __pycache__/
 .pytest_cache/
@@ -16,13 +20,19 @@ coverage/
 # Verilator / cocotb generated files
 obj_dir/
 sim_build/
+sim_build_*/
 results.xml
-**/dump.vcd
+results_*.xml
+gatekeeper_artifacts/
+dump.vcd
+dump.fst
 
-# Questa / vsim,vlog simulation artefacts (supports nested sprint directories)
+# Questa / ModelSim simulation artefacts (supports nested sprint directories)
 **/work/
 **/transcript*
 **/*.wlf
+!sprint3/docs/assets/Evidencia_sprint3/tb_bus_arbiter.wlf
+!sprint3/docs/assets/Evidencia_sprint3/tb_mmio_router.wlf
 **/*.mti
 **/*.dat
 **/*.dbs
@@ -33,9 +43,10 @@ results.xml
 **/sc_dpiheader.h
 **/vsim.dbg
 **/tests/sv/sim_out
-!sprint*/tests/sv/questa_test_summary.log
+**/questa_test_summary.log
 
-# Quartus / FPGA tooling artefacts (supports nested sprint directories)
+# Quartus / FPGA tooling artefacts
+cr_ie_info.json
 **/quartus/*
 !**/quartus/*.sdc
 !**/quartus/*.qpf
@@ -44,6 +55,11 @@ results.xml
 !**/quartus/*.svh
 !**/quartus/*.v
 !**/quartus/*.tcl
+!sprint3/quartus/vjtag.qsys
+!sprint3/quartus/vjtag.sopcinfo
+!sprint3/quartus/vjtag/
+!sprint3/quartus/vjtag/**
+!sprint3/quartus/signal_tap.stp
 **/quartus/db/
 **/quartus/incremental_db/
 **/quartus/output_files/
@@ -55,7 +71,10 @@ results.xml
 **/quartus/*.orig
 **/quartus/*.rej
 
+# Local FPGA backups and execution metadata
+/sprint3/resultados/**/*.sof
+/sprint3/resultados/**/identificacion.txt
+
 # Keep intentional local synthesis reports and repo marker (per sprint)
 sprint*/output_files/*
 !sprint*/output_files/.gitkeep
-!sprint*/output_files/*.rpt
