@@ -35,7 +35,7 @@ module control_unit (
             end
 
             DECODE: begin
-                case (opcode)
+                unique case (opcode)
                     7'b0000011: next_state = MEM_ADR;    // lw
                     7'b0100011: next_state = MEM_ADR;    // sw
                     7'b0110011: next_state = EXECUTE;    // R-Type
@@ -138,7 +138,7 @@ module control_unit (
                 ctrl.alu_src_b = (opcode == 7'b0110011) ? 2'b00 : 2'b01; // rs2 (R) o Imm (I)
                 
                 // Decodificación de la operación de la ALU
-                case (funct3)
+                unique case (funct3)
                     3'b000: ctrl.alu_op = (opcode == 7'b0110011 && funct3[2]) ? 4'b0001 : 4'b0000; // SUB o ADD
                     3'b001: ctrl.alu_op = 4'b0101; // SLL
                     3'b010: ctrl.alu_op = 4'b1000; // SLT
@@ -147,6 +147,7 @@ module control_unit (
                     3'b101: ctrl.alu_op = 4'b0110; // SRL / SRA (simplificado)
                     3'b110: ctrl.alu_op = 4'b0011; // OR
                     3'b111: ctrl.alu_op = 4'b0010; // AND
+                    default: ctrl.alu_op = 4'b0000; 
                 endcase
             end
 
