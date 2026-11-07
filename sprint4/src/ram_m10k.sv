@@ -1,58 +1,47 @@
-module ram_128kb #(
-  parameter int DATA_W = 32,
-  parameter int DEPTH  = 32768
+module ram_m10k #(
+    parameter int    DATA_W    = 32,
+    parameter int    DEPTH     = 256,
+    parameter string INIT_FILE = ""
 ) (
-  input  logic              clk,
-  input  logic              rst_n,
-
-  // Port A: bus subordinate (0x00000 - 0x1FFFF), valid/ready
-  input  logic [16:0]       a_addr,
-  input  logic [DATA_W-1:0] a_wdata,
-  input  logic              a_we,
-  input  logic              a_valid,
-  output logic              a_ready,
-  output logic [DATA_W-1:0] a_rdata,
-
-  // Port B: segundo puerto nativo (lectura síncrona de 1 ciclo)
-  input  logic [14:0]       b_waddr_raddr,
-  input  logic [DATA_W-1:0] b_wdata,
-  input  logic              b_we,
-  output logic [DATA_W-1:0] b_rdata
+    input  logic                     clk,
+    input  logic                     rst_n,
+    input  logic [$clog2(DEPTH)-1:0] addr,    // índice de palabra
+    input  logic [DATA_W-1:0]        wdata,
+    input  logic                     we,
+    input  logic                     valid,
+    output logic                     ready,
+    output logic [DATA_W-1:0]        rdata
 );
-
-  localparam int ADDR_W = $clog2(DEPTH);
 
   (* ramstyle = "M10K" *) logic [DATA_W-1:0] mem [0:DEPTH-1];
 
-  logic [ADDR_W-1:0] a_word;
-  logic              a_rd_done;
-
-  assign a_word = a_addr[16:2];
-
-  // ---- Puerto A: un bloque síncrono propio ----
-  always_ff @(posedge clk) begin
-    if (a_valid && a_we)
-      mem[a_word] <= a_wdata;
-    a_rdata <= mem[a_word];
+  initial begin
+      if (INIT_FILE != "") begin
+          $readmemh(INIT_FILE, mem);
+      end
   end
 
-  // ---- Puerto B: otro bloque síncrono propio ----
+  logic              rd_done;
+
+
   always_ff @(posedge clk) begin
-    if (b_we)
-      mem[b_waddr_raddr] <= b_wdata;
-    b_rdata <= mem[b_waddr_raddr];
+    if (valid && we) begin
+      mem[addr] <= wdata;
+    end
+    rdata <= mem[addr];
   end
 
-  // Handshake del puerto A: lectura con latencia de 2 ciclos
   always_ff @(posedge clk or negedge rst_n) begin
-    if (!rst_n)
-      a_rd_done <= 1'b0;
-    else
-      a_rd_done <= a_valid & ~a_we & ~a_rd_done;
+    if (!rst_n) begin
+      rd_done <= 1'b0;
+    end
+    else begin
+      rd_done <= valid & ~we & ~rd_done;
+    end
   end
 
   always_comb begin
-    a_ready = a_valid & (a_we | a_rd_done);
+    ready = valid & (we | rd_done);
   end
 
-endmodule : ram_128kb
+endmodule : ram_m10k
