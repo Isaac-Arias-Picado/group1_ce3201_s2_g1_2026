@@ -28,34 +28,34 @@ El host (Python sobre vJTAG) carga el firmware y la imagen, inicia la ejecución
 
 | ID | Requisito | Criterio de aceptación verificable | Verificación | Issue |
 |---|---|---|---|---|
-| F-01 | Subconjunto de 28 instrucciones | Decodificador y ruta de datos ejecutan R (10), I (11), S (1), B (4), U (1), J (1). Solo `lw`/`sw` para acceso a palabras alineadas. | Cocotb por instrucción | Pendiente |
-| F-02 | `lui` y pseudoinstrucciones | `lui` carga los 20 bits superiores. El ensamblador traduce `li`, `mv`, `j`, `ret`, `bgt`, `ble` a las 28 nativas. | Cocotb + ensamblado de `firmware.s` | Pendiente |
-| F-03 | Multiciclo Harvard con `ready/valid` | CU multiciclo. Dos buses independientes (fetch y datos). El CPU se congela únicamente si tiene una transacción activa (`valid=1`) y el bus correspondiente responde con `ready=0`. Un bus inactivo no congela la ejecución. | Cocotb con inyección de stall | Pendiente |
-| F-04 | Modo paso a paso | Selector de reloj mediante **`SW[0]`** (50 MHz o modo manual). En modo manual, cada pulsación de **`KEY[1]`** genera el avance de un ciclo. | Verificación en placa | Pendiente |
+| F-01 | Subconjunto de 28 instrucciones | Decodificador y ruta de datos ejecutan R (10), I (11), S (1), B (4), U (1), J (1). Solo `lw`/`sw` para acceso a palabras alineadas. | Cocotb por instrucción | #118 |
+| F-02 | `lui` y pseudoinstrucciones | `lui` carga los 20 bits superiores. El ensamblador traduce `li`, `mv`, `j`, `ret`, `bgt`, `ble` a las 28 nativas. | Cocotb + ensamblado de `firmware.s` | $119 |
+| F-03 | Multiciclo Harvard con `ready/valid` | CU multiciclo. Dos buses independientes (fetch y datos). El CPU se congela únicamente si tiene una transacción activa (`valid=1`) y el bus correspondiente responde con `ready=0`. Un bus inactivo no congela la ejecución. | Cocotb con inyección de stall | #120 |
+| F-04 | Modo paso a paso | Selector de reloj mediante **`SW[0]`** (50 MHz o modo manual). En modo manual, cada pulsación de **`KEY[1]`** genera el avance de un ciclo. | Verificación en placa | #121 |
 
 ### Epic 2: Mapa de memoria, protección y bus
 
 | ID | Requisito | Criterio de aceptación verificable | Verificación | Issue |
 |---|---|---|---|---|
-| F-05 | Permisos diferenciados en memoria de instrucciones | Host: R/W mientras el CPU está inactivo. CPU: solo lectura por su bus de instrucciones. Escrituras del CPU se descartan (WI) sin bloquear el bus. | Cocotb | Pendiente |
-| F-06 | Partición de datos e histograma | Entrada 0x10000–0x1FFFF (16384 palabras), salida 0x20000–0x2FFFF, histograma 0x30000–0x303FC (256 contadores de 32 bits). Lecturas no mapeadas devuelven 0 (RAZ). Escrituras fuera de rango se descartan. | Cocotb | Pendiente |
-| F-07 | Registros CTRL, STATUS, TIMER_LIMIT y THRESHOLD | `CTRL[0]=start` inicializa PC en `0x0000_0000`. `STATUS[0]=busy`, `STATUS[1]=done`. Al terminar: `done=1`, `valid=0`. **`TIMER_LIMIT` en `0x50008`**. `THRESHOLD` en `0x5000C`. | Cocotb + vJTAG | Pendiente |
+| F-05 | Permisos diferenciados en memoria de instrucciones | Host: R/W mientras el CPU está inactivo. CPU: solo lectura por su bus de instrucciones. Escrituras del CPU se descartan (WI) sin bloquear el bus. | Cocotb | #122 |
+| F-06 | Partición de datos e histograma | Entrada 0x10000–0x1FFFF (16384 palabras), salida 0x20000–0x2FFFF, histograma 0x30000–0x303FC (256 contadores de 32 bits). Lecturas no mapeadas devuelven 0 (RAZ). Escrituras fuera de rango se descartan. | Cocotb | #123 |
+| F-07 | Registros CTRL, STATUS, TIMER_LIMIT y THRESHOLD | `CTRL[0]=start` inicializa PC en `0x0000_0000`. `STATUS[0]=busy`, `STATUS[1]=done`. Al terminar: `done=1`, `valid=0`. **`TIMER_LIMIT` en `0x50008`**. `THRESHOLD` en `0x5000C`. | Cocotb + vJTAG | #124 |
 
 ### Epic 3: Firmware y consola Python
 
 | ID | Requisito | Criterio de aceptación verificable | Verificación | Issue |
 |---|---|---|---|---|
-| F-08 | Firmware RV32I (`firmware.s`, `firmware.hex`) | Etapa A: limpia 256 contadores. Etapa B: histograma de 16384 píxeles. Etapa C: binarización (255 si `P ≥ TH`, 0 si no). Un píxel por palabra con `lw`/`sw`. Actualiza HEX con el índice y pone `done=1`. El archivo `firmware.hex` se generará utilizando el toolchain oficial (`riscv64-unknown-elf-as` y `objcopy`). | Simulación end-to-end + imagen de referencia | Pendiente |
-| F-09 | Automatización Python sobre vJTAG | Carga firmware e imagen, inicia ejecución, espera `done`, descarga histograma (256 palabras) e imagen de salida (16384 palabras), muestra original, segmentada y gráfica de barras. | Ejecución en placa | Pendiente |
+| F-08 | Firmware RV32I (`firmware.s`, `firmware.hex`) | Etapa A: limpia 256 contadores. Etapa B: histograma de 16384 píxeles. Etapa C: binarización (255 si `P ≥ TH`, 0 si no). Un píxel por palabra con `lw`/`sw`. Actualiza HEX con el índice y pone `done=1`. El archivo `firmware.hex` se generará utilizando el toolchain oficial (`riscv64-unknown-elf-as` y `objcopy`). | Simulación end-to-end + imagen de referencia | #125 |
+| F-09 | Automatización Python sobre vJTAG | Carga firmware e imagen, inicia ejecución, espera `done`, descarga histograma (256 palabras) e imagen de salida (16384 palabras), muestra original, segmentada y gráfica de barras. | Ejecución en placa | #126 |
 
 ### Epic 4: Verificación y atributos
 
 | ID | Requisito | Criterio de aceptación verificable | Verificación | Issue |
 |---|---|---|---|---|
-| F-10 | Testbench Cocotb | Usar el testbench proporcionado por el docente y adaptarlo al repositorio. `testplan.md` y `results.md` documentan los resultados unitarios. | CI + documentos | Pendiente |
-| F-11 | Prueba end-to-end | Sistema completo (CPU, árbitro, M10K) ejecuta `firmware.hex` con imagen reducida. Verifica retención de instrucciones bajo stall y exactitud de histograma e imagen de salida. | Simulación Questa/Cocotb, evidencia en `results.md` | Pendiente |
-| F-12 | Validación con SignalTap | Captura a 50 MHz de: estados de FSM, bus PC, instrucción decodificada, `valid/ready`, `done`. Archivo `.stp` versionado. | Captura en placa | Pendiente |
-| F-13 | Atributos DI y HI | `evidencia_atributos.md` con ALMs, registros, M10K y F_máx tomados de `.map.rpt` y `.sta.rpt`. Contraste contra el acelerador del Sprint 3. Justificación de herramientas HI. | Revisión documental | Pendiente |
+| F-10 | Testbench Cocotb | Usar el testbench proporcionado por el docente y adaptarlo al repositorio. `testplan.md` y `results.md` documentan los resultados unitarios. | CI + documentos | #127 |
+| F-11 | Prueba end-to-end | Sistema completo (CPU, árbitro, M10K) ejecuta `firmware.hex` con imagen reducida. Verifica retención de instrucciones bajo stall y exactitud de histograma e imagen de salida. | Simulación Questa/Cocotb, evidencia en `results.md` | #128 |
+| F-12 | Validación con SignalTap | Captura a 50 MHz de: estados de FSM, bus PC, instrucción decodificada, `valid/ready`, `done`. Archivo `.stp` versionado. | Captura en placa | #129 |
+| F-13 | Atributos DI y HI | `evidencia_atributos.md` con ALMs, registros, M10K y F_máx tomados de `.map.rpt` y `.sta.rpt`. Contraste contra el acelerador del Sprint 3. Justificación de herramientas HI. | Revisión documental | #130 |
 
 ---
 
@@ -110,6 +110,7 @@ Decisiones: Reutilizar (sin cambios), Adaptar (cambios de parámetros o interfaz
 
 | Módulo | Ruta actual | Origen | Decisión | Notas |
 |---|---|---|---|---|
+  | `bus_pkg.sv` | `sprint4/src/` | Nuevo | Nuevo | Define `mgr_id_t` (VJTAG, FETCH, DATA), compartido por el árbitro y el router para aplicar permisos por manager. |
 | `mmio_router.sv` | `sprint3/src/` | Sprint 3 | Adaptar | Nuevo mapa (Sección 4). Agregar permisos por maestro y respuesta RAZ/WI. |
 | `bus_arbiter.sv` | `sprint3/src/` | Sprint 3 | Adaptar | Maneja vJTAG y los dos buses del CPU (Fetch y Data). Debe garantizar la independencia Harvard de la CPU conservando la prioridad fija a vJTAG para telemetría. |
 | `control_regs.sv` | `sprint3/src/` | Sprint 3 | Adaptar | Nuevas direcciones (50000 a 5000C). Revisar bits de STATUS. |
