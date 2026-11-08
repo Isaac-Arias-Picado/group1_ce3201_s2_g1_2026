@@ -1,7 +1,7 @@
 # Features: Proyecto Final, Microcontrolador RV32I para Histograma y Binarización
 
 **Repositorio:** `group1_ce3201_s2_g1_2026`
-**Avance:** 0 (entrega 30 Oct 2026)
+**Avance:** 1 (entrega 7 NOV 2026)
 **Tag:** `v0.0.0-proj`
 **Equipo:** Isaac Arias, Josue Perez 
 **Profesores:** K. Calderón, R. García
@@ -30,8 +30,8 @@ El host (Python sobre vJTAG) carga el firmware y la imagen, inicia la ejecución
 |---|---|---|---|---|
 | F-01 | Subconjunto de 28 instrucciones | Decodificador y ruta de datos ejecutan R (10), I (11), S (1), B (4), U (1), J (1). Solo `lw`/`sw` para acceso a palabras alineadas. | Cocotb por instrucción | Pendiente |
 | F-02 | `lui` y pseudoinstrucciones | `lui` carga los 20 bits superiores. El ensamblador traduce `li`, `mv`, `j`, `ret`, `bgt`, `ble` a las 28 nativas. | Cocotb + ensamblado de `firmware.s` | Pendiente |
-| F-03 | Multiciclo Harvard con `ready/valid` | CU multiciclo. Dos buses independientes (fetch y datos). El avance se congela mientras cualquier `ready = 0`. | Cocotb con inyección de stall | Pendiente |
-| F-04 | Modo paso a paso | Selector de reloj 50 MHz o avance manual con `KEY[1]`. | Verificación en placa | Pendiente |
+| F-03 | Multiciclo Harvard con `ready/valid` | CU multiciclo. Dos buses independientes (fetch y datos). El CPU se congela únicamente si tiene una transacción activa (`valid=1`) y el bus correspondiente responde con `ready=0`. Un bus inactivo no congela la ejecución. | Cocotb con inyección de stall | Pendiente |
+| F-04 | Modo paso a paso | Selector de reloj mediante **`SW[0]`** (50 MHz o modo manual). En modo manual, cada pulsación de **`KEY[1]`** genera el avance de un ciclo. | Verificación en placa | Pendiente |
 
 ### Epic 2: Mapa de memoria, protección y bus
 
@@ -39,13 +39,13 @@ El host (Python sobre vJTAG) carga el firmware y la imagen, inicia la ejecución
 |---|---|---|---|---|
 | F-05 | Permisos diferenciados en memoria de instrucciones | Host: R/W mientras el CPU está inactivo. CPU: solo lectura por su bus de instrucciones. Escrituras del CPU se descartan (WI) sin bloquear el bus. | Cocotb | Pendiente |
 | F-06 | Partición de datos e histograma | Entrada 0x10000–0x1FFFF (16384 palabras), salida 0x20000–0x2FFFF, histograma 0x30000–0x303FC (256 contadores de 32 bits). Lecturas no mapeadas devuelven 0 (RAZ). Escrituras fuera de rango se descartan. | Cocotb | Pendiente |
-| F-07 | Registros CTRL, STATUS y THRESHOLD | `CTRL[0]=start` inicializa PC en `0x0000_0000`. `STATUS[0]=busy`, `STATUS[1]=done`. Al terminar: `done=1`, `valid=0`. `THRESHOLD` en 0x5000C. | Cocotb + vJTAG | Pendiente |
+| F-07 | Registros CTRL, STATUS, TIMER_LIMIT y THRESHOLD | `CTRL[0]=start` inicializa PC en `0x0000_0000`. `STATUS[0]=busy`, `STATUS[1]=done`. Al terminar: `done=1`, `valid=0`. **`TIMER_LIMIT` en `0x50008`**. `THRESHOLD` en `0x5000C`. | Cocotb + vJTAG | Pendiente |
 
 ### Epic 3: Firmware y consola Python
 
 | ID | Requisito | Criterio de aceptación verificable | Verificación | Issue |
 |---|---|---|---|---|
-| F-08 | Firmware RV32I (`firmware.s`, `firmware.hex`) | Etapa A: limpia 256 contadores. Etapa B: histograma de 16384 píxeles. Etapa C: binarización (255 si `P ≥ TH`, 0 si no). Un píxel por palabra con `lw`/`sw`. Actualiza HEX con el índice y pone `done=1`. | Simulación end-to-end + imagen de referencia | Pendiente |
+| F-08 | Firmware RV32I (`firmware.s`, `firmware.hex`) | Etapa A: limpia 256 contadores. Etapa B: histograma de 16384 píxeles. Etapa C: binarización (255 si `P ≥ TH`, 0 si no). Un píxel por palabra con `lw`/`sw`. Actualiza HEX con el índice y pone `done=1`. El archivo `firmware.hex` se generará utilizando el toolchain oficial (`riscv64-unknown-elf-as` y `objcopy`). | Simulación end-to-end + imagen de referencia | Pendiente |
 | F-09 | Automatización Python sobre vJTAG | Carga firmware e imagen, inicia ejecución, espera `done`, descarga histograma (256 palabras) e imagen de salida (16384 palabras), muestra original, segmentada y gráfica de barras. | Ejecución en placa | Pendiente |
 
 ### Epic 4: Verificación y atributos
@@ -59,7 +59,7 @@ El host (Python sobre vJTAG) carga el firmware y la imagen, inicia la ejecución
 
 ---
 
-## 3. Requisitos transversales y de proceso
+## 3. Metodología, Flujo de Trabajo y Restricciones de Código
 
 | ID | Requisito | Criterio |
 |---|---|---|
@@ -84,6 +84,7 @@ El host (Python sobre vJTAG) carga el firmware y la imagen, inicia la ejecución
 | 40004 | HEX (6 displays) | R/W | R/W |
 | 50000 | CTRL (bit 0: start) | R/W | RO |
 | 50004 | STATUS (bit 0: busy, bit 1: done) | RO | R/W |
+| **50008** | **TIMER_LIMIT (Límite de ciclos)** | **R/W** | **RO** |
 | 5000C | THRESHOLD (0–255) | R/W | RO |
 
 ---
@@ -92,7 +93,7 @@ El host (Python sobre vJTAG) carga el firmware y la imagen, inicia la ejecución
 
 Clasificación basada en los nombres de archivo del repositorio. Antes de reutilizar cada módulo hay que revisar su contenido y su testbench.
 
-**Decisiones:** Reutilizar (sin cambios), Adaptar (cambios de parámetros o interfaz), Reemplazar (funcionalidad sustituida por el RV32I), Descartar (no aplica).
+Decisiones: Reutilizar (sin cambios), Adaptar (cambios de parámetros o interfaz), Reemplazar (funcionalidad sustituida por el RV32I), Descartar (no aplica).
 
 ### 5.1 Lógica de datos y control
 
@@ -100,9 +101,9 @@ Clasificación basada en los nombres de archivo del repositorio. Antes de reutil
 |---|---|---|---|---|
 | `alu.sv` | `sprint1/src/` | Sprint 1 | Adaptar | Debe operar a 32 bits. Verificar que incluya `SLL`, `SRL`, `SRA`, `SLT`, `SLTU` y banderas N, Z, C, V. |
 | `alu_types_pkg.sv` | `sprint1/src/` | Sprint 1 | Adaptar | El enum de 3 bits de Sprint 1 no alcanza para las 28 instrucciones RV32I. Crear un paquete nuevo o ampliar el existente. |
-| `regfile_32.sv` | `sprint3/src/` | Sprint 3 | Reutilizar | Verificar que x0 esté cableado a cero. Ya tiene testbench en Cocotb. |
-| `register_nb.sv` | `sprint3/src/` | Sprint 3 | Reutilizar | Para PC, IR, registros de pipeline o multiciclo. |
-| `hw_timer.sv` | `sprint3/src/` | Sprint 3 | Adaptar | Se usa para `TIMER_LIMIT`. Confirmar si se mantiene el bit de timeout. |
+| `regfile_32.sv` | `sprint3/src/` | Sprint 3 | Adaptar | Se debe eliminar el puerto MMIO (ya que el Host ya no accede directamente al banco). Adaptar la interfaz a un diseño puramente RISC-V: 2 puertos de lectura y 1 de escritura proveniente del CPU. |
+| `register_nb.sv` | `sprint3/src/` | Sprint 3 | Reutilizar | Utilizado para construir los registros de estado de la arquitectura multiciclo (Program Counter e Instruction Register). |
+| `hw_timer.sv` | `sprint3/src/` | Sprint 3 | Adaptar | Se usa para `TIMER_LIMIT`. Su dirección asignada es 0x50008 (agregada explícitamente al mapa ya que el PDF la omitió). Se mantiene el bit de timeout. |
 | `custom_logic.sv` | `sprint3/src/` | Sprint 3 | Descartar | La FSM se sustituye por el RV32I. Conservar solo como referencia del algoritmo de binarización. |
 
 ### 5.2 Decodificación, memoria y bus
@@ -110,9 +111,9 @@ Clasificación basada en los nombres de archivo del repositorio. Antes de reutil
 | Módulo | Ruta actual | Origen | Decisión | Notas |
 |---|---|---|---|---|
 | `mmio_router.sv` | `sprint3/src/` | Sprint 3 | Adaptar | Nuevo mapa (Sección 4). Agregar permisos por maestro y respuesta RAZ/WI. |
-| `bus_arbiter.sv` | `sprint3/src/` | Sprint 3 | Adaptar | Ahora hay dos buses del CPU (fetch y datos) más vJTAG. Mantener prioridad fija a vJTAG (AC 2 del Sprint 3). |
+| `bus_arbiter.sv` | `sprint3/src/` | Sprint 3 | Adaptar | Maneja vJTAG y los dos buses del CPU (Fetch y Data). Debe garantizar la independencia Harvard de la CPU conservando la prioridad fija a vJTAG para telemetría. |
 | `control_regs.sv` | `sprint3/src/` | Sprint 3 | Adaptar | Nuevas direcciones (50000 a 5000C). Revisar bits de STATUS. |
-| `ram_128kb.sv` | `sprint3/src/` | Sprint 3 | Reemplazar | El Sprint 3 empaquetaba píxeles. Este proyecto usa un píxel por palabra de 32 bits. Requiere nuevas instancias de memoria por región. |
+| `ram_128kb.sv` | `sprint3/src/` | Sprint 3 | Reemplazar | El Sprint 3 ya utilizaba 1 píxel por palabra de 32 bits (DATA_W=32, DEPTH=32768) en un bloque unificado. Se reemplaza por múltiples instancias de memoria dedicadas para cada región del mapa. |
 | `vjtag_bus_bridge.sv` | `sprint3/src/` | Sprint 3 | Reutilizar | Puente del host sobre vJTAG. |
 | `vjtag_interface.sv` | `sprint3/blocks/vjtag_interface/` | Sprint 3 | Reutilizar | Interfaz de hardware del apéndice (IR: BYPASS, WRITE, READ, SET_ADDR). |
 | `led_hex_driver.sv` | `sprint3/src/` | Sprint 3 | Reutilizar | Periféricos LEDR y HEX. |
@@ -140,5 +141,4 @@ Clasificación basada en los nombres de archivo del repositorio. Antes de reutil
 | Parser de logs | `sprint*/tests/sv/parse_logs.py` | Reutilizar | Usar la versión de sprint3, la más reciente. |
 | Scripts de host | `sprint3/scripts/jtag_fpga.py`, `jtag_server.tcl`, `consola.py`, `run_image.py` | Adaptar | Base para F-09. Cambiar protocolo a imagen de 16384 palabras y lectura de histograma. |
 | Plantilla SDC | `sprint*/quartus/*.sdc` | Adaptar | `create_clock` a 50 MHz y `set_max_delay` si aplica. |
-
----
+| **Reportes de Quartus** | `sprint4/quartus/output_files/` | **Reemplazar** | **Los reportes actuales provienen de la síntesis de un top vacío. Se regenerarán con el CPU completo integrado en el Avance 3.** |
