@@ -1,0 +1,53 @@
+
+firmware.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	000102b7          	lui	t0,0x10
+   4:	00020337          	lui	t1,0x20
+   8:	000303b7          	lui	t2,0x30
+   c:	00050437          	lui	s0,0x50
+  10:	01042483          	lw	s1,16(s0) # 50010 <stage_halt+0x4ff84>
+  14:	00c42503          	lw	a0,12(s0)
+  18:	00249613          	slli	a2,s1,0x2
+  1c:	00000593          	li	a1,0
+  20:	40000813          	li	a6,1024
+
+00000024 <stage_a_loop>:
+  24:	00b386b3          	add	a3,t2,a1
+  28:	0006a023          	sw	zero,0(a3)
+  2c:	00458593          	addi	a1,a1,4
+  30:	ff05cae3          	blt	a1,a6,24 <stage_a_loop>
+  34:	00000593          	li	a1,0
+
+00000038 <stage_b_loop>:
+  38:	00b286b3          	add	a3,t0,a1
+  3c:	0006a703          	lw	a4,0(a3)
+  40:	00271793          	slli	a5,a4,0x2
+  44:	00f387b3          	add	a5,t2,a5
+  48:	0007a803          	lw	a6,0(a5)
+  4c:	00180813          	addi	a6,a6,1
+  50:	0107a023          	sw	a6,0(a5)
+  54:	00458593          	addi	a1,a1,4
+  58:	fec5c0e3          	blt	a1,a2,38 <stage_b_loop>
+  5c:	00000593          	li	a1,0
+
+00000060 <stage_c_loop>:
+  60:	00b286b3          	add	a3,t0,a1
+  64:	0006a703          	lw	a4,0(a3)
+  68:	00000793          	li	a5,0
+  6c:	00a74463          	blt	a4,a0,74 <stage_c_store>
+  70:	0ff00793          	li	a5,255
+
+00000074 <stage_c_store>:
+  74:	00b306b3          	add	a3,t1,a1
+  78:	00f6a023          	sw	a5,0(a3)
+  7c:	00458593          	addi	a1,a1,4
+  80:	fec5c0e3          	blt	a1,a2,60 <stage_c_loop>
+  84:	00200813          	li	a6,2
+  88:	01042223          	sw	a6,4(s0)
+
+0000008c <stage_halt>:
+  8c:	0000006f          	j	8c <stage_halt>
