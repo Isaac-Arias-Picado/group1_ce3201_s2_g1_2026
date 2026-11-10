@@ -75,6 +75,22 @@ cr_ie_info.json
 /sprint3/resultados/**/*.sof
 /sprint3/resultados/**/identificacion.txt
 
+# ---------------------------------------------------------------------------
+# Firmware RV32I build artefacts (sprint4+)
+# ---------------------------------------------------------------------------
+*.elf
+*.dump
+sprint4/firmware/firmware.dump
+
+# E2E generated test data (regenerable con img_gen.py)
+sprint4/tests/cocotb/e2e/img_reduced.hex
+sprint4/tests/cocotb/e2e/img_expected.json
+
+# Verilator simulation binaries
+*.vvp
+
 # Keep intentional local synthesis reports and repo marker (per sprint)
 sprint*/output_files/*
 !sprint*/output_files/.gitkeep
+# Excepcion: estos .log SI se commitean (requeridos por gatekeeper.yml)
+!sprint4/tests/sv/questa_test_summary.log

@@ -41,7 +41,7 @@ module mmio_router import bus_pkg::*; #(
   input  logic              hex_ready,
   input  logic [DATA_W-1:0] hex_rdata,
 
-  // CTRL/STATUS/THRESHOLD 0x50000 - 0x5000C
+  // CTRL/STATUS/TIMER_LIM/THRESHOLD/IMG_SIZE 0x50000 - 0x5001F
   output logic              ctrl_valid,
   input  logic              ctrl_ready,
   input  logic [DATA_W-1:0] ctrl_rdata
@@ -85,8 +85,8 @@ module mmio_router import bus_pkg::*; #(
         target_raw = T_LEDR;
     end else if (mgr_addr[31:2] == 30'(32'h40004 >> 2)) begin
         target_raw = T_HEX;
-    end else if (mgr_addr[31:4] == 28'h0005000) begin
-        target_raw = T_CTRL;                       // 0x50000-0x5000F
+    end else if (mgr_addr[31:5] == 27'(32'h50000 >> 5)) begin
+        target_raw = T_CTRL;                       // 0x50000-0x5001F
     end else begin
         target_raw = T_NONE;
     end
@@ -118,11 +118,13 @@ module mmio_router import bus_pkg::*; #(
   assign access_ok = ~mgr_we | wr_allowed;
 
   always_comb begin
-      unique case (mgr_addr[3:2])
-          2'b00:   ctrl_wr_allowed = is_host;   // CTRL      (host R/W, CPU RO)
-          2'b01:   ctrl_wr_allowed = is_cpu;    // STATUS    (host RO,  CPU R/W)
-          2'b11:   ctrl_wr_allowed = is_host;   // THRESHOLD (host R/W, CPU RO)
-          default: ctrl_wr_allowed = 1'b0;      // 0x50008: no existe
+      unique case (mgr_addr[4:2])
+          3'b000:   ctrl_wr_allowed = is_host;   // 0x50000 CTRL       (host W,  CPU RO)
+          3'b001:   ctrl_wr_allowed = is_cpu;    // 0x50004 STATUS     (host RO, CPU W: FW escribe done)
+          3'b010:   ctrl_wr_allowed = is_host;   // 0x50008 TIMER_LIM  (host W,  CPU RO)
+          3'b011:   ctrl_wr_allowed = is_host;   // 0x5000C THRESHOLD  (host W,  CPU RO)
+          3'b100:   ctrl_wr_allowed = is_host;   // 0x50010 IMG_SIZE   (host W,  CPU RO)
+          default:  ctrl_wr_allowed = 1'b0;      // 0x50014..0x5001C: no existen
       endcase
   end
 

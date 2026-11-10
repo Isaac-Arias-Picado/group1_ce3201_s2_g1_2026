@@ -128,10 +128,20 @@ module datapath (
         else if (ctrl.pc_write) pc_reg <= pc_next;
     end
 
+    // Latch del read data: se muestrea en MEM_READ (dmem_ready=1),
+    // no en MEM_WB, porque al pasar a MEM_WB el árbitro suelta el bus
+    // y dmem_rdata queda con el valor de la transacción siguiente.
+    logic [31:0] dmem_rdata_lat;
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) dmem_rdata_lat <= 32'b0;
+        else if ((current_state == MEM_READ) && dmem_ready)
+            dmem_rdata_lat <= dmem_rdata;
+    end
+
     always_comb begin
         unique case (ctrl.wb_src)
             2'b00:   rd_wdata = alu_result;
-            2'b01:   rd_wdata = dmem_rdata;
+            2'b01:   rd_wdata = dmem_rdata_lat;
             2'b10:   rd_wdata = pc_plus4;
             2'b11:   rd_wdata = imm_out;
             default: rd_wdata = alu_result;
