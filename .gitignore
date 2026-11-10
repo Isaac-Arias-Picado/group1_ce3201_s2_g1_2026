@@ -92,3 +92,5 @@ sprint4/tests/cocotb/e2e/img_expected.json
 # Keep intentional local synthesis reports and repo marker (per sprint)
 sprint*/output_files/*
 !sprint*/output_files/.gitkeep
+# Excepcion: estos .log SI se commitean (requeridos por gatekeeper.yml)
+!sprint4/tests/sv/questa_test_summary.log
