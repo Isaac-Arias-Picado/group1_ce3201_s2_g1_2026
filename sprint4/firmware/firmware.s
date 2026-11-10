@@ -14,6 +14,7 @@ _start:
     li   x6,  0x20000               # IMG_OUT base   (expande a lui x6, 0x20)
     li   x7,  0x30000               # HIST base      (expande a lui x7, 0x30)
     li   x8,  0x50000               # CTRL base      (expande a lui x8, 0x50)
+    li   x17, 0x40000               # LEDR base      (expande a lui x17, 0x40)
 
     lw   x9,  0x10(x8)              # x9  = img_size       (MMIO 0x50010)
     lw   x10, 0x0C(x8)              # x10 = threshold      (MMIO 0x5000C)
@@ -31,6 +32,7 @@ stage_a_loop:
     # ETAPA B: histograma
     addi x11, x0, 0                 # i = 0
 stage_b_loop:
+    sw   x11, 4(x17)                # HEX = i (byte offset)
     add  x13, x5, x11               # addr = IMG_IN + i
     lw   x14, 0(x13)                # pixel = IMG_IN[i]   (0..255)
     slli x15, x14, 2                # x15 = pixel * 4
