@@ -196,7 +196,10 @@ def main(argv=None):
     if not 0 <= args.threshold <= 255:
         p.error("--threshold debe estar entre 0 y 255")
 
-    firmware = load_firmware(args.firmware)
+    try:
+        firmware = load_firmware(args.firmware)
+    except (OSError, ValueError) as exc:
+        p.error(str(exc))
     with Image.open(args.image) as src:
         img = src.convert("L").resize((IMAGE_WIDTH, IMAGE_HEIGHT), Image.Resampling.LANCZOS)
     pixels = np.asarray(img).reshape(-1).tolist()
