@@ -3,269 +3,298 @@
 **Proyecto:** Microcontrolador RV32I para Cálculo de Histograma y Binarización
 **Curso:** CE-3201 Taller de Diseño Digital
 **Equipo:** Grupo 1
-**Avance:** 2
+**Avance:** 2 (integración del RV32I con árbitro y M10K, simulación de instrucciones y del sistema)
 **Fecha:** Noviembre 2026
 
 ---
 
 ## 1. Resumen Ejecutivo
 
-| Categoría | Tests | PASS | FAIL | Estado |
+| Categoría | Suite | Tests | PASS | FAIL |
 |---|---|---|---|---|
-| Unitarios Sprint 1/2 (docente) | 29 | 29 | 0 | PASS |
-| Integración Sprint 4 (6 módulos) | 6 | 6 | 0 | PASS |
-| **E2E (AC 11)** | **2** | **2** | **0** | **PASS** |
-| **Total** | **37** | **37** | **0** | **PASS** |
+| Testbench oficial del docente (AC 1, AC 10) | `tests/rv32i_prof` sobre `rv32i_cpu` | 29 | 29 | 0 |
+| Unitarios Cocotb | `alu` | 5 | 5 | 0 |
+| Unitarios Cocotb | `bus_arbiter` | 9 | 9 | 0 |
+| Unitarios Cocotb | `control_unit` | 5 | 5 | 0 |
+| Unitarios Cocotb | `mmio_router` | 3 | 3 | 0 |
+| Unitarios Cocotb | `ram_m10k` | 6 | 6 | 0 |
+| Unitarios Cocotb | `rv32i_cpu` | 2 | 2 | 0 |
+| Sistema E2E (AC 7, AC 11) | `e2e` | 3 | 3 | 0 |
+| **Total Cocotb** | | **62** | **62** | **0** |
+| Sistema con colisiones host/CPU (Questa) | `tests/sv/tb_system_top.sv` | 17 | 17 | 0 |
+| Lint Verilator `-Wall` | `make -C sprint4/tests/cocotb lint` | — | PASS (0 advertencias) | — |
 
-**Conclusión:** el sistema RV32I + firmware + memorias + arbiter + router + ctrl_regs está funcional y verificado.
+Lint y suites Cocotb se ejecutan con un solo comando, que es el mismo que corre el CI (`gatekeeper.yml`):
+
+```
+make -C sprint4/tests/cocotb
+```
+
+El target `rv32i_prof` de ese Makefile compila el testbench del docente contra nuestras fuentes (`alu_types_pkg`, `cpu_pkg`, `register_nb`, `regfile_32`, `alu`, `control_unit`, `datapath`, `rv32i_cpu`), no contra el CPU de referencia (`mock_rv32i_cpu.sv`) que el testbench usa por defecto.
 
 ---
 
-## 2. Bugs Detectados y Corregidos
+## 2. Simulación de las 28 instrucciones (testbench del docente)
 
-### 2.1 BUG CRÍTICO: lectura incorrecta de `dmem_rdata` en el datapath
+Simulador: Verilator 5.051 + Cocotb 2.0.1. Top: `rv32i_cpu` (interfaz Harvard `imem_*` / `dmem_*`, 13 puertos según el README del testbench). La compilación no reporta advertencias de Verilator.
 
-**Síntoma observado:**
-- El firmware ejecutaba `lw x9, 0x10(x8)` (leer IMG_SIZE desde MMIO).
-- `x9` obtenía basura (`0x000102b8` en vez de `0`), y la etapa B entraba en un loop infinito procesando ~65 536 píxeles inexistentes.
-- El sistema terminaba por timeout (`STATUS.timeout = 1`, `done = 0`).
-- `HIST[0] = 0x102b8` (valor corrupto).
-
-**Causa raíz:** en el FSM multiciclo:
+| Grupo | Instrucciones | Resultado | Tiempo simulado por test |
+|---|---|---|---|
+| Tipo R | `add sub and or xor sll srl sra slt sltu` | 10/10 PASS | 296 ns |
+| Tipo I (ALU) | `addi andi ori xori slli srli srai slti sltiu` | 9/9 PASS | 236 ns |
+| Tipo B | `beq bne blt bge` | 4/4 PASS | 216 ns |
+| Tipo J / I (saltos) | `jal jalr` | 2/2 PASS | 216 ns |
+| Tipo U | `lui` | 1/1 PASS | 166 ns |
+| Memoria | `lw sw` | 2/2 PASS | 266 ns / 236 ns |
+| Decodificación ilegal | `illegal` | 1/1 PASS | 76 ns |
 
 ```
-MEM_READ -> (dmem_ready=1) -> MEM_WB -> FETCH
+** TESTS=29 PASS=29 FAIL=0 SKIP=0               7124.03    0.14      52453.86  **
+cocotb/test_dashboard.py ..............................   30 passed
 ```
 
-- En `MEM_READ`, `dmem_rdata` contiene el dato correcto (`HIST[0] = 0`).
-- En `MEM_WB`, el CPU baja `dmem_valid=0`.
-- El árbitro suelta el bus (`grant=MGR_NONE`).
-- El router decodifica `bus_addr=0` como `T_IMEM`, así que `dmem_rdata` pasa a ser `imem_rdata` (basura).
-- El `regfile_32` capturaba `rd_wdata = dmem_rdata` en el flanco de `MEM_WB`, y por eso registraba la basura.
+El dashboard (`results/dashboard_cpu.html`) reporta 29/29 bins de cobertura de instrucción (28 instrucciones + decodificación ilegal).
 
-**Fix aplicado** (`datapath.sv`):
+---
+
+## 3. Simulación del sistema E2E (AC 11)
+
+El testbench `tests/cocotb/e2e/tb_top.sv` instancia `system_top` completo: CPU, árbitro de 3 managers, router MMIO, 4 RAM M10K, registros de control y registros LEDR/HEX. Ejecuta `firmware_pure.hex` sobre una imagen reducida generada por `img_gen.py`.
+
+**Configuración común:**
+- Imagen: 64 píxeles aleatorios (semilla 42), `img_reduced.hex`
+- IMG_SIZE = 64, THRESHOLD = 128
+- Ground truth externo (`img_expected.json`): `numpy.bincount` para el histograma y `(img >= 128) * 255` para la binarización
+- Los dos archivos los genera `make` antes de simular (target `gen_image`); no se versionan
+
+### 3.1 `test_e2e_basic` (sin stalls)
+
+| Verificación | Resultado |
+|---|---|
+| `done_flag` | 1 |
+| `illegal_instruction` | 0 |
+| Ciclos hasta `done` | 11 067 |
+| `HIST[0..255]` vs ground truth | 0 discrepancias |
+| `IMG_OUT[0..63]` vs ground truth | 0 discrepancias |
+
+### 3.2 `test_e2e_with_stalls` (retención de instrucciones bajo stall)
+
+`stall_inject` fuerza `ready = 0` durante 2 ciclos de cada 7 mientras el bus lo tiene el CPU, tanto en el bus de instrucciones (FETCH) como en el de datos (DATA). El host vJTAG nunca recibe stall.
+
+| Verificación | Resultado |
+|---|---|
+| `done_flag` | 1 |
+| `illegal_instruction` | 0 |
+| Ciclos hasta `done` | 12 891 (+1 824, +16.5 % frente a sin stalls) |
+| `HIST[0..255]` vs ground truth | 0 discrepancias |
+| `IMG_OUT[0..63]` vs ground truth | 0 discrepancias |
+
+Un resultado exacto con stalls en ambos buses demuestra que ninguna instrucción se pierde ni se repite: el CPU congela `addr`, `wdata` y `we` mientras `ready = 0`, y el árbitro no interrumpe una transacción en curso (lock).
+
+### 3.3 `test_e2e_restart` (AC 7: start, done y protección)
+
+| Verificación | Resultado |
+|---|---|
+| Primera ejecución (THRESHOLD = 128) | resultados exactos |
+| Tras el segundo `start`: `done_flag` / `busy_flag` | 0 / 1 |
+| `start` escrito a mitad de la segunda ejecución | ignorado (la duración no aumenta) |
+| Segunda ejecución (THRESHOLD = 64) | resultados exactos con el nuevo umbral |
+
+La segunda ejecución solo produce la binarización con el nuevo umbral si el firmware vuelve a correr desde `PC = 0x0000_0000`. Dura 11 119 ciclos contra 11 067 de la primera: los 52 ciclos extra son la escritura de `start` del host a mitad de la ejecución, que ocupa el bus. Si ese `start` hubiera reiniciado el CPU, la segunda ejecución habría durado unos 16 600 ciclos (la mitad ya recorrida más una ejecución completa).
+
+```
+Done en 11067 ciclos
+Done con stalls en 12891 ciclos
+test_e2e_restart PASS (1a: 11067 ciclos, 2a: 11119 ciclos)
+** TESTS=3 PASS=3 FAIL=0 SKIP=0              464000.00   0.40    1172318.80  **
+```
+
+### 3.4 Sistema en Questa: colisiones host/CPU (`tests/sv/tb_system_top.sv`)
+
+Simulador: ModelSim - Intel FPGA Edition 2020.1 (Quartus Prime Lite 20.1). Imagen de 256 píxeles cargada por el host a través del bus. El host consulta STATUS en un bucle durante toda la ejecución, de modo que compite con el CPU por el bus en cada lectura.
+
+| Verificación | Resultado |
+|---|---|
+| STATUS tras reset | 0 |
+| Imagen de entrada escrita y leída por el host | correcta |
+| Escritura del host a IMG_OUT (RO para el host) | ignorada |
+| Lectura de 0x50008 (no mapeada) | 0 (RAZ) |
+| Ejecución 1 (THRESHOLD = 128): STATUS tras start / al final | `busy` = 1 / `done` = 1 |
+| Ejecución 1: lecturas de STATUS del host durante la ejecución | 13 341 |
+| Ejecución 1: histograma y binarización | exactos |
+| Escritura del host a IMEM con el CPU corriendo | ignorada (IMEM intacta) |
+| Ejecución 2 (segundo start, THRESHOLD = 64, stalls en ambos buses) | histograma y binarización exactos |
+| Ejecución 2: lecturas de STATUS del host durante la ejecución | 13 473 |
+| `illegal_instruction` en toda la simulación | nunca se activó |
+
+```
+# Tests: 17, Errors: 0
+# ALL_TESTS_PASSED
+```
+
+Resumen versionado (`tests/sv/questa_test_summary.log`):
+
+```
+Simulador: ModelSim - Intel FPGA Edition vlog 2020.1
+Compilacion/simulacion - Errores: 0
+Compilacion/simulacion - Warnings: 0
+Testbenches ejecutados: 1/1
+Tests totales: 17
+SOURCES_SHA256=3a23fda2c9948ab1bced35adb3f563f2e5fb16e130c6439b352049dbb9d69bd2
+ERRORS=0
+WARNINGS=0
+ALL_TESTS_PASSED
+```
+
+El gatekeeper recalcula `SOURCES_SHA256` sobre el RTL, el testbench y el firmware: el resumen solo es válido mientras esas fuentes no cambien.
+
+---
+
+## 4. Bugs detectados y corregidos
+
+### 4.1 Lectura incorrecta de `dmem_rdata` en `MEM_WB` (datapath)
+
+**Síntoma:** `lw x9, 0x10(x8)` (lectura de IMG_SIZE) cargaba basura y la etapa B recorría ~65 536 píxeles sin terminar.
+
+**Causa:** el dato es válido en `MEM_READ` con `dmem_ready = 1`. En `MEM_WB` el CPU ya bajó `dmem_valid`, el árbitro suelta el bus y `dmem_rdata` refleja otra transacción. El banco de registros escribía en `MEM_WB`.
+
+**Corrección:** registro `dmem_rdata_lat` que muestrea el dato en `MEM_READ`:
 
 ```systemverilog
-logic [31:0] dmem_rdata_lat;
 always_ff @(posedge clk or negedge rst_n) begin
     if (!rst_n) dmem_rdata_lat <= 32'b0;
     else if ((current_state == MEM_READ) && dmem_ready)
         dmem_rdata_lat <= dmem_rdata;
 end
-
-always_comb begin
-    unique case (ctrl.wb_src)
-        2'b00:   rd_wdata = alu_result;
-        2'b01:   rd_wdata = dmem_rdata_lat;    // antes: dmem_rdata
-        2'b10:   rd_wdata = pc_plus4;
-        2'b11:   rd_wdata = imm_out;
-        default: rd_wdata = alu_result;
-    endcase
-end
 ```
 
-**Verificación:** `test_e2e_basic` y `test_e2e_with_stalls` pasan después del fix.
+`wb_src = WB_SRC_MEM` selecciona `dmem_rdata_lat`.
 
-### 2.2 BUG: formato `.hex` incompatible con Verilator
+### 4.2 Formato `.hex` incompatible con Verilator
 
-**Síntoma:** `$readmemh` no cargaba el firmware (IMEM[0..3] = 0x0).
+`objcopy -O verilog` genera direcciones `@ADDR` y varias palabras por línea, que `$readmemh` de Verilator no carga. `convert_hex.py` produce `firmware_pure.hex` (una palabra por línea) como target del Makefile del firmware.
 
-**Causa:** `objcopy -O verilog` genera formato `@ADDR` con palabras apiladas (3 por línea). Verilator 5.051 no soporta este formato (sí lo soporta Questa).
+### 4.3 `mmio_router` no decodificaba IMG_SIZE (0x50010)
 
-**Fix:** script `convert_hex.py` que convierte a formato `$readmemh` puro (1 palabra por línea, sin `@`). Integrado como target `firmware_pure.hex` en el Makefile.
+El decode heredado del Sprint 3 cubría 0x50000-0x5000F. Se extendió a 0x50000-0x5001F (`mgr_addr[31:5]`) y `ctrl_wr_allowed` pasó a usar `mgr_addr[4:2]`.
 
-### 2.3 BUG: `mmio_router` no decodificaba IMG_SIZE (0x50010)
+### 4.4 `control_regs` no detectaba el `done` escrito por el firmware
 
-**Síntoma:** el host escribía IMG_SIZE=64 pero el registro quedaba en 0.
-
-**Causa:** el decode de Sprint 3 era `mgr_addr[31:4] == 28'h0005000`, que solo cubría 0x50000-0x5000F. IMG_SIZE está en 0x50010.
-
-**Fix:** extender a `mgr_addr[31:5] == 27'h000500` (cubre 0x50000-0x5001F) y actualizar `ctrl_wr_allowed` a `mgr_addr[4:2]` (3 bits, 5 registros).
-
-### 2.4 BUG: `control_regs` no detectaba `done` escrito por el firmware
-
-**Síntoma:** el firmware escribía STATUS=2 (`sw` a 0x50004), pero `done_sticky` seguía en 0.
-
-**Causa:** en Sprint 3, `done_pulse` venía de `custom_logic`. En el Avance 2, el "custom_logic" es el propio firmware RV32I, que escribe directamente a STATUS[1].
-
-**Fix:** agregar detección interna:
+En el Sprint 3 el `done` venía de `custom_logic`. Ahora lo escribe el firmware en STATUS[1]:
 
 ```systemverilog
-assign done_wr = valid && we && (addr_offset[4:2] == 3'b001) && wdata[1];
+assign done_wr = valid && we && (addr_offset[4:2] == CREG_STATUS) && wdata[STATUS_DONE_BIT];
 ```
 
-Se eliminó el puerto `done_pulse` (cambio incompatible documentado).
+### 4.5 BNE no ejecutaba resta en el estado BRANCH (control_unit)
 
----
+**Síntoma:** con `funct3 = 001` el decodificador de BRANCH caía en `default` y la ALU sumaba, así que `bne` decidía con `rs1 + rs2 == 0`. El firmware solo usa `blt`, por eso el E2E no lo detectaba.
 
-## 3. Resultados de Tests E2E (AC 11)
+**Corrección:** `F3_BEQ, F3_BNE: ctrl.alu_op = SUB;`. Lo cubre el test `bne` del testbench del docente.
 
-### 3.1 Test 1: `test_e2e_basic` (sin stalls)
+### 4.6 Falso lazo combinacional (`UNOPTFLAT`) a través de `ctrl`
 
-**Configuración:**
-- Imagen: 64 píxeles aleatorios (semilla 42)
-- THRESHOLD: 128
-- TIMER_LIMIT: 1 000 000
+**Síntoma:** Verilator reportaba `UNOPTFLAT` en el E2E: `bus_ready -> d_ready -> ctrl -> alu_src -> dmem_addr -> bus_addr -> mgr_ready`.
 
-**Output de cocotb:**
+**Causa:** `ctrl.ir_write = i_ready` y `ctrl.pc_write = d_ready` hacían que todo el struct `ctrl` dependiera de los `ready`.
 
-```
-** test_e2e.test_e2e_basic         PASS      111410.00   0.09    1267446.94  **
-```
+**Corrección:** `control_unit` genera `ir_write` y `pc_write` solo a partir del estado. El datapath los combina con el handshake: `ir_reg` ya se cargaba con `ctrl.ir_write && imem_ready`, y el PC ahora se escribe con `ctrl.pc_write && (!ctrl.mem_write || dmem_ready)`. El comportamiento ciclo a ciclo no cambia.
 
-**Resultado:**
-- `done_flag = 1`
-- `illegal_instruction = 0`
-- `cycles = 11067` (~173 ciclos/píxel)
-- `HIST[0..255] = numpy.bincount(img, minlength=256)` (0 discrepancias)
-- `IMG_OUT[0..63] = (img >= 128) * 255` (0 discrepancias)
+### 4.7 Periférico LEDR (0x40000) sin registro
 
-### 3.2 Test 2: `test_e2e_with_stalls` (AC 11, no pérdida de instrucciones)
+El router decodificaba LEDR, pero `system_top` no guardaba el dato. Se agregó un registro de 10 bits (`ledr_out`), legible por host y CPU.
 
-**Configuración:**
-- Misma imagen y threshold
-- `stall_inject=1` durante 2 ciclos cada 5 (en `dmem_ready` cuando MGR_DATA)
+### 4.8 `start` no reiniciaba el PC (AC 7)
 
-**Output de cocotb:**
+**Síntoma:** después de la primera ejecución, el CPU queda en el bucle final del firmware (`jal x0, stage_halt`) con `cpu_run = 0`. Un segundo `start` solo volvía a habilitar los buses y el CPU seguía en ese bucle: nunca se reprocesaba la imagen.
 
-```
-** test_e2e.test_e2e_with_stalls   PASS      118970.00   0.11    1066197.34  **
-```
+**Corrección:** `start` (y `soft_reset`) reinician el CPU durante un ciclo mediante un registro (`cpu_rst_q`), así que el PC vuelve a `0x0000_0000`. Además, `start` se ignora con `busy = 1` (protección durante la ejecución). Lo cubre `test_e2e_restart`.
 
-**Resultado:**
-- `done_flag = 1`
-- `illegal_instruction = 0`
-- `cycles = 11822` (+6.8% vs. sin stalls)
-- `HIST[0..255]` = ground truth (0 discrepancias)
-- `IMG_OUT[0..63]` = ground truth (0 discrepancias)
+### 4.9 La CPU podía leer la RAM de instrucciones por el bus de datos
 
-### 3.3 Tabla comparativa
+El router permitía cualquier lectura, así que un `lw` a 0x00000–0x01FFF devolvía el programa. La región es de solo lectura para la CPU y solo a través del bus de instrucciones: por el bus de datos ahora sigue el modelo RAZ/WI (lectura 0, escritura descartada). Lo cubre `test_permisos`.
 
-| Métrica | Sin stalls | Con stalls | Delta |
-|---|---|---|---|
-| Ciclos totales | 11 067 | 11 822 | +755 (+6.8%) |
-| Histograma exacto | Sí | Sí | n/a |
-| Binarización exacta | Sí | Sí | n/a |
-| Instrucciones perdidas | 0 | 0 | OK |
-| PC retrocedió | No | No | OK |
-| `done_flag` | 1 | 1 | OK |
+### 4.10 Registro fuera de la Tabla 2 (TIMER_LIMIT)
 
-**Conclusión:** el sistema cumple AC 11. El overhead de stalls es lineal y predecible (~6.8%), sin corrupción de datos ni pérdida de instrucciones.
+El temporizador del Sprint 3 (`hw_timer`, TIMER_LIMIT en 0x50008, `STATUS[2] = timeout`) no forma parte del mapa del proyecto. Se retiró del diseño; 0x50008 queda como dirección no mapeada (RAZ/WI). La protección durante la ejecución la cubren `start` ignorado con `busy = 1` y `CTRL[1] = soft_reset`.
 
----
+### 4.11 Verificación (testbenches y entorno)
 
-## 4. Smoke Test (validación previa al E2E)
-
-Antes del E2E completo se corrió un smoke test manual (`tb_smoke.sv`) con IMG_SIZE=0:
-
-| Verificación | Resultado |
+| Problema | Corrección |
 |---|---|
-| Firmware bootea | OK |
-| Ejecuta etapa A (limpiar 256 contadores) | OK (~5000 ciclos) |
-| Lee IMG_SIZE, THRESHOLD, TIMER_LIMIT desde MMIO | OK |
-| Escribe STATUS.done=1 | OK (`done_flag=1` a ~5024 ciclos) |
-| `illegal_instruction=0` | OK |
-
-**Evidencia del monitor MMIO** (transacciones a `bus_addr >= 0x40000`):
-
-```
-[455000]   BUS: LW  0x50010  rdata=0      <- IMG_SIZE = 0
-[515000]   BUS: LW  0x5000C  rdata=0x80   <- THRESHOLD = 128
-[49415000] BUS: SW  0x40004  wdata=0      <- HEX feedback (etapa B)
-[50445000] BUS: SW  0x50004  wdata=2      <- STATUS.done = 1
-```
-
-**Nota:** `tb_smoke.sv` fue eliminado del repo (era un artefacto de debug). Su rol de pre-validación lo cumple `test_e2e_basic`.
+| `test_lock_datos_vs_vjtag` no levantaba `data_valid` ni `vjtag_valid` (fallaba con `bus_mgr_id = NONE`) | El test ahora genera la colisión que dice probar |
+| `test_mmio_router` trataba 0x50010 (IMG_SIZE) como no mapeado y aceptaba lecturas de la CPU a la RAM de instrucciones por el bus de datos | Casos alineados con el mapa: IMG_SIZE mapeado, 0x50008 y 0x50014 son huecos WI, 0x50020 es RAZ, IMEM por datos es RAZ/WI. La decodificación se prueba desde el host. |
+| El E2E fallaba en un checkout limpio: `img_reduced.hex` / `img_expected.json` no existían | `sim` depende de `gen_image` |
+| `numpy` y `pytest-html` no estaban en el contenedor del CI | Agregados al `Dockerfile` |
+| El testbench del docente se corría contra `mock_rv32i_cpu.sv` | Target `rv32i_prof` con nuestras fuentes, incluido en `make all` |
+| `stall_inject` solo afectaba el bus de datos | Ahora afecta FETCH y DATA |
 
 ---
 
-## 5. Firmware: desensamblado parcial
+## 5. Firmware: verificación del conjunto de instrucciones
 
-Verificación de que el firmware compilado usa solo instrucciones RV32I (sin `auipc`, sin extensiones M/C):
+`firmware.s` tiene 38 instrucciones y usa solo `lui`, `lw`, `sw`, `add`, `addi`, `slli`, `blt` y `jal`, todas del subconjunto de 28. Las bases MMIO se cargan con `lui` (AC 2) y los píxeles se acceden con `lw` / `sw`, un píxel por palabra.
 
 ```
 00000000 <_start>:
-   0: 000102b7  lui     x5,  0x10          # IMG_IN = 0x10000
-   4: 00020337  lui     x6,  0x20          # IMG_OUT = 0x20000
-   8: 000303b7  lui     x7,  0x30          # HIST = 0x30000
-   c: 00050437  lui     x8,  0x50          # CTRL = 0x50000
-  10: 000408b7  lui     x17, 0x40          # LEDR/HEX = 0x40000
-  14: 01042483  lw      x9,  0x10(x8)      # img_size
-  18: 00c42503  lw      x10, 0xc(x8)       # threshold
-  1c: 00249613  slli    x12, x9, 2         # byte_limit
-  20: 00000593  addi    x11, x0, 0         # i = 0
+   0: 000102b7  lui   x5,  0x10       # IMG_IN  = 0x10000
+   4: 00020337  lui   x6,  0x20       # IMG_OUT = 0x20000
+   8: 000303b7  lui   x7,  0x30       # HIST    = 0x30000
+   c: 00050437  lui   x8,  0x50       # CTRL    = 0x50000
+  10: 000408b7  lui   x17, 0x40       # LEDR/HEX = 0x40000
+  14: 01042483  lw    x9,  0x10(x8)   # img_size
+  18: 00c42503  lw    x10, 0xc(x8)    # threshold
+  1c: 00249613  slli  x12, x9, 2      # límite en bytes
+  20: 00000593  addi  x11, x0, 0      # i = 0
   ...
 ```
 
-**Verificaciones:**
-- `lui` para cargar bases MMIO (cumple AC 2)
-- `lw` / `sw` para acceder a memoria (1 píxel por palabra)
-- `slli`, `addi`, `add`, `blt`, `jal`: todas del subconjunto RV32I
-- 38 instrucciones totales (cabe holgadamente en IMEM de 2048 palabras)
+Etapas: A limpia los 256 contadores, B calcula el histograma (escribe el índice en HEX en cada iteración), C binariza contra THRESHOLD y al final escribe `STATUS = 2` (`done`).
 
 ---
 
-## 6. Análisis de Rendimiento
+## 6. Rendimiento
 
-### 6.1 Ciclos por etapa (estimado con IMG_SIZE=64)
-
-| Etapa | Ciclos estimados | % del total |
-|---|---|---|
-| Setup + reset | ~50 | 0.5% |
-| Etapa A (256 contadores) | ~1280 | 11.6% |
-| Etapa B (64 píxeles x ~173 ciclos) | ~11 072 | 88% (dominante) |
-| Etapa C (64 píxeles) | ~1500 | 12% |
-| **Total observado** | **11 067** | **100%** |
-
-**Nota:** el conteo real es 11067 (Test 1). La etapa B domina porque hace read-modify-write al histograma (3 accesos a memoria por píxel). Los valores por etapa son estimados y no medidos.
-
-### 6.2 Extrapolación a producción (IMG_SIZE=16384)
-
-Valores estimados, no medidos.
-
-| Métrica | Estimado |
+| Métrica | Valor |
 |---|---|
-| Ciclos etapa A | 1 280 |
-| Ciclos etapa B | ~2.83 M |
-| Ciclos etapa C | ~384 K |
-| **Total** | **~3.2 M ciclos** |
-| Tiempo @ 50 MHz | ~64 ms |
+| Ciclos E2E sin stalls (64 píxeles) | 11 067 (~173 ciclos/píxel, incluye limpiar los 256 contadores) |
+| Ciclos E2E con stalls en FETCH y DATA (64 píxeles) | 12 891 |
+| Sobrecosto por stalls (2 de cada 7 ciclos) | +1 824 ciclos (+16.5 %) |
 
-**Conclusión:** el `TIMER_LIMIT=50000` de `run_image.py` original (Sprint 3) es insuficiente para el RV32I. Hay que ajustarlo a >= 5 000 000 para producción. 
+La extrapolación a la imagen completa (16 384 píxeles) se documentará en el Avance 3 con la medición en placa.
 
 ---
 
-## 7. Limitaciones y Trabajo Futuro
+## 7. Pendiente para el Avance 3
 
-| Limitación | Trabajo futuro |
+| Tema | Estado |
 |---|---|
-| Simulación usa `firmware_pure.hex` (formato convertido) | En hardware real, Questa consume el `.hex` original de objcopy |
-| `stall_inject` solo se inyecta en `dmem_ready` | En producción, `stall_inject=1'b0` (siempre) |
-| 29/29 tests del Sprint 1/2 pendientes | Correr antes de la defensa |
-| CI no corre E2E (solo lint) | Agregar workflow `e2e.yml` a GitHub Actions |
-| `run_image.py` con direcciones de Sprint 3 | debe actualizar el mapa MMIO (0x4xxxx -> 0x5xxxx, eliminar REG_X*) |
-| `TIMER_LIMIT=50000` insuficiente para RV32I | Ajustar a >= 5M en `run_image.py` |
+| `top_level.sv` (pines DE10-Standard, vJTAG, modo paso a paso AC 4) | Pendiente; el archivo actual es un stub |
+| Host Python (`jtag_server.tcl`, carga de imagen y firmware) | Pendiente |
+| Síntesis y reportes Quartus del sistema integrado | Pendiente; los `.rpt` actuales no corresponden al diseño integrado |
+| SignalTap (AC 12) | Pendiente |
 
 ---
 
-## 8. Archivos de Evidencia
+## 8. Cómo reproducir
 
-| Archivo | Descripción |
-|---|---|
-| `sprint4/tests/results.xml` | Resultado XML de la última corrida cocotb |
-| `sprint4/firmware/firmware.dump` | Desensamblado completo del firmware |
-| `sprint4/tests/cocotb/e2e/img_expected.json` | Ground truth (histograma + binarización esperados) |
-| `sprint4/tests/cocotb/e2e/img_reduced.hex` | Imagen de entrada de la simulación E2E |
+```
+# Todo (unitarios + docente + E2E), igual que el CI
+make -C sprint4/tests/cocotb
+
+# Solo el testbench del docente sobre nuestro CPU
+make -C sprint4/tests/cocotb rv32i_prof
+
+# Solo el E2E (regenera la imagen de prueba)
+make -C sprint4/tests/cocotb e2e
+```
+
+Artefactos generados (no versionados): `tests/rv32i_prof/results/dashboard_cpu.html`, `tests/rv32i_prof/results/coverage.json`, `tests/cocotb/*/results.xml`.
 
 ---
 
 ## 9. Conclusión
 
-El Avance 2 cierra con:
-
-- Firmware RV32I funcional (3 etapas + feedback HEX)
-- 4 bugs críticos detectados y corregidos (datapath, formato `.hex`, mmio_router, control_regs)
-- Sistema E2E integrado y verificado (CPU + arbiter + router + 4×RAM + ctrl_regs + timer)
-- AC 11 cumplido: imagen reducida, sin pérdida de instrucciones bajo stall, histograma y binarización exactos
-- AC 10 cumplido: este plan + este documento de resultados
-
+- El RV32I multiciclo Harvard pasa el testbench oficial del docente (29/29) con nuestras fuentes, sin advertencias de Verilator.
+- El sistema integrado (CPU + árbitro + router + 4 M10K + registros de control) ejecuta el firmware y produce histograma y binarización exactos, con y sin stalls en ambos buses, y vuelve a ejecutar desde `PC = 0` con cada `start`.
+- Las 62 pruebas se ejecutan con un solo `make`, el mismo que corre el CI.

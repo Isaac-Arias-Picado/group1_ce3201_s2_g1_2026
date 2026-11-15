@@ -108,7 +108,13 @@ jobs:
                 echo "Error: Questa summary does not show ALL_TESTS_PASSED in ${sprint}."
                 exit 1
               fi
-              
+
+              # El resumen debe corresponder a las fuentes actuales (hash de RTL, TB y firmware)
+              if grep -q "def verify" "${sprint}/tests/sv/parse_logs.py" 2>/dev/null
+              then
+                python3 "${sprint}/tests/sv/parse_logs.py" --verify "$summary" || exit 1
+              fi
+
               echo "Questa summary verified for ${sprint}."
             fi
 

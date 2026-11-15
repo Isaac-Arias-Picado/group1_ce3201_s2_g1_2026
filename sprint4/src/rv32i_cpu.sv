@@ -1,6 +1,6 @@
-import cpu_pkg::*;
-
-module rv32i_cpu (
+module rv32i_cpu
+    import cpu_pkg::*;
+(
     input  logic        clk,
     input  logic        reset,
 
@@ -28,7 +28,6 @@ module rv32i_cpu (
     logic [6:0]  opcode;
     logic [2:0]  funct3;
     logic        funct7_bit5;
-    logic        alu_zero;
     logic        illegal_opcode_comb;
 
     control_unit u_cu (
@@ -45,7 +44,7 @@ module rv32i_cpu (
         .dmem_addr(dmem_addr), .dmem_wdata(dmem_wdata), .dmem_we(dmem_we),
         .dmem_rdata(dmem_rdata), .dmem_ready(dmem_ready),
         .opcode(opcode), .funct3(funct3), .funct7_bit5(funct7_bit5),
-        .zero(alu_zero), .illegal_opcode(illegal_opcode_comb)
+        .illegal_opcode(illegal_opcode_comb)
     );
 
     assign imem_valid = (current_state == FETCH);
@@ -56,4 +55,4 @@ module rv32i_cpu (
         else       illegal_instruction <= (current_state == DECODE) && illegal_opcode_comb;
     end
 
-endmodule
+endmodule : rv32i_cpu

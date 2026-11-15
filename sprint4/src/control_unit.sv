@@ -1,6 +1,7 @@
-import cpu_pkg::*;
-
-module control_unit (
+module control_unit
+    import cpu_pkg::*;
+    import alu_types_pkg::*;
+(
     input  logic        clk,
     input  logic        rst_n,
 
@@ -26,26 +27,29 @@ module control_unit (
         next_state = current_state;
 
         unique case (current_state)
-            FETCH:     if (i_ready) next_state = DECODE;
+            FETCH: begin
+                if (i_ready) next_state = DECODE;
+            end
+
             DECODE: begin
                 unique case (opcode)
-                    7'b0000011: next_state = MEM_ADR;
-                    7'b0100011: next_state = MEM_ADR;
-                    7'b0110011: next_state = EXECUTE;
-                    7'b0010011: next_state = EXECUTE;
-                    7'b1100011: next_state = BRANCH;
-                    7'b1101111: next_state = JUMP;
-                    7'b1100111: next_state = JUMP;
-                    7'b0110111: next_state = LUI;
-                    default:    next_state = FETCH;
+                    OPC_LOAD, OPC_STORE:  next_state = MEM_ADR;
+                    OPC_OP, OPC_OP_IMM:   next_state = EXECUTE;
+                    OPC_BRANCH:           next_state = BRANCH;
+                    OPC_JAL, OPC_JALR:    next_state = JUMP;
+                    OPC_LUI:              next_state = LUI;
+                    default:              next_state = FETCH;
                 endcase
             end
+
             MEM_ADR: begin
-                if (opcode == 7'b0000011) next_state = MEM_READ;
-                else                      next_state = MEM_WRITE;
+                if (opcode == OPC_LOAD) next_state = MEM_READ;
+                else                    next_state = MEM_WRITE;
             end
+
             MEM_READ:  if (d_ready) next_state = MEM_WB;
             MEM_WRITE: if (d_ready) next_state = FETCH;
+
             MEM_WB:    next_state = FETCH;
             EXECUTE:   next_state = ALU_WB;
             ALU_WB:    next_state = FETCH;
@@ -56,114 +60,113 @@ module control_unit (
         endcase
     end
 
+    // Las salidas de control solo dependen del estado y de la instrucción.
+    // El datapath combina ir_write/pc_write con imem_ready/dmem_ready.
     always_comb begin
         ctrl = '0;
 
         unique case (current_state)
             FETCH: begin
-                ctrl.ir_write  = i_ready;
-                ctrl.alu_src_a = 2'b00;
-                ctrl.alu_src_b = 2'b10;
-                ctrl.alu_op    = 4'b0000;
-                ctrl.pc_src    = 2'b00;
+                ctrl.ir_write  = 1'b1;
+                ctrl.alu_src_a = ALU_A_PC;
+                ctrl.alu_src_b = ALU_B_FOUR;
+                ctrl.alu_op    = ADD;
+                ctrl.pc_src    = PC_SRC_PLUS4;
             end
 
             DECODE: begin
-                ctrl.alu_src_a = 2'b00;
-                ctrl.alu_src_b = 2'b01;
-                ctrl.alu_op    = 4'b0000;
+                ctrl.alu_src_a = ALU_A_PC;
+                ctrl.alu_src_b = ALU_B_IMM;
+                ctrl.alu_op    = ADD;
             end
 
             MEM_ADR: begin
-                ctrl.alu_src_a = 2'b01;
-                ctrl.alu_src_b = 2'b01;
-                ctrl.alu_op    = 4'b0000;
+                ctrl.alu_src_a = ALU_A_RS1;
+                ctrl.alu_src_b = ALU_B_IMM;
+                ctrl.alu_op    = ADD;
             end
 
             MEM_READ: begin
-                ctrl.mem_read  = 1'b1;
-                ctrl.alu_src_a = 2'b01;
-                ctrl.alu_src_b = 2'b01;
-                ctrl.alu_op    = 4'b0000;
+                ctrl.alu_src_a = ALU_A_RS1;
+                ctrl.alu_src_b = ALU_B_IMM;
+                ctrl.alu_op    = ADD;
             end
 
             MEM_WB: begin
                 ctrl.reg_write = 1'b1;
-                ctrl.wb_src    = 2'b01;
+                ctrl.wb_src    = WB_SRC_MEM;
                 ctrl.pc_write  = 1'b1;
             end
 
             MEM_WRITE: begin
                 ctrl.mem_write = 1'b1;
-                ctrl.pc_write  = d_ready;
-                ctrl.alu_src_a = 2'b01;
-                ctrl.alu_src_b = 2'b01;
-                ctrl.alu_op    = 4'b0000;
+                ctrl.pc_write  = 1'b1;
+                ctrl.alu_src_a = ALU_A_RS1;
+                ctrl.alu_src_b = ALU_B_IMM;
+                ctrl.alu_op    = ADD;
             end
 
             EXECUTE: begin
-                ctrl.alu_src_a = 2'b01;
-                ctrl.alu_src_b = (opcode == 7'b0110011) ? 2'b00 : 2'b01;
+                ctrl.alu_src_a = ALU_A_RS1;
+                ctrl.alu_src_b = (opcode == OPC_OP) ? ALU_B_RS2 : ALU_B_IMM;
                 unique case (funct3)
-                    3'b000: ctrl.alu_op = (opcode == 7'b0110011 && funct7_bit5) ? 4'b0001 : 4'b0000;
-                    3'b001: ctrl.alu_op = 4'b0101;
-                    3'b010: ctrl.alu_op = 4'b1000;
-                    3'b011: ctrl.alu_op = 4'b1001;
-                    3'b100: ctrl.alu_op = 4'b0100;
-                    3'b101: ctrl.alu_op = funct7_bit5 ? 4'b0111 : 4'b0110;
-                    3'b110: ctrl.alu_op = 4'b0011;
-                    3'b111: ctrl.alu_op = 4'b0010;
-                    default: ctrl.alu_op = 4'b0000;
+                    F3_ADD_SUB: ctrl.alu_op = (opcode == OPC_OP && funct7_bit5) ? SUB : ADD;
+                    F3_SLL:     ctrl.alu_op = SLL;
+                    F3_SLT:     ctrl.alu_op = SLT;
+                    F3_SLTU:    ctrl.alu_op = SLTU;
+                    F3_XOR:     ctrl.alu_op = XOR;
+                    F3_SRL_SRA: ctrl.alu_op = funct7_bit5 ? SRA : SRL;
+                    F3_OR:      ctrl.alu_op = OR;
+                    F3_AND:     ctrl.alu_op = AND;
+                    default:    ctrl.alu_op = ADD;
                 endcase
             end
 
             ALU_WB: begin
                 ctrl.reg_write = 1'b1;
-                ctrl.wb_src    = 2'b00;
+                ctrl.wb_src    = WB_SRC_ALU;
                 ctrl.pc_write  = 1'b1;
-                ctrl.alu_src_a = 2'b01;
-                ctrl.alu_src_b = (opcode == 7'b0110011) ? 2'b00 : 2'b01;
+                ctrl.alu_src_a = ALU_A_RS1;
+                ctrl.alu_src_b = (opcode == OPC_OP) ? ALU_B_RS2 : ALU_B_IMM;
                 unique case (funct3)
-                    3'b000: ctrl.alu_op = (opcode == 7'b0110011 && funct7_bit5) ? 4'b0001 : 4'b0000;
-                    3'b001: ctrl.alu_op = 4'b0101;
-                    3'b010: ctrl.alu_op = 4'b1000;
-                    3'b011: ctrl.alu_op = 4'b1001;
-                    3'b100: ctrl.alu_op = 4'b0100;
-                    3'b101: ctrl.alu_op = funct7_bit5 ? 4'b0111 : 4'b0110;
-                    3'b110: ctrl.alu_op = 4'b0011;
-                    3'b111: ctrl.alu_op = 4'b0010;
-                    default: ctrl.alu_op = 4'b0000;
+                    F3_ADD_SUB: ctrl.alu_op = (opcode == OPC_OP && funct7_bit5) ? SUB : ADD;
+                    F3_SLL:     ctrl.alu_op = SLL;
+                    F3_SLT:     ctrl.alu_op = SLT;
+                    F3_SLTU:    ctrl.alu_op = SLTU;
+                    F3_XOR:     ctrl.alu_op = XOR;
+                    F3_SRL_SRA: ctrl.alu_op = funct7_bit5 ? SRA : SRL;
+                    F3_OR:      ctrl.alu_op = OR;
+                    F3_AND:     ctrl.alu_op = AND;
+                    default:    ctrl.alu_op = ADD;
                 endcase
             end
 
             BRANCH: begin
-                // Solo configuramos ALU y pc_write. El datapath decide pc_src.
+                // El datapath decide si se toma el salto a partir de zero y funct3
                 ctrl.pc_write  = 1'b1;
-                ctrl.alu_src_a = 2'b01;
-                ctrl.alu_src_b = 2'b00;
-                ctrl.pc_src    = 2'b00; // por defecto PC+4, el datapath lo ajusta
+                ctrl.alu_src_a = ALU_A_RS1;
+                ctrl.alu_src_b = ALU_B_RS2;
+                ctrl.pc_src    = PC_SRC_PLUS4;
                 unique case (funct3)
-                    3'b000: ctrl.alu_op = 4'b0001; // BEQ: SUB
-                    3'b001: ctrl.alu_op = 4'b0001; // BNE: SUB
-                    3'b100: ctrl.alu_op = 4'b1000; // BLT: SLT
-                    3'b101: ctrl.alu_op = 4'b1000; // BGE: SLT
-                    default: ctrl.alu_op = 4'b0000;
+                    F3_BEQ, F3_BNE: ctrl.alu_op = SUB;
+                    F3_BLT, F3_BGE: ctrl.alu_op = SLT;
+                    default:        ctrl.alu_op = ADD;
                 endcase
             end
 
             JUMP: begin
                 ctrl.pc_write  = 1'b1;
                 ctrl.reg_write = 1'b1;
-                ctrl.wb_src    = 2'b10;
-                ctrl.alu_src_a = 2'b01;
-                ctrl.alu_src_b = 2'b01;
-                ctrl.alu_op    = 4'b0000;
-                ctrl.pc_src    = (opcode == 7'b1101111) ? 2'b01 : 2'b10;
+                ctrl.wb_src    = WB_SRC_PC4;
+                ctrl.alu_src_a = ALU_A_RS1;
+                ctrl.alu_src_b = ALU_B_IMM;
+                ctrl.alu_op    = ADD;
+                ctrl.pc_src    = (opcode == OPC_JAL) ? PC_SRC_JAL : PC_SRC_JALR;
             end
 
             LUI: begin
                 ctrl.reg_write = 1'b1;
-                ctrl.wb_src    = 2'b11;
+                ctrl.wb_src    = WB_SRC_IMM;
                 ctrl.pc_write  = 1'b1;
             end
 

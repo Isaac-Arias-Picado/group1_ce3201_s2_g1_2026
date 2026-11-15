@@ -41,7 +41,7 @@ module mmio_router import bus_pkg::*; #(
   input  logic              hex_ready,
   input  logic [DATA_W-1:0] hex_rdata,
 
-  // CTRL/STATUS/TIMER_LIM/THRESHOLD/IMG_SIZE 0x50000 - 0x5001F
+  // CTRL/STATUS/THRESHOLD/IMG_SIZE 0x50000 - 0x5001F
   output logic              ctrl_valid,
   input  logic              ctrl_ready,
   input  logic [DATA_W-1:0] ctrl_rdata
@@ -80,7 +80,7 @@ module mmio_router import bus_pkg::*; #(
     end else if (mgr_addr[31:16] == 16'h0002) begin
         target_raw = T_IMG_OUT;                    // 0x20000-0x2FFFF
     end else if (mgr_addr[31:10] == 22'h0000C0) begin
-        target_raw = T_HIST;                       // 0x30000-0x303FF
+        target_raw = T_HIST;                       // 0x30000-0x303FC
     end else if (mgr_addr[31:2] == 30'(32'h40000 >> 2)) begin
         target_raw = T_LEDR;
     end else if (mgr_addr[31:2] == 30'(32'h40004 >> 2)) begin
@@ -95,6 +95,8 @@ module mmio_router import bus_pkg::*; #(
   always_comb begin
       if ((mgr_id == MGR_FETCH) && (target_raw != T_IMEM)) begin
           target = T_NONE;      // PC fuera de la RAM de instrucciones -> lee 0 -> ilegal
+      end else if ((mgr_id == MGR_DATA) && (target_raw == T_IMEM)) begin
+          target = T_NONE;      // CPU solo accede a IMEM por fetch: datos -> RAZ/WI
       end else begin
           target = target_raw;
       end
@@ -120,11 +122,10 @@ module mmio_router import bus_pkg::*; #(
   always_comb begin
       unique case (mgr_addr[4:2])
           3'b000:   ctrl_wr_allowed = is_host;   // 0x50000 CTRL       (host W,  CPU RO)
-          3'b001:   ctrl_wr_allowed = is_cpu;    // 0x50004 STATUS     (host RO, CPU W: FW escribe done)
-          3'b010:   ctrl_wr_allowed = is_host;   // 0x50008 TIMER_LIM  (host W,  CPU RO)
+          3'b001:   ctrl_wr_allowed = is_cpu;    // 0x50004 STATUS     (host RO, CPU W)
           3'b011:   ctrl_wr_allowed = is_host;   // 0x5000C THRESHOLD  (host W,  CPU RO)
           3'b100:   ctrl_wr_allowed = is_host;   // 0x50010 IMG_SIZE   (host W,  CPU RO)
-          default:  ctrl_wr_allowed = 1'b0;      // 0x50014..0x5001C: no existen
+          default:  ctrl_wr_allowed = 1'b0;      // 0x50008, 0x50014..0x5001C: no existen
       endcase
   end
 

@@ -1,6 +1,33 @@
-.PHONY: all alu bus_arbiter control_unit mmio_router ram_m10k rv32i_cpu e2e clean
+.PHONY: all lint alu bus_arbiter control_unit mmio_router ram_m10k rv32i_cpu rv32i_prof e2e clean
 
-all: alu bus_arbiter control_unit mmio_router ram_m10k rv32i_cpu e2e
+SRC_DIR     := $(CURDIR)/../../src
+SPRINT3_SRC := $(CURDIR)/../../../sprint3/src
+PROF_DIR    := $(CURDIR)/../rv32i_prof
+
+CPU_SOURCES := \
+    $(SRC_DIR)/alu_types_pkg.sv \
+    $(SRC_DIR)/cpu_pkg.sv \
+    $(SPRINT3_SRC)/register_nb.sv \
+    $(SRC_DIR)/regfile_32.sv \
+    $(SRC_DIR)/alu.sv \
+    $(SRC_DIR)/control_unit.sv \
+    $(SRC_DIR)/datapath.sv \
+    $(SRC_DIR)/rv32i_cpu.sv
+
+SYSTEM_SOURCES := \
+    $(SRC_DIR)/bus_pkg.sv \
+    $(CPU_SOURCES) \
+    $(SRC_DIR)/bus_arbiter.sv \
+    $(SRC_DIR)/mmio_router.sv \
+    $(SRC_DIR)/ram_m10k.sv \
+    $(SRC_DIR)/control_regs.sv \
+    $(SRC_DIR)/system_top.sv
+
+all: lint alu bus_arbiter control_unit mmio_router ram_m10k rv32i_cpu rv32i_prof e2e
+
+# Lint completo del RTL del sistema: cualquier advertencia detiene make (y el CI)
+lint:
+	verilator --lint-only -Wall --top-module system_top $(SYSTEM_SOURCES)
 
 alu:
 	$(MAKE) -C alu
@@ -20,6 +47,9 @@ ram_m10k:
 rv32i_cpu:
 	$(MAKE) -C rv32i_cpu
 
+rv32i_prof:
+	$(MAKE) -C $(PROF_DIR) test_cpu TOPLEVEL=rv32i_cpu VERILOG_SOURCES="$(CPU_SOURCES)"
+
 e2e:
 	$(MAKE) -C e2e
 
@@ -27,3 +57,4 @@ clean:
 	@for d in alu bus_arbiter control_unit mmio_router ram_m10k rv32i_cpu e2e; do \
 	    $(MAKE) -C $$d clean; \
 	done
+	$(MAKE) -C $(PROF_DIR) clean
