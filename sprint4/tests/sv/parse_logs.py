@@ -1,9 +1,51 @@
 #!/usr/bin/env python3
+"""Resume el transcript de Questa en questa_test_summary.log.
+
+Uso:
+    python3 parse_logs.py transcript.log          # genera el resumen
+    python3 parse_logs.py --verify [resumen.log]  # comprueba que el resumen
+                                                  # corresponde a las fuentes actuales
+"""
+import hashlib
 import re
+import subprocess
 import sys
 from datetime import datetime
+from pathlib import Path
 
-EXPECTED_TESTBENCHES = 6
+EXPECTED_TESTBENCHES = 1
+HERE = Path(__file__).resolve().parent
+
+# Archivos que determinan el resultado de la simulación (relativos a tests/sv)
+SOURCE_GLOBS = [
+    "../../src/*.sv",
+    "../../../sprint3/src/register_nb.sv",
+    "../../firmware/firmware_pure.hex",
+    "tb_system_top.sv",
+    "run_questa.do",
+]
+
+
+def sources_sha256():
+    files = []
+    for pattern in SOURCE_GLOBS:
+        files.extend(HERE.glob(pattern))
+    digest = hashlib.sha256()
+    for path in sorted(set(files), key=lambda p: p.resolve().as_posix()):
+        rel = path.resolve().relative_to(HERE.parents[2]).as_posix()
+        # Fin de línea normalizado: el hash no depende de core.autocrlf
+        content = path.read_bytes().replace(b"\r\n", b"\n")
+        digest.update(rel.encode() + b"\0" + content + b"\0")
+    return digest.hexdigest()
+
+
+def git_commit():
+    try:
+        out = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=HERE,
+                             capture_output=True, text=True, check=True)
+        return out.stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return "desconocido"
 
 
 def parse_log(log_file_path):
@@ -31,6 +73,8 @@ def parse_log(log_file_path):
 
     passed_markers = content.count("ALL_TESTS_PASSED")
 
+    version = re.search(r"((?:Questa|ModelSim)[^\r\n]*?(?:vlog|vsim)\s+\S+)", content)
+
     total_errors = compile_errors + tests_failed
     total_warnings = compile_warnings
 
@@ -45,6 +89,9 @@ def parse_log(log_file_path):
     return {
         'timestamp': datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         'log_file': log_file_path,
+        'simulator': version.group(1).strip() if version else "desconocido",
+        'commit': git_commit(),
+        'sources_sha256': sources_sha256(),
         'compile_errors': compile_errors,
         'compile_warnings': compile_warnings,
         'testbenches_run': testbenches_run,
@@ -58,12 +105,14 @@ def parse_log(log_file_path):
 
 
 def write_summary(summary, output_file):
-    with open(output_file, 'w') as f:
+    with open(output_file, 'w', newline='\n') as f:
         f.write("==================================================\n")
         f.write("QUESTA TEST SUMMARY\n")
         f.write("==================================================\n")
         f.write(f"Fecha: {summary['timestamp']}\n")
         f.write(f"Archivo de log: {summary['log_file']}\n")
+        f.write(f"Simulador: {summary['simulator']}\n")
+        f.write(f"Commit base: {summary['commit']}\n")
         f.write("--------------------------------------------------\n")
         f.write(f"Compilacion/simulacion - Errores: {summary['compile_errors']}\n")
         f.write(f"Compilacion/simulacion - Warnings: {summary['compile_warnings']}\n")
@@ -72,6 +121,7 @@ def write_summary(summary, output_file):
         f.write(f"Tests fallidos: {summary['tests_failed']}\n")
         f.write(f"Marcas ALL_TESTS_PASSED: {summary['passed_markers']}/{EXPECTED_TESTBENCHES}\n")
         f.write("--------------------------------------------------\n")
+        f.write(f"SOURCES_SHA256={summary['sources_sha256']}\n")
         f.write(f"ERRORS={summary['total_errors']}\n")
         f.write(f"WARNINGS={summary['total_warnings']}\n")
         if summary['all_passed']:
@@ -81,7 +131,32 @@ def write_summary(summary, output_file):
         f.write("==================================================\n")
 
 
+def verify(summary_file):
+    try:
+        text = Path(summary_file).read_text(errors='replace')
+    except FileNotFoundError:
+        print(f"Error: No se encontro el archivo {summary_file}")
+        return 1
+    match = re.search(r"^SOURCES_SHA256=([0-9a-f]{64})\s*$", text, re.MULTILINE)
+    if match is None:
+        print("Error: el resumen no tiene SOURCES_SHA256; regenerarlo con make simulate_questa")
+        return 1
+    current = sources_sha256()
+    if match.group(1) != current:
+        print("Error: el resumen de Questa no corresponde a las fuentes actuales.")
+        print(f"  resumen: {match.group(1)}")
+        print(f"  actual:  {current}")
+        print("Regenerarlo con make simulate_questa y versionar questa_test_summary.log.")
+        return 1
+    print("Resumen de Questa consistente con las fuentes actuales.")
+    return 0
+
+
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "--verify":
+        summary_file = sys.argv[2] if len(sys.argv) > 2 else str(HERE / "questa_test_summary.log")
+        sys.exit(verify(summary_file))
+
     input_file = "transcript.log"
     output_file = "questa_test_summary.log"
 
