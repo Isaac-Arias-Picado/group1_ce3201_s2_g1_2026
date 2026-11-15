@@ -61,23 +61,26 @@ DECODE_CASES = [
     (0x20000, "img_out"), (0x2FFFC, "img_out"),
     (0x30000, "hist"),    (0x303FC, "hist"),    (0x30400, None),
     (0x40000, "ledr"),    (0x40004, "hex"),     (0x40008, None),
-    (0x50000, "ctrl"),    (0x5000C, "ctrl"),    (0x50010, None),
+    (0x50000, "ctrl"),    (0x5000C, "ctrl"),    (0x50010, "ctrl"),
+    (0x50020, None),
     (0x80000000, None),   # bits altos: no debe envolver hacia la imem
 ]
 
 @cocotb.test()
 async def test_decodificacion(dut):
+    # El host puede leer todas las regiones mapeadas, así que aísla la decodificación
     await setup(dut)
     for addr, expected in DECODE_CASES:
-        await run_case(dut, DATA, addr, 0, 1, expected, expected is not None)
+        await run_case(dut, VJTAG, addr, 0, 0, expected, expected is not None)
 
 # (manager, addr, we, cpu_run, destino, permitido)
 PERM_CASES = [
     # RAM instrucciones
     (VJTAG, 0x00000, 1, 0, "imem",    True),   # host carga firmware con CPU inactivo
     (VJTAG, 0x00000, 1, 1, "imem",    False),  # host con CPU corriendo -> WI
-    (DATA,  0x00000, 1, 1, "imem",    False),  # CPU escribe imem -> WI
-    (DATA,  0x00000, 0, 1, "imem",    True),   # CPU lee imem por datos: permitido
+    (DATA,  0x00000, 1, 1, None,      False),  # CPU escribe imem -> WI
+    (DATA,  0x00000, 0, 1, None,      False),  # CPU lee imem por datos -> RAZ
+    (DATA,  0x01FFC, 0, 1, None,      False),  # RAZ en toda la región, no solo la base
     # Imagen de entrada
     (VJTAG, 0x10000, 1, 0, "img_in",  True),
     (DATA,  0x10000, 1, 1, "img_in",  False),
@@ -98,7 +101,8 @@ PERM_CASES = [
     (VJTAG, 0x5000C, 1, 0, "ctrl",    True),   # host escribe THRESHOLD
     (DATA,  0x5000C, 1, 1, "ctrl",    False),  # CPU no modifica el umbral
     (DATA,  0x5000C, 0, 1, "ctrl",    True),   # CPU sí lo lee
-    (VJTAG, 0x50008, 1, 0, "ctrl",    False),  # hueco dentro del bloque -> WI
+    (VJTAG, 0x50008, 1, 0, "ctrl",    False),  # 0x50008 no está en la Tabla 2 -> WI
+    (VJTAG, 0x50014, 1, 0, "ctrl",    False),  # hueco dentro del bloque -> WI
     # Bus de fetch
     (FETCH, 0x00004, 0, 1, "imem",    True),
     (FETCH, 0x10000, 0, 1, None,      False),  # fetch fuera de imem -> RAZ

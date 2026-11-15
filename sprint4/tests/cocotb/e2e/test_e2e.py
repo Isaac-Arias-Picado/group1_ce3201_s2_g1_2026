@@ -32,12 +32,12 @@ async def wait_done(dut, max_cycles=200_000):
 async def read_mem(dut, rd_addr_handle, rd_data_handle, idx):
     """Lee una palabra de la memoria via los accessors de tb_top."""
     rd_addr_handle.value = idx
-    await Timer(1, units="ns")     # delta para que always_comb propague
+    await Timer(1, unit="ns")     # delta para que always_comb propague
     return int(rd_data_handle.value)
 
 
 async def setup_reset(dut):
-    cocotb.start_soon(Clock(dut.clk, 10, units="ns").start())
+    cocotb.start_soon(Clock(dut.clk, 10, unit="ns").start())
     dut.rst_n.value        = 0
     dut.vjtag_addr.value   = 0
     dut.vjtag_wdata.value  = 0
@@ -49,10 +49,9 @@ async def setup_reset(dut):
     await ClockCycles(dut.clk, 10)
 
 
-async def configure_and_start(dut, num_pixels, threshold, timer_limit):
+async def configure_and_start(dut, num_pixels, threshold):
     await host_write(dut, 0x50010, num_pixels)
     await host_write(dut, 0x5000C, threshold)
-    await host_write(dut, 0x50008, timer_limit)
     await host_write(dut, 0x50000, 1)      # START
 
 
@@ -95,24 +94,22 @@ async def test_e2e_basic(dut):
     """E2E sin stalls: firmware completo, verificación exacta."""
     expected = load_expected()
     await setup_reset(dut)
-    await configure_and_start(dut, expected["num_pixels"],
-                              expected["threshold"], 1_000_000)
+    await configure_and_start(dut, expected["num_pixels"], expected["threshold"])
 
     ok, cycles = await wait_done(dut, max_cycles=200_000)
     assert ok, f"timeout: done_flag no subió en 200k ciclos"
     dut._log.info(f"Done en {cycles} ciclos")
 
     await verify_results(dut, expected)
-    dut._log.info(f"✅ test_e2e_basic PASS ({expected['num_pixels']} px)")
+    dut._log.info(f"test_e2e_basic PASS ({expected['num_pixels']} px)")
 
 
 @cocotb.test()
 async def test_e2e_with_stalls(dut):
-    """E2E con stall periódico en el bus de datos. Verifica no pérdida de instrucciones."""
+    """E2E con stall periódico en ambos buses del CPU. Verifica no pérdida de instrucciones."""
     expected = load_expected()
     await setup_reset(dut)
-    await configure_and_start(dut, expected["num_pixels"],
-                              expected["threshold"], 1_000_000)
+    await configure_and_start(dut, expected["num_pixels"], expected["threshold"])
 
     # Generador de stalls: cada 5 ciclos, 2 ciclos de stall
     async def stall_gen():
@@ -125,11 +122,48 @@ async def test_e2e_with_stalls(dut):
     stall_task = cocotb.start_soon(stall_gen())
 
     ok, cycles = await wait_done(dut, max_cycles=400_000)
-    stall_task.kill()
+    stall_task.cancel()
     dut.stall_inject.value = 0
 
     assert ok, "timeout con stalls"
     dut._log.info(f"Done con stalls en {cycles} ciclos")
 
     await verify_results(dut, expected)
-    dut._log.info(f"✅ test_e2e_with_stalls PASS ({expected['num_pixels']} px, sin pérdida)")
+    dut._log.info(f"test_e2e_with_stalls PASS ({expected['num_pixels']} px, sin pérdida)")
+
+
+@cocotb.test()
+async def test_e2e_restart(dut):
+    """AC 7: un segundo start reinicia el PC y limpia done; start con busy=1 se ignora."""
+    expected = load_expected()
+    await setup_reset(dut)
+
+    # Primera ejecución
+    await configure_and_start(dut, expected["num_pixels"], expected["threshold"])
+    ok, first_cycles = await wait_done(dut, max_cycles=200_000)
+    assert ok, "timeout en la primera ejecución"
+    await verify_results(dut, expected)
+
+    # Segunda ejecución con otro umbral: solo es correcta si el firmware corre desde PC=0
+    new_threshold = 64
+    rerun = dict(expected)
+    rerun["threshold"] = new_threshold
+    rerun["binarized"] = [255 if p >= new_threshold else 0 for p in expected["pixels"]]
+
+    await host_write(dut, 0x5000C, new_threshold)
+    await host_write(dut, 0x50000, 1)      # START
+    assert dut.done_flag.value == 0, "start no limpió STATUS.done"
+    assert dut.busy_flag.value == 1, "start no puso busy=1"
+
+    # start a mitad de la ejecución: debe ignorarse (si reiniciara, tardaría bastante más)
+    await ClockCycles(dut.clk, first_cycles // 2)
+    await host_write(dut, 0x50000, 1)
+    ok, second_cycles = await wait_done(dut, max_cycles=200_000)
+    assert ok, "timeout en la segunda ejecución"
+    total = first_cycles // 2 + second_cycles
+    assert total < first_cycles + 100, (
+        f"el start con busy=1 reinició el CPU ({total} ciclos contra {first_cycles})"
+    )
+
+    await verify_results(dut, rerun)
+    dut._log.info(f"test_e2e_restart PASS (1a: {first_cycles} ciclos, 2a: {total} ciclos)")

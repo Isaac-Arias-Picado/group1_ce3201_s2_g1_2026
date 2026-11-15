@@ -6,7 +6,7 @@ VERILOG_SOURCES += $(PWD)/../../../src/alu_types_pkg.sv
 VERILOG_SOURCES += $(PWD)/../../../src/alu.sv
 
 TOPLEVEL = alu
-MODULE = test_alu
+COCOTB_TEST_MODULES = test_alu
 
 COMPILE_ARGS += -Palu.WIDTH=32
 
