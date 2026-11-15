@@ -35,6 +35,12 @@ Repositorio base para los sprints del curso CE-3201 Taller de Diseño Digital. E
     * `scripts/`: Servidor TCL (`jtag_server.tcl`) y cliente Python (`jtag_fpga.py`).
     * `tests/cocotb/`: Pruebas unitarias por módulo en cocotb.
     * `tests/sv/`: Testbenches de integración en Questa.
+* `sprint4/`: Directorio del Proyecto Final (Microcontrolador RV32I multiciclo Harvard con interfaz vJTAG):
+    * `docs/`: `features.md`, `architecture.md`, `testplan.md`, `results.md`; evidencia en `docs/assets/`.
+    * `src/`: CPU RV32I (`rv32i_cpu.sv`, `control_unit.sv`, `datapath.sv`, `alu.sv`), infraestructura de bus (`bus_arbiter.sv`, `mmio_router.sv`, `bus_pkg.sv`), memorias (`ram_m10k.sv`), registros de control y sistema integrado (`system_top.sv`).
+    * `firmware/`: Firmware en ensamblador (`firmware.s`), script de enlace y `Makefile` que genera `firmware.hex` y `firmware_pure.hex`.
+    * `scripts/`: Host Python: `run_system.py` (carga de firmware e imagen, ejecución, descarga, validación y gráficas), `jtag_fpga.py` (cliente TCP), `jtag_server.tcl` (servidor JTAG) y `mock_jtag_server.py` (servidor simulado para probar sin la tarjeta).
+    * `tests/cocotb/`: Pruebas por módulo y prueba de sistema E2E.
 * `Dockerfile`: Imagen de contenedor para la ejecución estandarizada en la nube.
 * `Makefile`: Orquestrador global de tareas para el repositorio.
 * `README.md`: Documentación principal del repositorio.

@@ -9,28 +9,96 @@ CE 3201 — Taller de Diseño Digital · Tarjeta DE10-Standard · Reloj base 50 
 
 ## 1. Diagrama de bloques general
 
-```text
- Host PC (Python)                                  FPGA (DE10-Standard)
-┌───────────────┐   USB    ┌──────────┐   ┌──────────────────────────────────────────┐
-│ jtag_fpga.py  │◄────────►│ jtag_    │◄──┤ vjtag_interface (tck)                    │
-│ (cliente)     │  TCP     │ server   │   │      │  IR / DR / jtag_write_toggle      │
-└───────────────┘  2540    │ .tcl     │   │      ▼                                   │
-                           └──────────┘   │ vjtag_bus_bridge (tck ⇄ CLOCK_50)       │
-                                          │      │  cola 1 + estado 0xFFFFFFF0       │
-                                          │      ▼                                   │
-                                          | bus_arbiter ◄── rv32i_cpu (fetch + datos)│
-                                          │      │  prioridad: vJTAG > datos > fetch │
-                                          │      │  + bus_mgr_id                     │
-                                          │      ▼                                   │
-                                          │ mmio_router (decodif. + permisos RAZ/WI) │
-                                          │  ├─ ram_m10k (instr.)   0x00000–0x01FFF  │
-                                          │  ├─ ram_m10k (entrada)  0x10000–0x1FFFF  │
-                                          │  ├─ ram_m10k (salida)   0x20000–0x2FFFF  │
-                                          │  ├─ ram_m10k (histog.)  0x30000–0x303FC  │
-                                          │  ├─ led_hex_driver      0x40000 / 0x40004│
-                                          │  └─ control_regs        0x50000–0x5000C  │
-                                          │        └─ hw_timer (cuenta con busy)     │
-                                          └──────────────────────────────────────────┘
+```mermaid
+%%{init: {'flowchart': {'curve': 'stepBefore'}}}%%
+graph TD
+    subgraph HOST["Dominio Host - clock tck"]
+        PC_Host["Host PC - Script Python"]
+        VJ["vJTAG IP - Manager 1"]
+        VIF["vjtag_interface"]
+        BR["vjtag_bus_bridge CDC"]
+    end
+
+    subgraph CPU["CPU RV32I - clk_50MHz"]
+        CU["control_unit - FSM"]
+
+        subgraph DP["datapath - Interno"]
+            direction TB
+            PC["PC - Program Counter"]
+            IR["IR - Instruction Register"]
+            MUX["MUX - Inmediatos y Writeback"]
+            IR --> MUX
+            MUX --> PC
+        end
+
+        RF["regfile_32 - x0 cableado a 0"]
+        ALU["alu - 32 bits"]
+        IMP["imem - Fetch"]
+        DMP["dmem - Memory"]
+    end
+
+    subgraph INT["Interconexión - clk_50MHz"]
+        ARB["bus_arbiter - Prioridad vJTAG > Data > Fetch"]
+    end
+
+    subgraph PER["Enrutador y Periféricos"]
+        MMIO["mmio_router - Decodificador y permisos"]
+        RI["ram_inst (0x00000)"]
+        RIN["ram_in (0x10000)"]
+        ROUT["ram_out (0x20000)"]
+        RH["ram_hist (0x30000)"]
+        LED["led_hex_driver (0x40000)"]
+        CR["control_regs (0x50000)"]
+        TMR["hw_timer"]
+    end
+
+    %% 1. Flujo del Host
+    PC_Host -->|"USB"| VJ
+    VJ ==>|"TDI/TDO"| VIF
+    VIF ==>|"jtag_addr, wdata"| BR
+    BR ==>|"bus_valid / ready"| ARB
+
+    %% 2. Control de la FSM sobre el datapath
+    CU -->|"ctrl_signals_t"| DP
+    DP -->|"opcode, funct3, funct7_bit5, zero"| CU
+
+    %% 3. Datapath <-> regfile_32 y alu (bloques separados)
+    DP -->|"rs1, rs2, rd, rd_we"| RF
+    RF -->|"rs1_data, rs2_data"| DP
+    DP ==>|"rd_data"| RF
+    DP -->|"src_a, src_b, op"| ALU
+    ALU -->|"result, flags"| DP
+
+    %% 4. Puertos del CPU hacia el Árbitro (Harvard)
+    DP -->|"imem_addr, valid / rdata, ready"| IMP
+    DP -->|"dmem_addr, we, valid / rdata, ready"| DMP
+
+    %% 5. Los 2 managers del CPU entran al Árbitro
+    IMP -->|"Fetch bus"| ARB
+    DMP -->|"Data bus"| ARB
+
+    %% 6. Árbitro multiplexa a un solo bus hacia el Router
+    ARB -->|"bus_addr, wdata, we, valid / ready, rdata"| MMIO
+
+    %% 7. Router a periféricos (lectura / escritura por bus)
+    MMIO -->|"addr, wdata, we, valid / rdata, ready"| RI
+    MMIO -->|"addr, wdata, we, valid / rdata, ready"| RIN
+    MMIO -->|"addr, wdata, we, valid / rdata, ready"| ROUT
+    MMIO -->|"addr, wdata, we, valid / rdata, ready"| RH
+    MMIO -->|"addr, wdata, we, valid / rdata, ready"| LED
+    MMIO -->|"addr, wdata, we, valid / rdata, ready"| CR
+
+    %% 8. Única conexión directa CR -> CU (start); el resto pasa por el bus
+    CR -->|"start"| CU
+
+    %% 9. Timer
+    CU -->|"busy"| TMR
+    CR -->|"timer_limit"| TMR
+    TMR -->|"timeout"| CR
+
+    %% 10. Feedback de ready directo a la FSM
+    IMP -->|"i_ready"| CU
+    DMP -->|"d_ready"| CU
 ```
 
 Relojes: `tck` (vJTAG, generado por el IP) y `CLOCK_50` (50 MHz). El único cruce de dominio es el puente.
@@ -57,21 +125,21 @@ Todos los subordinates usan el handshake `valid/ready`. Un manager mantiene `add
 
 ## 3. Diagramas de bloques por módulo
 
-`[N]` = ancho de la señal en bits.
+`[N-1:0]` = rango de bits de la señal (N bits). `[0:0]` = señal de 1 bit.
 
 ### 3.1 `rv32i_cpu` (Top Level)
 
 ```text
                        ┌──────────────────────────────┐
-            clk [1] ──►│                              │──► imem_valid [1]
-          reset [1] ──►│                              │──► imem_addr [32]
+          clk [0:0] ──►│                              │──► imem_valid [0:0]
+        reset [0:0] ──►│                              │──► imem_addr [31:0]
                        │                              │
-     imem_ready [1] ──►│                              │──► dmem_valid [1]
-     imem_rdata [32] ─►│         rv32i_cpu            │──► dmem_addr [32]
-                       │                              │──► dmem_we [1]
-      dmem_ready [1] ─►│                              │──► dmem_wdata [32]
-     dmem_rdata [32] ─►│                              │
-                       │                              │──► illegal_instruction [1]
+   imem_ready [0:0] ──►│                              │──► dmem_valid [0:0]
+ imem_rdata [31:0] ──►│         rv32i_cpu            │──► dmem_addr [31:0]
+                       │                              │──► dmem_we [0:0]
+   dmem_ready [0:0] ──►│                              │──► dmem_wdata [31:0]
+ dmem_rdata [31:0] ──►│                              │
+                       │                              │──► illegal_instruction [0:0]
                        └──────────────────────────────┘
 ```
 
@@ -79,15 +147,15 @@ Todos los subordinates usan el handshake `valid/ready`. Un manager mantiene `add
 
 ```text
                        ┌──────────────────────────────┐
-            clk [1] ──►│                              │──► ctrl [struct]
-          rst_n [1] ──►│                              │──► current_state [4]
+          clk [0:0] ──►│                              │──► ctrl [struct]
+        rst_n [0:0] ──►│                              │──► current_state [3:0]
                        │                              │
-         opcode [7] ──►│                              │
-         funct3 [3] ──►│       control_unit           │
-   funct7_bit5 [1] ───►│                              │
+       opcode [6:0] ──►│                              │
+       funct3 [2:0] ──►│        control_unit          │
+  funct7_bit5 [0:0] ──►│                              │
                        │                              │
-       i_ready [1] ───►│                              │
-       d_ready [1] ───►│                              │
+      i_ready [0:0] ──►│                              │
+      d_ready [0:0] ──►│                              │
                        └──────────────────────────────┘
 ```
 
@@ -110,17 +178,17 @@ Todos los subordinates usan el handshake `valid/ready`. Un manager mantiene `add
 
 ```text
                        ┌──────────────────────────────┐
-            clk [1] ──►│                              │──► imem_addr [32]
-          rst_n [1] ──►│                              │
-                       │                              │──► dmem_addr [32]
-      ctrl [struct] ──►│                              │──► dmem_wdata [32]
-   current_state [4] ─►│                              │──► dmem_we [1]
-                       │            datapath          │
-     imem_ready [1] ──►│                              │──► opcode [7]
-     imem_rdata [32] ─►│                              │──► funct3 [3]
-                       │                              │──► funct7_bit5 [1]
-      dmem_ready [1] ─►│                              │──► zero [1]
-     dmem_rdata [32] ─►│                              │──► illegal_opcode [1]
+          clk [0:0] ──►│                              │──► imem_addr [31:0]
+        rst_n [0:0] ──►│                              │
+                       │                              │──► dmem_addr [31:0]
+     ctrl [struct] ──►│                              │──► dmem_wdata [31:0]
+ current_state [3:0] ►│                              │──► dmem_we [0:0]
+                       │           datapath           │
+   imem_ready [0:0] ──►│                              │──► opcode [6:0]
+ imem_rdata [31:0] ──►│                              │──► funct3 [2:0]
+                       │                              │──► funct7_bit5 [0:0]
+   dmem_ready [0:0] ──►│                              │──► zero [0:0]
+ dmem_rdata [31:0] ──►│                              │──► illegal_opcode [0:0]
                        └──────────────────────────────┘
 ```
 
@@ -128,9 +196,9 @@ Todos los subordinates usan el handshake `valid/ready`. Un manager mantiene `add
 
 ```text
                        ┌──────────────────────────────┐
-        src_a [32] ───►│                              │──► result [32]
-        src_b [32] ───►│            alu               │──► flags [4]
-            op [4] ───►│          WIDTH=32            │      {Z, N, C, V}
+     src_a [31:0] ──►│                              │──► result [31:0]
+     src_b [31:0] ──►│             alu              │──► flags [3:0]
+        op [3:0] ──►│          WIDTH=32            │      {Z, N, C, V}
                        └──────────────────────────────┘
 ```
 
@@ -138,20 +206,20 @@ Todos los subordinates usan el handshake `valid/ready`. Un manager mantiene `add
 
 ```text
                        ┌──────────────────────────────┐
-            clk [1] ──►│                              │──► mmio_ready [1]
-          rst_n [1] ──►│                              │──► mmio_rdata [32]
+          clk [0:0] ──►│                              │──► mmio_ready [0:0]
+        rst_n [0:0] ──►│                              │──► mmio_rdata [31:0]
                        │                              │
-     mmio_addr [7] ───►│                              │──► rs1_data [32]
-    mmio_wdata [32] ──►│                              │──► rs2_data [32]
-        mmio_we [1] ──►│                              │
-     mmio_valid [1] ──►│       regfile_32             │
-                       │       DATA_W=32              │
-      fsm_waddr [5] ──►│                              │
-     fsm_wdata [32] ──►│                              │
-         fsm_we [1] ──►│                              │
+    mmio_addr [6:0] ──►│                              │──► rs1_data [31:0]
+   mmio_wdata [31:0] ►│                              │──► rs2_data [31:0]
+       mmio_we [0:0] ►│                              │
+    mmio_valid [0:0] ►│        regfile_32            │
+                       │        DATA_W=32             │
+    fsm_waddr [4:0] ──►│                              │
+   fsm_wdata [31:0] ──►│                              │
+       fsm_we [0:0] ──►│                              │
                        │                              │
-        rs1_idx [5] ──►│                              │
-        rs2_idx [5] ──►│                              │
+      rs1_idx [4:0] ──►│                              │
+      rs2_idx [4:0] ──►│                              │
                        └──────────────────────────────┘
 ```
 
@@ -159,11 +227,11 @@ Todos los subordinates usan el handshake `valid/ready`. Un manager mantiene `add
 
 ```text
                        ┌──────────────────────────────┐
-            clk [1] ──►│                              │──► q [32]
-          rst_n [1] ──►│                              │
-                       │       register_nb            │
-             we [1] ──►│         WIDTH=32             │
-              d [32] ─►│                              │
+          clk [0:0] ──►│                              │──► q [31:0]
+        rst_n [0:0] ──►│                              │
+                       │        register_nb           │
+            we [0:0] ──►│          WIDTH=32            │
+         d [31:0] ──►│                              │
                        └──────────────────────────────┘
 ```
 
@@ -171,13 +239,13 @@ Todos los subordinates usan el handshake `valid/ready`. Un manager mantiene `add
 
 ```text
                        ┌──────────────────────────────┐
-            clk [1] ──►│                              │──► count [32]
-          rst_n [1] ──►│                              │──► timeout [1]
+          clk [0:0] ──►│                              │──► count [31:0]
+        rst_n [0:0] ──►│                              │──► timeout [0:0]
                        │                              │
-          start [1] ──►│          hw_timer            │
-     soft_reset [1] ──►│          WIDTH=32            │
-           busy [1] ──►│                              │
-    timer_limit [32] ─►│                              │
+       start [0:0] ──►│          hw_timer            │
+   soft_reset [0:0] ►│          WIDTH=32            │
+         busy [0:0] ──►│                              │
+  timer_limit [31:0] ►│                              │
                        └──────────────────────────────┘
 ```
 
@@ -185,24 +253,24 @@ Todos los subordinates usan el handshake `valid/ready`. Un manager mantiene `add
 
 ```text
                        ┌──────────────────────────────┐
-            clk [1] ──►│                              │──► vjtag_ready [1]
-          rst_n [1] ──►│                              │──► vjtag_rdata [32]
+          clk [0:0] ──►│                              │──► vjtag_ready [0:0]
+        rst_n [0:0] ──►│                              │──► vjtag_rdata [31:0]
                        │                              │
-     vjtag_addr [32] ─►│                              │──► data_ready [1]
-    vjtag_wdata [32] ─►│                              │──► data_rdata [32]
-        vjtag_we [1] ─►│                              │
-     vjtag_valid [1] ─►│                              │──► fetch_ready [1]
-                       │         bus_arbiter          │──► fetch_rdata [32]
-      data_addr [32] ─►│                              │
-     data_wdata [32] ─►│                              │──► bus_addr [32]
-         data_we [1] ─►│                              │──► bus_wdata [32]
-      data_valid [1] ─►│                              │──► bus_we [1]
-                       │                              │──► bus_valid [1]
-     fetch_addr [32] ─►│                              │──► bus_mgr_id [2]
-     fetch_valid [1] ─►│                              │
+   vjtag_addr [31:0] ►│                              │──► data_ready [0:0]
+  vjtag_wdata [31:0] ►│                              │──► data_rdata [31:0]
+      vjtag_we [0:0] ►│                              │
+   vjtag_valid [0:0] ►│                              │──► fetch_ready [0:0]
+                       │         bus_arbiter          │──► fetch_rdata [31:0]
+    data_addr [31:0] ►│                              │
+   data_wdata [31:0] ►│                              │──► bus_addr [31:0]
+       data_we [0:0] ►│                              │──► bus_wdata [31:0]
+    data_valid [0:0] ►│                              │──► bus_we [0:0]
+                       │                              │──► bus_valid [0:0]
+   fetch_addr [31:0] ►│                              │──► bus_mgr_id [1:0]
+   fetch_valid [0:0] ►│                              │
                        │                              │
-       bus_ready [1] ─►│                              │
-      bus_rdata [32] ─►│                              │
+     bus_ready [0:0] ►│                              │
+    bus_rdata [31:0] ►│                              │
                        └──────────────────────────────┘
 ```
 
@@ -210,31 +278,33 @@ Todos los subordinates usan el handshake `valid/ready`. Un manager mantiene `add
 
 ```text
                        ┌──────────────────────────────┐
-      mgr_addr [32] ──►│                              │──► mgr_ready [1]
-         mgr_we [1] ──►│                              │──► mgr_rdata [32]
-      mgr_valid [1] ──►│                              │
-      mgr_id [2] ─────►│                              │──► imem_valid [1]
-         cpu_run [1] ─►│         mmio_router          │──► img_in_valid [1]
-                       │                              │──► img_out_valid [1]
-  <sub>_ready [1] ×7 ─►│                              │──► hist_valid [1]
- <sub>_rdata [32] ×7 ─►│                              │──► ledr_valid [1]
-                       │                              │──► hex_valid [1]
-                       │                              │──► ctrl_valid [1]
+   mgr_addr [31:0] ──►│                              │──► mgr_ready [0:0]
+      mgr_we [0:0] ──►│                              │──► mgr_rdata [31:0]
+   mgr_valid [0:0] ──►│                              │
+     mgr_id [1:0] ──►│                              │──► imem_valid [0:0]
+      cpu_run [0:0] ►│         mmio_router          │──► img_in_valid [0:0]
+                       │                              │──► img_out_valid [0:0]
+  <sub>_ready [0:0] ×7 ►│                              │──► hist_valid [0:0]
+ <sub>_rdata [31:0] ×7 ►│                              │──► ledr_valid [0:0]
+                       │                              │──► hex_valid [0:0]
+                       │                              │──► ctrl_valid [0:0]
                        └──────────────────────────────┘
   <sub> = imem, img_in, img_out, hist, ledr, hex, ctrl
 ```
+
 ### 3.10 `ram_m10k`
 
 ```text
                        ┌──────────────────────────────┐
-            clk [1] ──►│                              │──► ready [1]
-          rst_n [1] ──►│          ram_m10k            │──► rdata [32]
-   addr [log2 DEPTH] ─►│   DEPTH, INIT_FILE           │
-        wdata [32] ───►│                              │
-            we [1] ───►│                              │
-         valid [1] ───►│                              │
+          clk [0:0] ──►│                              │──► ready [0:0]
+        rst_n [0:0] ──►│                              │──► rdata [31:0]
+      addr [AW-1:0] ──►│         ram_m10k             │
+     wdata [31:0] ──►│   DEPTH, AW, INIT_FILE       │
+         we [0:0] ──►│                              │
+      valid [0:0] ──►│                              │
                        └──────────────────────────────┘
 ```
+
 ---
 
 ## 4. Convención de registros x0–x31
@@ -342,6 +412,8 @@ Si el dueño bajara `valid` sin recibir `ready`, `bus_valid` cae a 0 y el lock s
 ### 6.3 Backpressure
 
 `ready` se entrega solo al manager con grant; los demás ven `ready = 0` y se congelan manteniendo `addr`, `wdata` y `we` (AC3). `rdata` se difunde a todos porque solo lo consume quien recibe `ready = 1`. El bus de fetch no tiene `we` ni `wdata`: no puede escribir por construcción.
+
+---
 
 ## 7. FSM de control (`control_unit`)
 
@@ -462,13 +534,15 @@ rv32i_cpu.sv (top)
 | Píxel | 1 palabra de 32 bits | Elimina byte-enable y shifts. Cabe en los M10K (256 KB total). |
 | `x0` | Cableado a 0 en hardware | Estándar RISC-V. Simplifica writeback. |
 | `funct7_bit5` | Puerto dedicado en la CU | Distingue ADD/SUB y SRL/SRA. |
-| Branch | Decisión en el datapath, no en la CU | Rompe el loop combinacional `ctrl ↔ zero`. Ver §6. |
+| Branch | Decisión en el datapath, no en la CU | Rompe el loop combinacional `ctrl ↔ zero`. Ver §7. |
 | `dmem_we` | Forzado en `MEM_WRITE` desde el datapath | Cumple protocolo valid/ready bajo latencia de memoria. |
 | `illegal_instruction` | Registrado en el top (pulso de 1 ciclo) | `test_rv32i.illegal` PASS. |
 | ALU | Reconfigurada en `ALU_WB` (no solo en EXECUTE) | Mantiene `alu_result` estable al escribir en `rd`. |
 | Bus | Un solo bus compartido con árbitro de 3 managers | Reutiliza la infraestructura del Sprint 3; fetch y datos nunca colisionan en multiciclo. |
 | Permisos | Aplicados en el router según `bus_mgr_id` | La matriz de la Tabla 2 queda en un solo bloque; las memorias no conocen el mapa. |
 | Memorias | Un módulo `ram_m10k` parametrizable ×4 | Un solo diseño verificado; índice de palabra como puerto. |
+| Control CU ↔ registros | Sin acceso directo; solo `start` (CR → CU) es conexión física | Todo acceso a CTRL/STATUS/THRESHOLD pasa por dmem → arbiter → mmio_router. |
+
 ---
 
 ## 11. Verificación

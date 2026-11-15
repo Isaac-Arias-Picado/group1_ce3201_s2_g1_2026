@@ -231,11 +231,29 @@ Valores estimados, no medidos.
 | **Total** | **~3.2 M ciclos** |
 | Tiempo @ 50 MHz | ~64 ms |
 
-**Conclusión:** el `TIMER_LIMIT=50000` de `run_image.py` original (Sprint 3) es insuficiente para el RV32I. Hay que ajustarlo a >= 5 000 000 para producción. 
+**Conclusión:** el `TIMER_LIMIT=50000` del Sprint 3 es insuficiente para el RV32I. `run_system.py` usa por defecto 50 000 000 ciclos (1 s a 50 MHz), un margen de ≈15× sobre los ≈3,2 M ciclos estimados. 
 
 ---
 
-## 7. Limitaciones y Trabajo Futuro
+## 7. Host Python contra mock (AC 9)
+
+Pruebas de `run_system.py` contra `mock_jtag_server.py` (ver `testplan.md` §6.4). La imagen de prueba es `test.jpeg`, redimensionada a 128 × 128.
+
+| # | Caso | Resultado | Evidencia |
+|---|---|---|---|
+| H1 | Normal, TH = 128 | PASS: histograma e imagen exactos | ![](assets/host/casonormal.png) ![](assets/host/resultado_mock.png) |
+| H2 | Timeout | `timeout` detectado; gráfica marcada | ![](assets/host/timeout_mock.png) |
+| H3 | CPU sin respuesta | `hang` tras 5 s, código 1 | ![](assets/host/casohang.png) |
+| H4 | TH = 0 / TH = 255 | PASS en ambos | ![](assets/host/casoth0_mock.png) ![](assets/host/casoth255_mock.png) |
+| H5 | Firmware con formato `@` | Rechazado antes de conectar | ![](assets/host/casofirmware.png) |
+
+**Discusión:**
+- **Caso límite `P = TH` (H4, TH = 255):** la salida es negra excepto un píxel blanco, que corresponde al bin 255 del histograma. Confirma que la comparación es `≥`, como exige el enunciado; con `>` ese píxel saldría negro.
+- **Coherencia entre salidas (H1):** la línea del umbral sobre el histograma separa exactamente las regiones negras y blancas de la imagen binarizada.
+- **Límites de tiempo independientes (H3):** TIMER_LIMIT corta al CPU en hardware; `--max-wait` protege al script cuando el hardware no responde (por ejemplo, firmware sin cargar).
+- **Tiempos:** con el mock, la carga de 16384 píxeles tarda ≈0,2 s. No es representativo del hardware, donde cada comando pasa por el USB-Blaster; el tiempo real se medirá en el Avance 3.
+
+## 8. Limitaciones y Trabajo Futuro
 
 | Limitación | Trabajo futuro |
 |---|---|
@@ -243,12 +261,13 @@ Valores estimados, no medidos.
 | `stall_inject` solo se inyecta en `dmem_ready` | En producción, `stall_inject=1'b0` (siempre) |
 | 29/29 tests del Sprint 1/2 pendientes | Correr antes de la defensa |
 | CI no corre E2E (solo lint) | Agregar workflow `e2e.yml` a GitHub Actions |
-| `run_image.py` con direcciones de Sprint 3 | debe actualizar el mapa MMIO (0x4xxxx -> 0x5xxxx, eliminar REG_X*) |
-| `TIMER_LIMIT=50000` insuficiente para RV32I | Ajustar a >= 5M en `run_image.py` |
+| `run_image.py` con direcciones del Sprint 3 | **Resuelto:** reemplazado por `run_system.py` con el mapa del proyecto final |
+| `TIMER_LIMIT=50000` insuficiente | **Resuelto:** valor por defecto de 50 000 000 en `run_system.py` |
+| En timeout, el host no distingue píxeles no procesados de píxeles negros (la RAM de salida conserva ceros) | Que el firmware publique el progreso de la etapa C en HEX (`0x40004`, legible por el host) y que el host rellene con blanco lo no procesado. Se decidió no modificar el firmware en este avance |
 
 ---
 
-## 8. Archivos de Evidencia
+## 9. Archivos de Evidencia
 
 | Archivo | Descripción |
 |---|---|
@@ -256,10 +275,11 @@ Valores estimados, no medidos.
 | `sprint4/firmware/firmware.dump` | Desensamblado completo del firmware |
 | `sprint4/tests/cocotb/e2e/img_expected.json` | Ground truth (histograma + binarización esperados) |
 | `sprint4/tests/cocotb/e2e/img_reduced.hex` | Imagen de entrada de la simulación E2E |
+| `sprint4/docs/assets/host/*.png` | Capturas de consola y gráficas del host contra el mock |
 
 ---
 
-## 9. Conclusión
+## 10. Conclusión
 
 El Avance 2 cierra con:
 
