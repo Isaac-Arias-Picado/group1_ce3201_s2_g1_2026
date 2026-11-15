@@ -12,6 +12,7 @@ module bus_arbiter
   input  logic [DATA_W-1:0] vjtag_wdata,
   input  logic              vjtag_we,
   input  logic              vjtag_valid,
+
   output logic              vjtag_ready,
   output logic [DATA_W-1:0] vjtag_rdata,
 
@@ -20,12 +21,14 @@ module bus_arbiter
   input  logic [DATA_W-1:0] data_wdata,
   input  logic              data_we,
   input  logic              data_valid,
+
   output logic              data_ready,
   output logic [DATA_W-1:0] data_rdata,
 
   // Manager 2: bus de instrucciones del CPU (solo lectura: sin we ni wdata)
   input  logic [ADDR_W-1:0] fetch_addr,
   input  logic              fetch_valid,
+
   output logic              fetch_ready,
   output logic [DATA_W-1:0] fetch_rdata,
 
@@ -35,6 +38,7 @@ module bus_arbiter
   output logic              bus_we,
   output logic              bus_valid,
   output mgr_id_t           bus_mgr_id,
+  
   input  logic              bus_ready,
   input  logic [DATA_W-1:0] bus_rdata
 );
