@@ -2,7 +2,7 @@
 # Cocotb + Verilator para test E2E (AC 11)
 # Ubicación: sprint4/tests/cocotb/e2e/
 # Uso:
-#   make sim        → corre los 2 tests
+#   make sim        → corre los 3 tests
 #   make clean
 # =============================================================================
 

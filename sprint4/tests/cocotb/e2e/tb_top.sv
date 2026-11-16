@@ -28,8 +28,8 @@ module tb_top;
     logic [31:0] img_in_rd_data;
 
     system_top #(
-        .IMEM_INIT  ("/workspaces/group1_ce3201_s2_g1_2026/sprint4/firmware/firmware_pure.hex"),
-        .IMG_IN_INIT("/workspaces/group1_ce3201_s2_g1_2026/sprint4/tests/cocotb/e2e/img_reduced.hex")
+        .IMEM_INIT  ("../../../firmware/firmware_pure.hex"),
+        .IMG_IN_INIT("img_reduced.hex")
     ) dut_inst (
         .clk(clk), .rst_n(rst_n),
         .vjtag_addr(vjtag_addr), .vjtag_wdata(vjtag_wdata),

@@ -21,12 +21,11 @@ HIST_BASE    = 0x30000
 REG_LEDR     = 0x40000
 REG_CTRL     = 0x50000
 REG_STATUS   = 0x50004
-REG_TIMER    = 0x50008
 REG_TH       = 0x5000C
 REG_IMG_SIZE = 0x50010
 BRIDGE_STATUS = 0xFFFFFFF0
 
-ST_BUSY, ST_DONE, ST_TIMEOUT = 0x1, 0x2, 0x4
+ST_BUSY, ST_DONE = 0x1, 0x2
 CTRL_START, CTRL_SOFT_RESET = 0x1, 0x2
 
 DEFAULT_FIRMWARE = Path(__file__).resolve().parent.parent / "firmware" / "firmware_pure.hex"
@@ -98,25 +97,22 @@ def ensure_idle(conn):
             raise RuntimeError("el CPU sigue ocupado tras el soft reset; no se puede cargar firmware")
 
 
-def configure_and_start(conn, size, threshold, timer_limit):
+def configure_and_start(conn, size, threshold):
     jtag_fpga.write_value_to_fpga(conn, REG_IMG_SIZE, size)
     jtag_fpga.write_value_to_fpga(conn, REG_TH, threshold)
-    jtag_fpga.write_value_to_fpga(conn, REG_TIMER, timer_limit)
-    for addr, want in ((REG_IMG_SIZE, size), (REG_TH, threshold), (REG_TIMER, timer_limit)):
+    for addr, want in ((REG_IMG_SIZE, size), (REG_TH, threshold)):
         got = read_word(conn, addr)
         if got != want:
             raise RuntimeError(f"registro 0x{addr:05X}: escrito {want}, leído {got}")
     jtag_fpga.write_value_to_fpga(conn, REG_CTRL, CTRL_START)
 
 def wait_finish(conn, poll_interval, max_wait):
-    """Devuelve 'done', 'timeout' o 'hang' (el CPU no terminó en max_wait segundos)."""
+    """Devuelve 'done' o 'hang' (el CPU no terminó en max_wait segundos)."""
     t0 = time.monotonic()
     while time.monotonic() - t0 < max_wait:
         status = read_word(conn, REG_STATUS)
         if status & ST_DONE:
             return "done", time.monotonic() - t0
-        if status & ST_TIMEOUT:
-            return "timeout", time.monotonic() - t0
         time.sleep(poll_interval)
     return "hang", max_wait
 
@@ -146,7 +142,7 @@ def validate(pixels, threshold, hist, out):
         print("  PASS: histograma e imagen de salida exactos")
     return ok
 
-def display(pixels, out, hist, threshold, result, save_path, show):
+def display(pixels, out, hist, threshold, save_path, show):
     import matplotlib
     if not show:
         matplotlib.use("Agg")       # sin ventana: solo guardar el PNG
@@ -157,8 +153,7 @@ def display(pixels, out, hist, threshold, result, save_path, show):
     ax0.set_title("Entrada (original)")
     ax1.imshow(np.reshape(np.asarray(out) & 0xFF, (IMAGE_HEIGHT, IMAGE_WIDTH)),
                cmap="gray", vmin=0, vmax=255)
-    ax1.set_title(f"Salida binarizada (TH={threshold})"
-                  + (" — TIMEOUT" if result == "timeout" else ""))
+    ax1.set_title(f"Salida binarizada (TH={threshold})")
     for ax in (ax0, ax1):
         ax.set_xticks([])
         ax.set_yticks([])
@@ -183,7 +178,6 @@ def main(argv=None):
     p.add_argument("image", type=Path)
     p.add_argument("--firmware", type=Path, default=DEFAULT_FIRMWARE)
     p.add_argument("--threshold", type=int, default=128)
-    p.add_argument("--timer-limit", type=int, default=50_000_000, help="ciclos de 50 MHz")
     p.add_argument("--delay", type=float, default=0.0, help="pausa entre escrituras (s)")
     p.add_argument("--max-wait", type=float, default=30.0, help="espera máxima del script (s)")
     p.add_argument("--poll", type=float, default=0.1)
@@ -220,7 +214,7 @@ def main(argv=None):
             print("  AVISO: el puente reporta overrun; se perdieron comandos (--delay)")
 
         print("[4/6] Configurando y arrancando")
-        configure_and_start(conn, PIXEL_COUNT, args.threshold, args.timer_limit)
+        configure_and_start(conn, PIXEL_COUNT, args.threshold)
         result, elapsed = wait_finish(conn, args.poll, args.max_wait)
         print(f"  resultado: {result} ({elapsed:.2f} s)")
         if result == "hang":
@@ -232,9 +226,9 @@ def main(argv=None):
         out = read_block(conn, IMG_OUT_BASE, PIXEL_COUNT, "salida")
 
         print("[6/6] Validando")
-        ok = validate(pixels, args.threshold, hist, out) if result == "done" else False
+        ok = validate(pixels, args.threshold, hist, out)
         jtag_fpga.write_value_to_fpga(conn, REG_LEDR, 0x3FF if ok else 0x201)
-        display(pixels, out, hist, args.threshold, result, args.save, not args.no_show)
+        display(pixels, out, hist, args.threshold, args.save, not args.no_show)
         return 0 if ok else 1
     finally:
         conn.close()
