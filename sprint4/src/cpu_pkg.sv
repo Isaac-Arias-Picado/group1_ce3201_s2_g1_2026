@@ -15,17 +15,55 @@ package cpu_pkg;
         LUI             // Carga inmediato superior
     } state_t;
 
+    localparam logic [6:0] OPC_LOAD   = 7'b0000011;
+    localparam logic [6:0] OPC_STORE  = 7'b0100011;
+    localparam logic [6:0] OPC_OP     = 7'b0110011;
+    localparam logic [6:0] OPC_OP_IMM = 7'b0010011;
+    localparam logic [6:0] OPC_BRANCH = 7'b1100011;
+    localparam logic [6:0] OPC_JAL    = 7'b1101111;
+    localparam logic [6:0] OPC_JALR   = 7'b1100111;
+    localparam logic [6:0] OPC_LUI    = 7'b0110111;
+
+    localparam logic [2:0] F3_ADD_SUB = 3'b000;
+    localparam logic [2:0] F3_SLL     = 3'b001;
+    localparam logic [2:0] F3_SLT     = 3'b010;
+    localparam logic [2:0] F3_SLTU    = 3'b011;
+    localparam logic [2:0] F3_XOR     = 3'b100;
+    localparam logic [2:0] F3_SRL_SRA = 3'b101;
+    localparam logic [2:0] F3_OR      = 3'b110;
+    localparam logic [2:0] F3_AND     = 3'b111;
+
+    localparam logic [2:0] F3_BEQ     = 3'b000;
+    localparam logic [2:0] F3_BNE     = 3'b001;
+    localparam logic [2:0] F3_BLT     = 3'b100;
+    localparam logic [2:0] F3_BGE     = 3'b101;
+
+    localparam logic [1:0] PC_SRC_PLUS4 = 2'b00;
+    localparam logic [1:0] PC_SRC_JAL   = 2'b01;
+    localparam logic [1:0] PC_SRC_JALR  = 2'b10;
+
+    localparam logic [1:0] WB_SRC_ALU = 2'b00;
+    localparam logic [1:0] WB_SRC_MEM = 2'b01;
+    localparam logic [1:0] WB_SRC_PC4 = 2'b10;
+    localparam logic [1:0] WB_SRC_IMM = 2'b11;
+
+    localparam logic [1:0] ALU_A_PC  = 2'b00;
+    localparam logic [1:0] ALU_A_RS1 = 2'b01;
+
+    localparam logic [1:0] ALU_B_RS2  = 2'b00;
+    localparam logic [1:0] ALU_B_IMM  = 2'b01;
+    localparam logic [1:0] ALU_B_FOUR = 2'b10;
+
     // Señales de control generadas por la CU
     typedef struct packed {
         logic       pc_write;
         logic       ir_write;
-        logic [1:0] pc_src;      // 00: PC+4, 01: Branch, 10: JAL/JALR
+        logic [1:0] pc_src;      // 00: PC+4, 01: JAL, 10: JALR
         logic       reg_write;
-        logic [1:0] wb_src;      // 00: ALU, 01: Memoria, 10: PC+4
+        logic [1:0] wb_src;      // 00: ALU, 01: Memoria, 10: PC+4, 11: Imm (LUI)
         logic [1:0] alu_src_a;   // 00: PC, 01: rs1
         logic [1:0] alu_src_b;   // 00: rs2, 01: Imm, 10: 4
         logic [3:0] alu_op;      // Operación para la ALU
-        logic       mem_read;
         logic       mem_write;
     } ctrl_signals_t;
 
