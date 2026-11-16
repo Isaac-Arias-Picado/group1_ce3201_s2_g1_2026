@@ -5,7 +5,26 @@
 
 # CE-3201 Taller de Diseño Digital
 
-Repositorio base para los sprints del curso CE-3201 Taller de Diseño Digital. Este repositorio centraliza el código fuente, la documentación y los flujos de integración continua (CI) organizados modularmente por sprints (`sprint0`, `sprint1`, `sprint2`, `sprint3`).
+Repositorio base para los sprints del curso CE-3201 Taller de Diseño Digital. Este repositorio centraliza el código fuente, la documentación y los flujos de integración continua (CI) organizados modularmente por sprints (`sprint0`, `sprint1`, `sprint2`, `sprint3`, `sprint4`).
+
+## Versiones de herramientas
+
+Los resultados de las pruebas dependen de la versión de las herramientas. Las del contenedor están fijadas en el `Dockerfile`; Quartus y ModelSim se usan localmente en Windows.
+
+| Herramienta | Versión | Dónde |
+|---|---|---|
+| Ubuntu (imagen base) | 24.04 | `Dockerfile` |
+| Verilator | 5.051 (revisión `490bd38`) | `Dockerfile` (`ARG VERILATOR_REV`) |
+| Python | 3.12 | `Dockerfile` (paquete de Ubuntu 24.04) |
+| cocotb | 2.0.1 | `Dockerfile` |
+| pytest / pytest-html | 9.1.1 / 4.2.0 | `Dockerfile` |
+| numpy | 2.5.4 | `Dockerfile` |
+| edalize | 0.6.8 | `Dockerfile` |
+| Icarus Verilog | 12.0 | `Dockerfile` (paquete `iverilog` de Ubuntu 24.04) |
+| Quartus Prime Lite | 20.1 | Windows (síntesis y programación) |
+| ModelSim-Intel FPGA Starter Edition | 2020.1 (incluido con Quartus Prime Lite 20.1) | Windows (`tests/sv/`) |
+
+El resumen de Questa (`questa_test_summary.log`) registra la versión del simulador con que se generó.
 
 ## Estructura General del Repositorio
 
@@ -35,12 +54,14 @@ Repositorio base para los sprints del curso CE-3201 Taller de Diseño Digital. E
     * `scripts/`: Servidor TCL (`jtag_server.tcl`) y cliente Python (`jtag_fpga.py`).
     * `tests/cocotb/`: Pruebas unitarias por módulo en cocotb.
     * `tests/sv/`: Testbenches de integración en Questa.
-* `sprint4/`: Directorio del Proyecto Final (Microcontrolador RV32I multiciclo Harvard con interfaz vJTAG):
-    * `docs/`: `features.md`, `architecture.md`, `testplan.md`, `results.md`; evidencia en `docs/assets/`.
-    * `src/`: CPU RV32I (`rv32i_cpu.sv`, `control_unit.sv`, `datapath.sv`, `alu.sv`), infraestructura de bus (`bus_arbiter.sv`, `mmio_router.sv`, `bus_pkg.sv`), memorias (`ram_m10k.sv`), registros de control y sistema integrado (`system_top.sv`).
-    * `firmware/`: Firmware en ensamblador (`firmware.s`), script de enlace y `Makefile` que genera `firmware.hex` y `firmware_pure.hex`.
-    * `scripts/`: Host Python: `run_system.py` (carga de firmware e imagen, ejecución, descarga, validación y gráficas), `jtag_fpga.py` (cliente TCP), `jtag_server.tcl` (servidor JTAG) y `mock_jtag_server.py` (servidor simulado para probar sin la tarjeta).
-    * `tests/cocotb/`: Pruebas por módulo y prueba de sistema E2E.
+* `sprint4/`: Directorio del Proyecto Final (Microcontrolador RV32I para histograma y binarización):
+    * `docs/`: `features.md`, `architecture.md`, `testplan.md`, `results.md` y `evidencia_atributos.md`.
+    * `src/`: CPU RV32I multiciclo Harvard (`rv32i_cpu.sv`, `control_unit.sv`, `datapath.sv`, `regfile_32.sv`, `alu.sv`) y sistema (`system_top.sv`, `bus_arbiter.sv`, `mmio_router.sv`, `ram_m10k.sv`, `control_regs.sv`). Reutiliza `register_nb.sv` desde `sprint3/src/` por referencia.
+    * `firmware/`: `firmware.s`, linker script y Makefile que genera `firmware.hex` y `firmware_pure.hex`.
+    * `tests/cocotb/`: lint de Verilator, pruebas por módulo, testbench del docente (`rv32i_prof`) y prueba de sistema E2E. `make -C sprint4/tests/cocotb` corre todo.
+    * `tests/rv32i_prof/`: testbench oficial del docente (28 instrucciones), sin modificar.
+    * `tests/sv/`: testbench de sistema en Questa (`tb_system_top.sv`, `run_questa.do`).
+    * `output_files/` y `quartus/`: proyecto y reportes de Quartus.
 * `Dockerfile`: Imagen de contenedor para la ejecución estandarizada en la nube.
 * `Makefile`: Orquestrador global de tareas para el repositorio.
 * `README.md`: Documentación principal del repositorio.
@@ -66,8 +87,8 @@ Repositorio base para los sprints del curso CE-3201 Taller de Diseño Digital. E
 Al abrir un *Pull Request*, el workflow `.github/workflows/gatekeeper.yml` ("Verification Gatekeeper") corre automáticamente y bloquea el PR si algún job falla:
 
 * **`detect-changes`**: identifica qué carpetas `sprintN/` cambiaron respecto a la rama base, e incluye además cualquier otro sprint que dependa de uno modificado (referencia cruzada por nombre en el código). Solo esos sprints se evalúan en el resto de jobs.
-* **`open-source-verification`**: dentro del devcontainer, corre `make -C sprintN/tests/sv simulate_icarus` y `make -C sprintN/tests/cocotb` para cada sprint afectado (simulación con herramientas open source: Icarus Verilog y cocotb/Verilator).
-* **`repo-artifact-validation`**: valida que la evidencia local ya subida al repo sea correcta — que `sprintN/tests/sv/questa_test_summary.log` contenga `ERRORS=0`, `WARNINGS=0` y `ALL_TESTS_PASSED`, y que `sprintN/output_files/*_flow.rpt` contenga `Successful` (evidencia de síntesis exitosa en Quartus). No vuelve a correr Questa ni Quartus en la nube, solo audita lo que cada quien corrió localmente.
+* **`open-source-verification`**: dentro del devcontainer, corre `make -C sprintN/tests/cocotb` para cada sprint afectado. En `sprint4` ese Makefile incluye el lint de Verilator con `-Wall` (cualquier advertencia falla el job), las pruebas por módulo, el testbench del docente y el E2E.
+* **`repo-artifact-validation`**: valida que la evidencia local ya subida al repo sea correcta — que `sprintN/tests/sv/questa_test_summary.log` contenga `ERRORS=0`, `WARNINGS=0` y `ALL_TESTS_PASSED`, y que `sprintN/output_files/*_flow.rpt` contenga `Successful` (evidencia de síntesis exitosa en Quartus). En `sprint4` también compara el hash de las fuentes registrado en el resumen con el de las fuentes actuales (`parse_logs.py --verify`): si el RTL, el testbench o el firmware cambiaron, hay que volver a correr Questa. No vuelve a correr Questa ni Quartus en la nube, solo audita lo que cada quien corrió localmente.
 * **`style-and-safety-lint`**: usa Verible (`case-missing-default`) para detectar `case` sin rama `default` (riesgo de inferencia de latches), y un script propio (`.github/scripts/check_line_style.py`) que verifica la regla de una sentencia por línea en todo `sprintN/src/*.sv`.
 
 ## Cómo correr las pruebas localmente

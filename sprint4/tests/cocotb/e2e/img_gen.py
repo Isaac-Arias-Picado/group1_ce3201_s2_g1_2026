@@ -22,7 +22,7 @@ def main():
     with open(hex_path, "w") as f:
         for p in pixels:
             f.write(f"{int(p):08x}\n")
-    print(f"✓ {hex_path} ({NUM_PIXELS} palabras)")
+    print(f"{hex_path} ({NUM_PIXELS} palabras)")
 
     # Ground truth
     hist = np.bincount(pixels, minlength=256).tolist()
@@ -37,7 +37,7 @@ def main():
             "histogram":   hist,
             "binarized":   binarized.tolist(),
         }, f, indent=2)
-    print(f"✓ {json_path}")
+    print(f"{json_path}")
     print(f"  sum(hist) = {sum(hist)} (debe ser {NUM_PIXELS})")
     print(f"  pixels >= {THRESHOLD}: {(pixels >= THRESHOLD).sum()}")
 

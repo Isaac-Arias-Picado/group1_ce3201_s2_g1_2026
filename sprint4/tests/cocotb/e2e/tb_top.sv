@@ -16,6 +16,7 @@ module tb_top;
     // Debug
     logic        illegal_instruction;
     logic [31:0] status_reg, hex_out;
+    logic [9:0]  ledr_out;
     logic        done_flag, busy_flag;
 
     // Memory read accessors (driven by cocotb)
@@ -36,7 +37,7 @@ module tb_top;
         .vjtag_ready(vjtag_ready), .vjtag_rdata(vjtag_rdata),
         .stall_inject(stall_inject),
         .illegal_instruction(illegal_instruction),
-        .status_reg(status_reg), .hex_out(hex_out),
+        .status_reg(status_reg), .hex_out(hex_out), .ledr_out(ledr_out),
         .done_flag(done_flag), .busy_flag(busy_flag)
     );
 

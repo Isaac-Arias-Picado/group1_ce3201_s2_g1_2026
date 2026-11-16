@@ -20,7 +20,7 @@ VERILOG_SOURCES = \
     $(SPRINT4_ROOT)/src/alu_types_pkg.sv \
     $(SPRINT4_ROOT)/src/cpu_pkg.sv \
     $(SPRINT3_ROOT)/src/register_nb.sv \
-    $(SPRINT3_ROOT)/src/regfile_32.sv \
+    $(SPRINT4_ROOT)/src/regfile_32.sv \
     $(SPRINT4_ROOT)/src/alu.sv \
     $(SPRINT4_ROOT)/src/control_unit.sv \
     $(SPRINT4_ROOT)/src/datapath.sv \
@@ -29,7 +29,6 @@ VERILOG_SOURCES = \
     $(SPRINT4_ROOT)/src/mmio_router.sv \
     $(SPRINT4_ROOT)/src/ram_m10k.sv \
     $(SPRINT4_ROOT)/src/control_regs.sv \
-    $(SPRINT4_ROOT)/src/hw_timer.sv \
     $(SPRINT4_ROOT)/src/system_top.sv \
     $(PWD)/tb_top.sv
 
@@ -41,7 +40,6 @@ EXTRA_ARGS   += --timing -Wno-fatal -Wno-lint -Wno-UNUSEDSIGNAL \
                 --public-flat-rw
 
 TOPLEVEL = tb_top
-MODULE   = test_e2e
 
 # Re-generar la imagen si img_gen.py cambia
 $(PWD)/img_reduced.hex: $(PWD)/img_gen.py
@@ -52,6 +50,7 @@ gen_image:
 	cd $(PWD) && python3 img_gen.py
 
 .DEFAULT_GOAL := sim
+sim: gen_image
 COCOTB_TEST_MODULES := test_e2e
 
 include $(shell cocotb-config --makefiles)/Makefile.sim

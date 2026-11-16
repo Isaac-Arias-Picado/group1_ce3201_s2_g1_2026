@@ -34,17 +34,17 @@ $(ELF): $(SRC) $(LDS)
 
 $(HEX): $(ELF)
 	$(OBJCOPY) -O verilog --verilog-data-width=4 $< $@
-	@echo "✓ $(HEX) generado ($(shell wc -l < $(HEX)) líneas)"
+	@echo "$(HEX) generado ($(shell wc -l < $(HEX)) líneas)"
 
 $(PURE): $(HEX) convert_hex.py
 	python3 convert_hex.py $(HEX) $(PURE)
-	@echo "✓ $(PURE) generado ($(shell wc -l < $(PURE)) palabras)"
+	@echo "$(PURE) generado ($(shell wc -l < $(PURE)) palabras)"
 
 pure: $(PURE)
 
 $(DUMP): $(ELF)
 	$(OBJDUMP) -d $< > $@
-	@echo "✓ Desensamblado en $(DUMP)"
+	@echo "Desensamblado en $(DUMP)"
 
 dump: $(DUMP)
 	@cat $(DUMP)

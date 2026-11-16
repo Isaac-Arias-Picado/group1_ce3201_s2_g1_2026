@@ -31,10 +31,12 @@ async def setup(dut):
 async def test_lock_datos_vs_vjtag(dut):
     await setup(dut)
 
+    dut.data_valid.value = 1
     dut.bus_ready.value  = 0
     await tick(dut)
     assert int(dut.bus_mgr_id.value) == DATA
 
+    dut.vjtag_valid.value = 1
     await tick(dut)
     assert int(dut.bus_mgr_id.value) == DATA, "el vJTAG interrumpió una transacción en curso"
     assert int(dut.bus_addr.value)   == 0x20000

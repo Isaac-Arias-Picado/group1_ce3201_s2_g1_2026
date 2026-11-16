@@ -1,7 +1,7 @@
-import cpu_pkg::*;
-import alu_types_pkg::*;
-
-module datapath (
+module datapath
+    import cpu_pkg::*;
+    import alu_types_pkg::*;
+(
     input  logic        clk,
     input  logic        rst_n,
 
@@ -21,7 +21,6 @@ module datapath (
     output logic [6:0]  opcode,
     output logic [2:0]  funct3,
     output logic        funct7_bit5,
-    output logic        zero,
     output logic        illegal_opcode
 );
 
@@ -42,16 +41,16 @@ module datapath (
     logic [31:0] imm_out;
     always_comb begin
         unique case (opcode)
-            7'b0010011, 7'b0000011, 7'b1100111:
+            OPC_OP_IMM, OPC_LOAD, OPC_JALR:
                 imm_out = {{20{ir_reg[31]}}, ir_reg[31:20]};
-            7'b0100011:
+            OPC_STORE:
                 imm_out = {{20{ir_reg[31]}}, ir_reg[31:25], ir_reg[11:7]};
-            7'b1100011:
+            OPC_BRANCH:
                 imm_out = {{19{ir_reg[31]}}, ir_reg[31], ir_reg[7],
                            ir_reg[30:25], ir_reg[11:8], 1'b0};
-            7'b0110111:
+            OPC_LUI:
                 imm_out = {ir_reg[31:12], 12'b0};
-            7'b1101111:
+            OPC_JAL:
                 imm_out = {{11{ir_reg[31]}}, ir_reg[31], ir_reg[19:12],
                            ir_reg[20], ir_reg[30:21], 1'b0};
             default: imm_out = 32'd0;
@@ -67,9 +66,7 @@ module datapath (
 
     regfile_32 u_regfile (
         .clk(clk), .rst_n(rst_n),
-        .mmio_addr(7'b0), .mmio_wdata(32'b0), .mmio_we(1'b0), .mmio_valid(1'b0),
-        .mmio_ready(), .mmio_rdata(),
-        .fsm_waddr(rd_idx), .fsm_wdata(rd_wdata), .fsm_we(ctrl.reg_write),
+        .wr_idx(rd_idx), .wr_data(rd_wdata), .wr_en(ctrl.reg_write),
         .rs1_idx(rs1_idx), .rs2_idx(rs2_idx), .rs1_data(rs1_data), .rs2_data(rs2_data)
     );
 
@@ -78,15 +75,15 @@ module datapath (
 
     always_comb begin
         unique case (ctrl.alu_src_a)
-            2'b00:   alu_src_a = pc_reg;
-            2'b01:   alu_src_a = rs1_data;
-            default: alu_src_a = rs1_data;
+            ALU_A_PC:   alu_src_a = pc_reg;
+            ALU_A_RS1:  alu_src_a = rs1_data;
+            default:    alu_src_a = rs1_data;
         endcase
         unique case (ctrl.alu_src_b)
-            2'b00:   alu_src_b = rs2_data;
-            2'b01:   alu_src_b = imm_out;
-            2'b10:   alu_src_b = 32'd4;
-            default: alu_src_b = rs2_data;
+            ALU_B_RS2:  alu_src_b = rs2_data;
+            ALU_B_IMM:  alu_src_b = imm_out;
+            ALU_B_FOUR: alu_src_b = 32'd4;
+            default:    alu_src_b = rs2_data;
         endcase
     end
 
@@ -95,16 +92,20 @@ module datapath (
         .result(alu_result), .flags(alu_flags)
     );
 
-    assign zero = alu_flags.Zero;
+    // Los saltos solo usan Zero; N, C y V quedan disponibles en la ALU del Sprint 1.
+    logic zero;
+    logic unused_flags;
+    assign zero         = alu_flags.Zero;
+    assign unused_flags = &{1'b0, alu_flags.Negative, alu_flags.Carry, alu_flags.Overflow};
 
     // Decisión de branch (local al datapath para evitar loop con ctrl)
     logic branch_taken;
     always_comb begin
         unique case (funct3)
-            3'b000:  branch_taken = zero;    // BEQ
-            3'b001:  branch_taken = ~zero;   // BNE
-            3'b100:  branch_taken = ~zero;   // BLT (SLT da 0 si rs1>=rs2 -> zero=1 -> !zero=0)
-            3'b101:  branch_taken = zero;    // BGE (SLT da 0 si rs1>=rs2 -> zero=1 -> taken)
+            F3_BEQ:  branch_taken = zero;    // BEQ
+            F3_BNE:  branch_taken = ~zero;   // BNE
+            F3_BLT:  branch_taken = ~zero;   // BLT (SLT da 0 si rs1>=rs2 -> zero=1 -> !zero=0)
+            F3_BGE:  branch_taken = zero;    // BGE (SLT da 0 si rs1>=rs2 -> zero=1 -> taken)
             default: branch_taken = 1'b0;
         endcase
     end
@@ -115,17 +116,17 @@ module datapath (
             pc_next = branch_taken ? (pc_reg + imm_out) : pc_plus4;
         end else begin
             unique case (ctrl.pc_src)
-                2'b00:   pc_next = pc_plus4;
-                2'b01:   pc_next = pc_reg + imm_out;
-                2'b10:   pc_next = (rs1_data + imm_out) & 32'hFFFF_FFFE;
-                default: pc_next = pc_plus4;
+                PC_SRC_PLUS4: pc_next = pc_plus4;
+                PC_SRC_JAL:   pc_next = pc_reg + imm_out;
+                PC_SRC_JALR:  pc_next = (rs1_data + imm_out) & 32'hFFFF_FFFE;
+                default:      pc_next = pc_plus4;
             endcase
         end
     end
 
     always_ff @(posedge clk or negedge rst_n) begin
-        if (!rst_n)             pc_reg <= 32'd0;
-        else if (ctrl.pc_write) pc_reg <= pc_next;
+        if (!rst_n) pc_reg <= 32'd0;
+        else if (ctrl.pc_write && (!ctrl.mem_write || dmem_ready)) pc_reg <= pc_next;
     end
 
     // Latch del read data: se muestrea en MEM_READ (dmem_ready=1),
@@ -140,11 +141,11 @@ module datapath (
 
     always_comb begin
         unique case (ctrl.wb_src)
-            2'b00:   rd_wdata = alu_result;
-            2'b01:   rd_wdata = dmem_rdata_lat;
-            2'b10:   rd_wdata = pc_plus4;
-            2'b11:   rd_wdata = imm_out;
-            default: rd_wdata = alu_result;
+            WB_SRC_ALU: rd_wdata = alu_result;
+            WB_SRC_MEM: rd_wdata = dmem_rdata_lat;
+            WB_SRC_PC4: rd_wdata = pc_plus4;
+            WB_SRC_IMM: rd_wdata = imm_out;
+            default:    rd_wdata = alu_result;
         endcase
     end
 
@@ -152,9 +153,9 @@ module datapath (
     assign dmem_wdata = rs2_data;
     assign dmem_we    = (current_state == MEM_WRITE);
 
-    assign illegal_opcode = (opcode != 7'b0000011) && (opcode != 7'b0100011) &&
-                            (opcode != 7'b0110011) && (opcode != 7'b0010011) &&
-                            (opcode != 7'b1100011) && (opcode != 7'b1101111) &&
-                            (opcode != 7'b1100111) && (opcode != 7'b0110111);
+    assign illegal_opcode = (opcode != OPC_LOAD)   && (opcode != OPC_STORE)  &&
+                            (opcode != OPC_OP)     && (opcode != OPC_OP_IMM) &&
+                            (opcode != OPC_BRANCH) && (opcode != OPC_JAL)    &&
+                            (opcode != OPC_JALR)   && (opcode != OPC_LUI);
 
-endmodule
+endmodule : datapath
