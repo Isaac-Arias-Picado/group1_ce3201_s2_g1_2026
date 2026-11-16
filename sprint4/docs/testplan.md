@@ -20,11 +20,12 @@ Este plan cubre la verificación del **Avance 2**:
 | Fix crítico en `datapath.sv` (latch de `dmem_rdata`) | Verificado por E2E |
 | Integración completa CPU + Árbitro + Router + 4×RAM M10K + ctrl_regs | E2E (AC 11) |
 | Pérdida de instrucciones bajo stall en bus de datos | E2E (AC 11) |
+| Script host (`run_system.py`) y protocolo vJTAG | Mock del servidor TCL (local) |
 
 **Fuera de alcance del Avance 2 :**
 - Síntesis en Quartus, validación física, SignalTap (Avance 3)
 - Integración con vJTAG real (Avance 3)
-- Script `run_image.py` adaptado 
+- Ejecución del script host contra la tarjeta real (Avance 3); en este avance se valida contra un mock
 
 ---
 
@@ -230,7 +231,87 @@ vsim -view system_top.wlf -do wave_system_top.do  # formas de onda para capturas
 
 ---
 
-## 6. Matriz de Cobertura de AC (Avance 2)
+## 6. Host Python y Comunicación Host–FPGA (AC 9)
+
+### 6.1 Flujo de comunicación
+
+El host (`sprint4/scripts/run_system.py`) se comunica con la FPGA a través del servidor TCL (`jtag_server.tcl`, puerto TCP 2540), que traduce cada comando a desplazamientos JTAG hacia `vjtag_interface` → `vjtag_bus_bridge` → árbitro (manager vJTAG, prioridad más alta) → router.
+
+```mermaid
+sequenceDiagram
+    participant H as run_system.py
+    participant S as jtag_server.tcl (o mock)
+    participant F as FPGA (vJTAG → bus)
+
+    H->>S: READ STATUS
+    alt busy = 1
+        H->>S: WRITE CTRL = 2 (soft reset)
+    end
+    loop 38 instrucciones
+        H->>S: WRITE 0x00000 + 4i ← firmware[i]
+    end
+    H->>S: READ muestras (verificación)
+    loop 16384 píxeles
+        H->>S: WRITE 0x10000 + 4i ← pixel[i]
+    end
+    H->>S: WRITE IMG_SIZE, THRESHOLD, TIMER_LIMIT
+    H->>S: READ (verificación de configuración)
+    H->>S: WRITE CTRL = 1 (START)
+    S->>F: el CPU ejecuta el firmware
+    loop cada 100 ms
+        H->>S: READ STATUS (done / timeout)
+    end
+    H->>S: READ 256 × HIST (0x30000)
+    H->>S: READ 16384 × IMG_OUT (0x20000)
+    H->>H: validar contra NumPy y graficar
+```
+
+Protocolo del servidor TCL (una línea por comando, direcciones y datos en binario de 32 bits):
+- `WRITE <addr> <data>`: sin respuesta.
+- `READ <addr>`: responde 8 dígitos hex y `\n`.
+
+### 6.2 Contrato host–hardware
+
+| Dirección | Registro | Uso del host | Observación |
+|---|---|---|---|
+| `0x00000` | RAM instrucciones | Carga `firmware_pure.hex` (una palabra por línea, contigua desde 0) | El router ignora la escritura si `busy = 1` (AC5): el host verifica STATUS y aplica soft reset antes de cargar |
+| `0x10000` | Imagen entrada | Carga 16384 píxeles (1 por palabra) | Verificación por muestreo (primera, media, última) |
+| `0x20000` | Imagen salida | Descarga 16384 palabras | RO para el host |
+| `0x30000` | Histograma | Descarga 256 contadores | RO para el host |
+| `0x40000` | LEDR | Resultado visible: `0x3FF` = PASS, `0x201` = FAIL | — |
+| `0x50000` | CTRL | `1` = START, `2` = soft reset | — |
+| `0x50004` | STATUS | Polling: bit 0 busy, bit 1 done, bit 2 timeout | — |
+| `0x50008` | TIMER_LIMIT | Por defecto 50 000 000 ciclos (1 s) | Con el valor de reset (0) el timeout saltaría de inmediato |
+| `0x5000C` | THRESHOLD | Umbral 0–255 | — |
+| `0x50010` | IMG_SIZE | 16384 | Obligatorio: con 0 el firmware procesa un solo píxel |
+| `0xFFFFFFF0` | Estado del puente | Se revisa `overrun` después de la carga | Lo intercepta `vjtag_bus_bridge`; no llega al bus |
+
+Los registros de configuración se releen antes de START, para detectar una escritura perdida antes de ejecutar.
+
+### 6.3 Estrategia de prueba
+
+| Nivel | Herramienta | Valida | No valida |
+|---|---|---|---|
+| Local (Avance 2) | `mock_jtag_server.py` | Protocolo TCP, carga y verificación, permisos (mismas reglas que el router), polling, timeout, descarga, validación y gráficas | El firmware real ni el hardware: el mock usa un modelo en Python del algoritmo |
+| Tarjeta (Avance 3) | `jtag_server.tcl` + DE10-Standard | Sistema completo, tiempos reales de vJTAG y del CPU | — |
+
+El mock reproduce el mapa MMIO y los permisos de `mmio_router` (escrituras no permitidas: WI, con aviso en consola; no mapeadas: RAZ) y el estado del puente. Al recibir START simula el tiempo de ejecución (`--run-time`) antes de marcar `done`, para ejercitar el polling. El firmware real se verifica aparte con la prueba E2E (sección 4).
+
+La validación compara contra un modelo de referencia en NumPy:
+- Histograma: `np.bincount(pixeles, minlength=256)` y `sum(hist) == 16384`.
+- Salida: `255 si P ≥ TH, 0 si no`.
+
+### 6.4 Casos de prueba del host
+
+| # | Configuración | Resultado esperado |
+|---|---|---|
+| H1 | Normal (TH = 128) | `PASS`, código de salida 0 |
+| H2 | `mock --timeout` | `resultado: timeout`; gráfica marcada "TIMEOUT" |
+| H3 | `mock --run-time 60`, `--max-wait 5` | `resultado: hang`, código 1 (límite del script, independiente de TIMER_LIMIT) |
+| H4 | TH = 0 y TH = 255 | `PASS` en ambos extremos; con TH = 255 solo los píxeles de valor 255 quedan blancos |
+| H5 | `--firmware firmware.hex` (formato con `@`) | Error de validación antes de conectarse |
+
+## 7. Matriz de Cobertura de AC (Avance 2)
 
 | AC | Descripción | Test |
 |---|---|---|
@@ -242,7 +323,7 @@ vsim -view system_top.wlf -do wave_system_top.do  # formas de onda para capturas
 | AC 6 | Partición de memoria | `mmio_router` (7 regiones) |
 | AC 7 | CTRL/STATUS/THRESHOLD: start reinicia el PC, limpia done, se ignora con busy=1 | E2E (`test_e2e_restart`) |
 | AC 8 | Firmware de 3 etapas + HEX | `firmware.s` + E2E |
-| AC 9 | Script Python (host) |   |
+| AC 9 | Script Python (host) | `run_system.py` + `mock_jtag_server.py` (casos H1–H5); en placa en el Avance 3 |
 | AC 10 | Plan de pruebas unitarias + sistema; escenarios Questa vs Cocotb | este documento (secciones 3 a 5.1) |
 | AC 11 | E2E: imagen reducida + no pérdida + exactitud | E2E cocotb (3 tests) + `tb_system_top` (Questa) |
 | AC 12 | SignalTap | (Avance 3) |
@@ -250,18 +331,21 @@ vsim -view system_top.wlf -do wave_system_top.do  # formas de onda para capturas
 
 ---
 
-## 7. Riesgos y Mitigaciones
+## 8. Riesgos y Mitigaciones
 
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
 | Cambio en el CPU rompe 29/29 | Alto | El testbench docente corre en cada `make` y en el CI |
 | `firmware_pure.hex` desactualizado | Medio | `make` en `firmware/` regenera ambos `.hex` |
 | Stalls muy agresivos enmascaran bugs | Bajo | Test 1 (sin stalls) y Test 2 (con stalls) deben dar el mismo resultado |
-| `numpy` / `pytest-html` no disponibles en CI | Bajo | Instalados en el `Dockerfile` del devcontainer |
-
+| `numpy.bincount` no disponible en CI | Bajo | Instalar con `pip install numpy` en el workflow |
+| Host carga firmware con el CPU ocupado (escritura ignorada en silencio) | Alto | `ensure_idle()`: lee STATUS y aplica soft reset antes de cargar |
+| IMG_SIZE o TIMER_LIMIT sin configurar | Alto | Escritura y relectura obligatoria antes de START |
+| Pérdida de comandos en el puente vJTAG a alta velocidad | Medio | Lectura del estado del puente (`overrun`) tras la carga; parámetro `--delay` |
+| Mock diverge del hardware | Medio | El mock replica los permisos del router; la validación final es en placa (Avance 3) |
 ---
 
-## 8. Comandos de Referencia
+## 9. Comandos de Referencia
 
 ```bash
 # Todos los tests cocotb
@@ -286,7 +370,7 @@ make rv32i_prof
 
 ---
 
-## 9. Referencias
+## 10. Referencias
 
 [1] Patterson & Hennessy, *Computer Organization and Design: RISC-V Edition*, 2017.
 
