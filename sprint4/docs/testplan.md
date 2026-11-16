@@ -35,7 +35,7 @@ Este plan cubre la verificación del **Avance 2**:
 
 ```
 ┌─────────────────────┐
-│ E2E (cocotb)        │  <- AC 11: 2 tests
+│ E2E (cocotb)        │  <- AC 11: 3 tests
 │ sistema completo    │
 └─────────────────────┘
 ┌─────────────────────────┐
@@ -147,10 +147,10 @@ tests/cocotb/e2e/
 - Fuerza al árbitro a mantener locked/owner y al CPU a congelar `addr`, `wdata` y `we` en ambos buses
 
 **Verifica:**
-- No hay pérdida de instrucciones: el PC no retrocede y la secuencia retirada es coherente
+- No hay pérdida ni repetición de instrucciones: de lo contrario el histograma y la binarización no serían exactos
 - Histograma y binarización exactos (mismos valores que el Test 1)
 - El firmware llega a done a pesar de los stalls
-- Overhead de ciclos esperado (~5-10% más que sin stalls)
+- Overhead de ciclos esperado: con 2 stalls de cada 7 ciclos, ~16 % más que sin stalls (ver `results.md`, sección 3.2)
 
 **Criterio de PASS:** 0 discrepancias matemáticas + `done_flag=1` + `cycles < 400 000`.
 
@@ -254,12 +254,12 @@ sequenceDiagram
     loop 16384 píxeles
         H->>S: WRITE 0x10000 + 4i ← pixel[i]
     end
-    H->>S: WRITE IMG_SIZE, THRESHOLD, TIMER_LIMIT
+    H->>S: WRITE IMG_SIZE, THRESHOLD
     H->>S: READ (verificación de configuración)
     H->>S: WRITE CTRL = 1 (START)
     S->>F: el CPU ejecuta el firmware
     loop cada 100 ms
-        H->>S: READ STATUS (done / timeout)
+        H->>S: READ STATUS (done / límite del script)
     end
     H->>S: READ 256 × HIST (0x30000)
     H->>S: READ 16384 × IMG_OUT (0x20000)
@@ -280,8 +280,7 @@ Protocolo del servidor TCL (una línea por comando, direcciones y datos en binar
 | `0x30000` | Histograma | Descarga 256 contadores | RO para el host |
 | `0x40000` | LEDR | Resultado visible: `0x3FF` = PASS, `0x201` = FAIL | — |
 | `0x50000` | CTRL | `1` = START, `2` = soft reset | — |
-| `0x50004` | STATUS | Polling: bit 0 busy, bit 1 done, bit 2 timeout | — |
-| `0x50008` | TIMER_LIMIT | Por defecto 50 000 000 ciclos (1 s) | Con el valor de reset (0) el timeout saltaría de inmediato |
+| `0x50004` | STATUS | Polling: bit 0 busy, bit 1 done | — |
 | `0x5000C` | THRESHOLD | Umbral 0–255 | — |
 | `0x50010` | IMG_SIZE | 16384 | Obligatorio: con 0 el firmware procesa un solo píxel |
 | `0xFFFFFFF0` | Estado del puente | Se revisa `overrun` después de la carga | Lo intercepta `vjtag_bus_bridge`; no llega al bus |
@@ -292,7 +291,7 @@ Los registros de configuración se releen antes de START, para detectar una escr
 
 | Nivel | Herramienta | Valida | No valida |
 |---|---|---|---|
-| Local (Avance 2) | `mock_jtag_server.py` | Protocolo TCP, carga y verificación, permisos (mismas reglas que el router), polling, timeout, descarga, validación y gráficas | El firmware real ni el hardware: el mock usa un modelo en Python del algoritmo |
+| Local (Avance 2) | `mock_jtag_server.py` | Protocolo TCP, carga y verificación, permisos (mismas reglas que el router), polling, descarga, validación y gráficas | El firmware real ni el hardware: el mock usa un modelo en Python del algoritmo |
 | Tarjeta (Avance 3) | `jtag_server.tcl` + DE10-Standard | Sistema completo, tiempos reales de vJTAG y del CPU | — |
 
 El mock reproduce el mapa MMIO y los permisos de `mmio_router` (escrituras no permitidas: WI, con aviso en consola; no mapeadas: RAZ) y el estado del puente. Al recibir START simula el tiempo de ejecución (`--run-time`) antes de marcar `done`, para ejercitar el polling. El firmware real se verifica aparte con la prueba E2E (sección 4).
@@ -306,10 +305,9 @@ La validación compara contra un modelo de referencia en NumPy:
 | # | Configuración | Resultado esperado |
 |---|---|---|
 | H1 | Normal (TH = 128) | `PASS`, código de salida 0 |
-| H2 | `mock --timeout` | `resultado: timeout`; gráfica marcada "TIMEOUT" |
-| H3 | `mock --run-time 60`, `--max-wait 5` | `resultado: hang`, código 1 (límite del script, independiente de TIMER_LIMIT) |
-| H4 | TH = 0 y TH = 255 | `PASS` en ambos extremos; con TH = 255 solo los píxeles de valor 255 quedan blancos |
-| H5 | `--firmware firmware.hex` (formato con `@`) | Error de validación antes de conectarse |
+| H2 | `mock --run-time 60`, `--max-wait 5` | `resultado: hang`, código 1 (límite del script: el hardware no tiene temporizador) |
+| H3 | TH = 0 y TH = 255 | `PASS` en ambos extremos; con TH = 255 solo los píxeles de valor 255 quedan blancos |
+| H4 | `--firmware firmware.hex` (formato con `@`) | Error de validación antes de conectarse |
 
 ## 7. Matriz de Cobertura de AC (Avance 2)
 
@@ -323,7 +321,7 @@ La validación compara contra un modelo de referencia en NumPy:
 | AC 6 | Partición de memoria | `mmio_router` (7 regiones) |
 | AC 7 | CTRL/STATUS/THRESHOLD: start reinicia el PC, limpia done, se ignora con busy=1 | E2E (`test_e2e_restart`) |
 | AC 8 | Firmware de 3 etapas + HEX | `firmware.s` + E2E |
-| AC 9 | Script Python (host) | `run_system.py` + `mock_jtag_server.py` (casos H1–H5); en placa en el Avance 3 |
+| AC 9 | Script Python (host) | `run_system.py` + `mock_jtag_server.py` (casos H1–H4); en placa en el Avance 3 |
 | AC 10 | Plan de pruebas unitarias + sistema; escenarios Questa vs Cocotb | este documento (secciones 3 a 5.1) |
 | AC 11 | E2E: imagen reducida + no pérdida + exactitud | E2E cocotb (3 tests) + `tb_system_top` (Questa) |
 | AC 12 | SignalTap | (Avance 3) |
@@ -340,7 +338,7 @@ La validación compara contra un modelo de referencia en NumPy:
 | Stalls muy agresivos enmascaran bugs | Bajo | Test 1 (sin stalls) y Test 2 (con stalls) deben dar el mismo resultado |
 | `numpy.bincount` no disponible en CI | Bajo | Instalar con `pip install numpy` en el workflow |
 | Host carga firmware con el CPU ocupado (escritura ignorada en silencio) | Alto | `ensure_idle()`: lee STATUS y aplica soft reset antes de cargar |
-| IMG_SIZE o TIMER_LIMIT sin configurar | Alto | Escritura y relectura obligatoria antes de START |
+| IMG_SIZE sin configurar | Alto | Escritura y relectura obligatoria antes de START |
 | Pérdida de comandos en el puente vJTAG a alta velocidad | Medio | Lectura del estado del puente (`overrun`) tras la carga; parámetro `--delay` |
 | Mock diverge del hardware | Medio | El mock replica los permisos del router; la validación final es en placa (Avance 3) |
 ---

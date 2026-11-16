@@ -111,7 +111,7 @@ Decisiones: Reutilizar (sin cambios), Adaptar (cambios de parámetros o interfaz
 
 | Módulo | Ruta actual | Origen | Decisión | Notas |
 |---|---|---|---|---|
-  | `bus_pkg.sv` | `sprint4/src/` | Nuevo | Nuevo | Define `mgr_id_t` (VJTAG, FETCH, DATA), compartido por el árbitro y el router para aplicar permisos por manager. |
+| `bus_pkg.sv` | `sprint4/src/` | Nuevo | Nuevo | Define `mgr_id_t` (VJTAG, FETCH, DATA), compartido por el árbitro y el router para aplicar permisos por manager. |
 | `mmio_router.sv` | `sprint3/src/` | Sprint 3 | Adaptar | Nuevo mapa (Sección 4). Agregar permisos por maestro y respuesta RAZ/WI. |
 | `bus_arbiter.sv` | `sprint3/src/` | Sprint 3 | Adaptar | Maneja vJTAG y los dos buses del CPU (Fetch y Data). Debe garantizar la independencia Harvard de la CPU conservando la prioridad fija a vJTAG para telemetría. |
 | `control_regs.sv` | `sprint3/src/` | Sprint 3 | Adaptar | CTRL (start, soft_reset), STATUS (busy, done escrito por el firmware), THRESHOLD e IMG_SIZE. `start` se ignora con `busy=1`. |
