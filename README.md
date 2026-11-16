@@ -21,7 +21,7 @@ Los resultados de las pruebas dependen de la versión de las herramientas. Las d
 | numpy | 2.5.4 | `Dockerfile` |
 | edalize | 0.6.8 | `Dockerfile` |
 | Icarus Verilog | 12.0 | `Dockerfile` (paquete `iverilog` de Ubuntu 24.04) |
-| Quartus Prime Lite | 20.1 | Windows (síntesis y programación) |
+| Quartus Prime Lite | 25.1 | Windows (síntesis y programación) |
 | ModelSim-Intel FPGA Starter Edition | 2020.1 (incluido con Quartus Prime Lite 20.1) | Windows (`tests/sv/`) |
 
 El resumen de Questa (`questa_test_summary.log`) registra la versión del simulador con que se generó.
@@ -55,9 +55,10 @@ El resumen de Questa (`questa_test_summary.log`) registra la versión del simula
     * `tests/cocotb/`: Pruebas unitarias por módulo en cocotb.
     * `tests/sv/`: Testbenches de integración en Questa.
 * `sprint4/`: Directorio del Proyecto Final (Microcontrolador RV32I para histograma y binarización):
-    * `docs/`: `features.md`, `architecture.md`, `testplan.md`, `results.md` y `evidencia_atributos.md`.
+    * `docs/`: `features.md`, `architecture.md`, `testplan.md`, `results.md` y `evidencia_atributos.md` (esta última se entrega con el cierre del proyecto).
     * `src/`: CPU RV32I multiciclo Harvard (`rv32i_cpu.sv`, `control_unit.sv`, `datapath.sv`, `regfile_32.sv`, `alu.sv`) y sistema (`system_top.sv`, `bus_arbiter.sv`, `mmio_router.sv`, `ram_m10k.sv`, `control_regs.sv`). Reutiliza `register_nb.sv` desde `sprint3/src/` por referencia.
     * `firmware/`: `firmware.s`, linker script y Makefile que genera `firmware.hex` y `firmware_pure.hex`.
+    * `scripts/`: host en Python. `run_system.py` carga firmware e imagen, da `start`, descarga histograma e imagen de salida y los valida; `jtag_fpga.py` es el cliente del servidor TCL (`jtag_server.tcl`) y `mock_jtag_server.py` lo reemplaza en pruebas locales sin placa. Requiere `numpy`, `Pillow` y `matplotlib`.
     * `tests/cocotb/`: lint de Verilator, pruebas por módulo, testbench del docente (`rv32i_prof`) y prueba de sistema E2E. `make -C sprint4/tests/cocotb` corre todo.
     * `tests/rv32i_prof/`: testbench oficial del docente (28 instrucciones), sin modificar.
     * `tests/sv/`: testbench de sistema en Questa (`tb_system_top.sv`, `run_questa.do`).
@@ -113,6 +114,39 @@ En el Sprint 3 el Makefile de `tests/cocotb/` corre todos los módulos de una ve
 ```bash
 make -C sprint3/tests/cocotb
 ```
+
+**Testbench oficial del docente sobre nuestro CPU (sprint4, dentro del devcontainer)** —
+el testbench vive en `sprint4/tests/rv32i_prof/` (sin modificar) y, por defecto,
+compila el CPU de referencia del docente (`sv/mock_cpu/mock_rv32i_cpu.sv`). Para que
+verifique nuestro `rv32i_cpu` hay que pasarle las fuentes con `VERILOG_SOURCES`; el
+target `rv32i_prof` del Makefile de `tests/cocotb` ya lo hace:
+
+```bash
+make -C sprint4/tests/cocotb rv32i_prof
+```
+
+Equivalente manual, desde `sprint4/tests/rv32i_prof/`:
+
+```bash
+cd sprint4/tests/rv32i_prof
+make test_cpu TOPLEVEL=rv32i_cpu VERILOG_SOURCES="$PWD/../../src/alu_types_pkg.sv $PWD/../../src/cpu_pkg.sv $PWD/../../../sprint3/src/register_nb.sv $PWD/../../src/regfile_32.sv $PWD/../../src/alu.sv $PWD/../../src/control_unit.sv $PWD/../../src/datapath.sv $PWD/../../src/rv32i_cpu.sv"
+```
+
+El resultado esperado es `TESTS=29 PASS=29 FAIL=0 SKIP=0` (28 instrucciones más la
+decodificación ilegal) y `30 passed` del dashboard, que queda en
+`sprint4/tests/rv32i_prof/results/dashboard_cpu.html` (no se versiona).
+
+Notas:
+
+* Si se ejecuta `make test_cpu` sin `VERILOG_SOURCES`, corre el CPU de referencia del
+  docente y también da 29/29, así que el resultado por sí solo no distingue el DUT. Para
+  confirmar que se compiló nuestro CPU, la línea de `verilator` del log debe listar
+  `datapath.sv` y `rv32i_cpu.sv` de `sprint4/src/` y no `mock_rv32i_cpu.sv`.
+* No usar `make -n` sobre estos targets: los `make` recursivos ejecutan igualmente las
+  líneas con `$(MAKE)`, entre ellas el `rm -rf results/sim_build`, y el dashboard falla
+  por falta de resultados.
+* `make -C sprint4/tests/cocotb` (sin target) corre todo: lint de Verilator, los
+  módulos, este testbench y el E2E. Es el mismo comando que ejecuta el CI.
 
 **Icarus (opcional, solo replica el check open-source del Gatekeeper)** — *no*
 sustituye a Questa, sirve únicamente para adelantar si ese job de CI va a
