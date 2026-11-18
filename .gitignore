@@ -61,6 +61,11 @@ cr_ie_info.json
 !sprint3/quartus/vjtag/
 !sprint3/quartus/vjtag/**
 !sprint3/quartus/signal_tap.stp
+!sprint4/quartus/vjtag.qsys
+!sprint4/quartus/vjtag.sopcinfo
+!sprint4/quartus/vjtag/
+!sprint4/quartus/vjtag/**
+!sprint4/quartus/*.stp
 **/quartus/db/
 **/quartus/incremental_db/
 **/quartus/output_files/

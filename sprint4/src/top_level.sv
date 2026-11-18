@@ -1,5 +1,135 @@
-module top_level ( input logic SW,
-output logic HEX0
+module top_level (
+    input  logic        CLOCK_50,
+    input  logic [3:0]  KEY,
+    input  logic [9:0]  SW,
+    output logic [9:0]  LEDR,
+    output logic [6:0]  HEX0,
+    output logic [6:0]  HEX1,
+    output logic [6:0]  HEX2,
+    output logic [6:0]  HEX3,
+    output logic [6:0]  HEX4,
+    output logic [6:0]  HEX5
 );
-    
-endmodule
+
+    // Segmentos apagados (activo bajo). Los displays se conectan en la rama de HEX.
+    localparam logic [6:0] SEG_OFF = 7'h7F;
+
+    logic sys_clk;
+    logic sys_rst_n;
+
+    assign sys_clk = CLOCK_50;
+
+    // KEY[0] es asincrono: se sincroniza al reloj del sistema.
+    reset_bridge u_reset_bridge (
+        .clk(sys_clk),
+        .async_rst(~KEY[0]),
+        .rst_n(sys_rst_n)
+    );
+
+    // ---------------- Virtual JTAG (dominio tck) ----------------
+    logic        tck;
+    logic        tdi;
+    logic        tdo;
+    logic [1:0]  ir_in;
+    logic        vstate_cdr;
+    logic        vstate_sdr;
+    logic        vstate_udr;
+
+    vjtag u_vjtag (
+        .tdi(tdi),
+        .tdo(tdo),
+        .ir_in(ir_in),
+        .ir_out(2'b00),
+        .virtual_state_cdr(vstate_cdr),
+        .virtual_state_sdr(vstate_sdr),
+        .virtual_state_e1dr(),
+        .virtual_state_pdr(),
+        .virtual_state_e2dr(),
+        .virtual_state_udr(vstate_udr),
+        .virtual_state_cir(),
+        .virtual_state_uir(),
+        .tck(tck)
+    );
+
+    logic [31:0] jtag_addr;
+    logic [31:0] jtag_data_out;
+    logic [31:0] jtag_data_in;
+    logic        jtag_write_toggle;
+
+    vjtag_interface #(
+        .AW(32),
+        .DW(32)
+    ) u_vjtag_interface (
+        .tck(tck),
+        .tdi(tdi),
+        .aclr(KEY[0]),
+        .ir_in(ir_in),
+        .v_cdr(vstate_cdr),
+        .v_sdr(vstate_sdr),
+        .udr(vstate_udr),
+        .addr_out(jtag_addr),
+        .data_out(jtag_data_out),
+        .data_in(jtag_data_in),
+        .tdo(tdo),
+        .debug_dr2(),
+        .debug_dr1(),
+        .jtag_write_toggle(jtag_write_toggle)
+    );
+
+    // ---------------- Puente tck -> sys_clk ----------------
+    logic [31:0] vjtag_addr;
+    logic [31:0] vjtag_wdata;
+    logic [31:0] vjtag_rdata;
+    logic        vjtag_we;
+    logic        vjtag_valid;
+    logic        vjtag_ready;
+
+    vjtag_bus_bridge #(
+        .AW(32),
+        .DW(32)
+    ) u_vjtag_bus_bridge (
+        .tck(tck),
+        .aclr(KEY[0]),
+        .clk(sys_clk),
+        .rst_n(sys_rst_n),
+        .ir_in(ir_in),
+        .jtag_write_toggle(jtag_write_toggle),
+        .jtag_addr(jtag_addr),
+        .jtag_data_out(jtag_data_out),
+        .jtag_data_in(jtag_data_in),
+        .jtag_overrun(),
+        .bus_addr(vjtag_addr),
+        .bus_wdata(vjtag_wdata),
+        .bus_we(vjtag_we),
+        .bus_valid(vjtag_valid),
+        .bus_ready(vjtag_ready),
+        .bus_rdata(vjtag_rdata)
+    );
+
+    // ---------------- Sistema ----------------
+    system_top u_system (
+        .clk(sys_clk),
+        .rst_n(sys_rst_n),
+        .vjtag_addr(vjtag_addr),
+        .vjtag_wdata(vjtag_wdata),
+        .vjtag_we(vjtag_we),
+        .vjtag_valid(vjtag_valid),
+        .vjtag_ready(vjtag_ready),
+        .vjtag_rdata(vjtag_rdata),
+        .stall_inject(1'b0),
+        .illegal_instruction(),
+        .status_reg(),
+        .hex_out(),
+        .ledr_out(LEDR),
+        .done_flag(),
+        .busy_flag()
+    );
+
+    assign HEX0 = SEG_OFF;
+    assign HEX1 = SEG_OFF;
+    assign HEX2 = SEG_OFF;
+    assign HEX3 = SEG_OFF;
+    assign HEX4 = SEG_OFF;
+    assign HEX5 = SEG_OFF;
+
+endmodule : top_level
