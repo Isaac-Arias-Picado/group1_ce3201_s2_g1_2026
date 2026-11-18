@@ -17,13 +17,20 @@ module top_level (
     logic sys_clk;
     logic sys_rst_n;
 
-    assign sys_clk = CLOCK_50;
-
-    // KEY[0] es asincrono: se sincroniza al reloj del sistema.
+    // KEY[0] es asincrono: se sincroniza a CLOCK_50, que nunca se detiene.
     reset_bridge u_reset_bridge (
-        .clk(sys_clk),
+        .clk(CLOCK_50),
         .async_rst(~KEY[0]),
         .rst_n(sys_rst_n)
+    );
+
+    // SW[0]: 0 = automatico (CLOCK_50), 1 = paso a paso con KEY[1].
+    step_clock u_step_clock (
+        .clk_50(CLOCK_50),
+        .rst_n(sys_rst_n),
+        .mode_step(SW[0]),
+        .step_n(KEY[1]),
+        .sys_clk(sys_clk)
     );
 
     // ---------------- Virtual JTAG (dominio tck) ----------------

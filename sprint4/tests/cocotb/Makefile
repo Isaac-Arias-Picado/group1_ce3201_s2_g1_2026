@@ -1,4 +1,4 @@
-.PHONY: all lint alu bus_arbiter control_unit mmio_router ram_m10k rv32i_cpu rv32i_prof e2e clean
+.PHONY: all lint alu bus_arbiter control_unit mmio_router ram_m10k rv32i_cpu rv32i_prof e2e step_clock clean
 
 SRC_DIR     := $(CURDIR)/../../src
 SPRINT3_SRC := $(CURDIR)/../../../sprint3/src
@@ -23,7 +23,7 @@ SYSTEM_SOURCES := \
     $(SRC_DIR)/control_regs.sv \
     $(SRC_DIR)/system_top.sv
 
-all: lint alu bus_arbiter control_unit mmio_router ram_m10k rv32i_cpu rv32i_prof e2e
+all: lint alu bus_arbiter control_unit mmio_router ram_m10k rv32i_cpu rv32i_prof e2e step_clock
 
 # Lint completo del RTL del sistema: cualquier advertencia detiene make (y el CI)
 lint:
@@ -53,8 +53,11 @@ rv32i_prof:
 e2e:
 	$(MAKE) -C e2e
 
+step_clock:
+	$(MAKE) -C step_clock
+
 clean:
-	@for d in alu bus_arbiter control_unit mmio_router ram_m10k rv32i_cpu e2e; do \
+	@for d in alu bus_arbiter control_unit mmio_router ram_m10k rv32i_cpu e2e step_clock; do \
 	    $(MAKE) -C $$d clean; \
 	done
 	$(MAKE) -C $(PROF_DIR) clean
