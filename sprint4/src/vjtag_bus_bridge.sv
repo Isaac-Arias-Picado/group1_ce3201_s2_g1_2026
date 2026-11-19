@@ -148,7 +148,7 @@ module vjtag_bus_bridge #(
     //   bit 1 = queue_full : hay un comando en cola (el siguiente se descarta si llega otro)
     //   bit 2 = overrun    : sticky, se perdió al menos un comando (solo reset lo limpia)
     // Regla para el host: escribir solo si queue_full = 0.
-    wire [31:0] status_word_t = {29'd0, overrun_t, q_valid_t, busy_t};
+    wire [31:0] status_word_t = 32'({overrun_t, q_valid_t, busy_t});
 
     assign jtag_data_in  = status_sel_t ? status_word_t[DW-1:0] : rdata_t[DW-1:0];
     assign jtag_overrun  = overrun_t;

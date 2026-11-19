@@ -38,6 +38,10 @@ package cpu_pkg;
     localparam logic [2:0] F3_BLT     = 3'b100;
     localparam logic [2:0] F3_BGE     = 3'b101;
 
+    localparam logic [31:0] PC_INCREMENT     = 32'd4;
+    localparam logic [31:0] JALR_ALIGN_MASK  = 32'hFFFF_FFFE;
+    localparam int          IMM_U_SHIFT      = 12;
+
     localparam logic [1:0] PC_SRC_PLUS4 = 2'b00;
     localparam logic [1:0] PC_SRC_JAL   = 2'b01;
     localparam logic [1:0] PC_SRC_JALR  = 2'b10;

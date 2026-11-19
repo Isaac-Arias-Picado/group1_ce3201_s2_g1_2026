@@ -73,19 +73,19 @@ module mmio_router import bus_pkg::*; #(
 
   // Address decode
   always_comb begin
-    if (mgr_addr[31:13] == '0) begin
+    if (region_hit(mgr_addr, IMEM_BASE, MMIO_IMEM_ADDR_BITS)) begin
         target_raw = T_IMEM;                       // 0x00000-0x01FFF
-    end else if (mgr_addr[31:16] == 16'h0001) begin
+    end else if (region_hit(mgr_addr, IMG_IN_BASE, MMIO_IMG_ADDR_BITS)) begin
         target_raw = T_IMG_IN;                     // 0x10000-0x1FFFF
-    end else if (mgr_addr[31:16] == 16'h0002) begin
+    end else if (region_hit(mgr_addr, IMG_OUT_BASE, MMIO_IMG_ADDR_BITS)) begin
         target_raw = T_IMG_OUT;                    // 0x20000-0x2FFFF
-    end else if (mgr_addr[31:10] == 22'h0000C0) begin
+    end else if (region_hit(mgr_addr, HIST_BASE, MMIO_HIST_ADDR_BITS)) begin
         target_raw = T_HIST;                       // 0x30000-0x303FC
-    end else if (mgr_addr[31:2] == 30'(32'h40000 >> 2)) begin
-        target_raw = T_LEDR;
-    end else if (mgr_addr[31:2] == 30'(32'h40004 >> 2)) begin
-        target_raw = T_HEX;
-    end else if (mgr_addr[31:5] == 27'(32'h50000 >> 5)) begin
+    end else if (region_hit(mgr_addr, LEDR_ADDR, MMIO_WORD_ADDR_LSB)) begin
+        target_raw = T_LEDR;                       // 0x40000
+    end else if (region_hit(mgr_addr, HEX_ADDR, MMIO_WORD_ADDR_LSB)) begin
+        target_raw = T_HEX;                        // 0x40004
+    end else if (region_hit(mgr_addr, CTRL_BASE, MMIO_CTRL_ADDR_BITS)) begin
         target_raw = T_CTRL;                       // 0x50000-0x5001F
     end else begin
         target_raw = T_NONE;
@@ -120,12 +120,12 @@ module mmio_router import bus_pkg::*; #(
   assign access_ok = ~mgr_we | wr_allowed;
 
   always_comb begin
-      unique case (mgr_addr[4:2])
-          3'b000:   ctrl_wr_allowed = is_host;   // 0x50000 CTRL       (host W,  CPU RO)
-          3'b001:   ctrl_wr_allowed = is_cpu;    // 0x50004 STATUS     (host RO, CPU W)
-          3'b011:   ctrl_wr_allowed = is_host;   // 0x5000C THRESHOLD  (host W,  CPU RO)
-          3'b100:   ctrl_wr_allowed = is_host;   // 0x50010 IMG_SIZE   (host W,  CPU RO)
-          default:  ctrl_wr_allowed = 1'b0;      // 0x50008, 0x50014..0x5001C: no existen
+      unique case (mgr_addr[MMIO_CTRL_ADDR_BITS-1:MMIO_WORD_ADDR_LSB])
+          CREG_CTRL:       ctrl_wr_allowed = is_host;   // 0x50000 CTRL       (host W,  CPU RO)
+          CREG_STATUS:     ctrl_wr_allowed = is_cpu;    // 0x50004 STATUS     (host RO, CPU W)
+          CREG_THRESHOLD:  ctrl_wr_allowed = is_host;   // 0x5000C THRESHOLD  (host W,  CPU RO)
+          CREG_IMG_SIZE:   ctrl_wr_allowed = is_host;   // 0x50010 IMG_SIZE   (host W,  CPU RO)
+          default:         ctrl_wr_allowed = 1'b0;      // 0x50008, 0x50014..0x5001C: no existen
       endcase
   end
 
