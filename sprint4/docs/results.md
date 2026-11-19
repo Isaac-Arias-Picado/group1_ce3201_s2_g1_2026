@@ -40,7 +40,7 @@ La síntesis, la temporización y la medición en placa corresponden al Avance 3
 | Validación por mutación | `tests/mutation/mutate_check.py` | 11 mutaciones | 11 detectadas | 0 sobrevivientes |
 | Lint Verilator `-Wall` | `make -C sprint4/tests/cocotb lint` | n. a. | sin advertencias | n. a. |
 
-Las suites Cocotb y el lint se ejecutan con un solo comando, el mismo que corre el CI (`gatekeeper.yml`):
+Las suites Cocotb y el lint se ejecutan con un solo comando, el mismo que corre el CI (`gatekeeper.yml`; [ejecución más reciente en Actions](https://github.com/Isaac-Arias-Picado/group1_ce3201_s2_g1_2026/actions/runs/44409199641)):
 
 ```
 make -C sprint4/tests/cocotb
@@ -103,7 +103,7 @@ El CPI promedio se obtiene como `CPI = T / I`, donde `I` es el número de instru
 
 ## 4. Testbench del docente: las 28 instrucciones
 
-Simulador: Verilator 5.051 y Cocotb 2.0.1. Top: `rv32i_cpu` (interfaz Harvard `imem_*` / `dmem_*`, 13 puertos según el README del testbench). La compilación no reporta advertencias de Verilator.
+Simulador: Verilator 5.051 (el de CI) y Cocotb 2.0.1; las corridas locales con Verilator 5.036 dieron los mismos resultados. Top: `rv32i_cpu` (interfaz Harvard `imem_*` / `dmem_*`, 13 puertos según el README del testbench). La compilación no reporta advertencias de Verilator.
 
 | Grupo | Instrucciones | Resultado | Tiempo simulado por prueba |
 |---|---|---|---|
@@ -119,6 +119,8 @@ Simulador: Verilator 5.051 y Cocotb 2.0.1. Top: `rv32i_cpu` (interfaz Harvard `i
 ** TESTS=29 PASS=29 FAIL=0 SKIP=0               7124.03    0.09      81156.44  **
 cocotb/test_dashboard.py ..............................   30 passed
 ```
+
+Las dos líneas de la salida miden cosas distintas. La primera es el resumen de Cocotb: 29 pruebas de la suite del docente, todas aprobadas. La segunda es el resumen de pytest sobre `test_dashboard.py`, que reporta 30 porque suma los 29 casos parametrizados (`test_cocotb_case`, uno por cada prueba de Cocotb, leídos de `results.xml`) y un caso adicional, `test_functional_instruction_coverage`, que solo verifica que exista `coverage.json` y que la lista de instrucciones cubiertas esté completa. Por eso la cifra de pruebas del docente es 29 y no 30. El tiempo de 0.10 s de pytest corresponde únicamente a la lectura de esos archivos: la simulación ya ocurrió en la fase de Cocotb.
 
 El tablero (`results/dashboard_cpu.html`) reporta 29 de 29 bins de cobertura de instrucción (28 instrucciones y la decodificación ilegal).
 
@@ -236,15 +238,17 @@ Las formas de onda de esta simulación se visualizan con `wave_system_top.do`, q
 
 ![Inicio de la ejecución 1: start, busy y primeras transacciones](assets/ondas/sistema_inicio_ejecucion.png)
 
-*Figura 2. Sistema completo alrededor del `start` de la ejecución 1 (10 830 ns).*
+*Figura 2. Sistema completo alrededor del `start` de la ejecución 1 (10 830 ns): `busy` sube en ese instante y el CPU empieza a recorrer FETCH con PC = 0, 4, 8, c, 10, 14.*
 
 ![Ejecución 2 con stalls: stall_inject, ready y manager activo](assets/ondas/sistema_stalls.png)
 
-*Figura 3. Ejecución 2 con `stall_inject` activo: `ready` se mantiene en 0 durante el stall y los buses conservan `addr`, `wdata` y `we`.*
+*Figura 3. Ejecución 2 con `stall_inject` activo, a partir del `start` en 706 290 ns: los pulsos de `stall_inject` retrasan el `ready` de los buses del CPU. La ventana abarca unos 3 400 ns, por lo que el detalle de `addr`, `wdata` y `we` constantes durante cada stall se comprueba en las pruebas automáticas (`test_e2e_with_stalls`) y no en esta captura.*
 
 ![Colisión entre el host y el CPU: lock del árbitro](assets/ondas/sistema_colision_lock.png)
 
-*Figura 4. Instante en que `vjtag_valid` coincide con un acceso del CPU: el árbitro mantiene el manager concedido (`lock`) hasta el fin de la transacción en curso.*
+*Figura 4. Arbitraje entre el host y el CPU al arrancar la ejecución 1 (10 700 a 10 880 ns). Mientras el host mantiene transacciones activas con `vjtag_valid`, el árbitro concede el bus de instrucciones (`manager_activo = MGR_FETCH`) con `lock = 1` y `vjtag_ready` permanece en 0; cuando termina esa transacción, el manager vuelve a `MGR_VJTAG` y `vjtag_ready` sube.*
+
+Nota sobre los cursores de las figuras 2 y 4: al tomar las capturas, algunos cursores de la tabla inferior se desplazaron por un clic dentro de la ventana de ondas. Los eventos válidos son los cinco indicados arriba (90, 10 830, 675 370, 706 290 y 1 523 930 ns); los valores que se leen en la tabla de cursores de esas dos imágenes (por ejemplo 10 618 y 10 739 ns en la figura 4) no corresponden a eventos del sistema y no deben interpretarse como tales.
 
 ### 5.3 Validación de las pruebas por mutación
 
@@ -435,7 +439,7 @@ Los reportes de `sprint4/output_files/` provienen de la síntesis de un `top_lev
 | La simulación usa `firmware_pure.hex` (formato convertido) | En hardware real, Questa consume el `.hex` original de `objcopy` |
 | `stall_inject` es solo de simulación, afecta `FETCH` y `DATA` y no retiene `valid` hacia el esclavo | En producción, `stall_inject = 1'b0`; ampliar el modelo para cubrir la pérdida de una escritura (sección 5.3) |
 | El CI no vuelve a correr Questa: solo audita el resumen local mediante el hash de las fuentes | Volver a correr `tests/sv` y `parse_logs.py` cada vez que cambie el RTL, el testbench o el firmware |
-| El testbench oficial del docente se incorporó al repositorio en un solo commit (`03df0f9`, 15 de noviembre); antes existían pruebas unitarias por módulo | En el Avance 3, cada bloque nuevo se integra con sus pruebas en el mismo pull request |
+| Varios commits del 15 de noviembre comparten la misma marca de tiempo: el trabajo se desarrolló en local y, para facilitar la revisión, se dividió en commits temáticos que se publicaron en un solo push. La suite oficial del docente entró en uno de ellos (`03df0f9`); antes existían pruebas unitarias por módulo | En el Avance 3, cada bloque nuevo se integra con sus pruebas en el mismo pull request |
 | Las formas de onda cubren una ejecución representativa y no todas las pruebas | Ampliar con las ondas de la prueba de reinicio y de la ejecución en placa (SignalTap) |
 | Si el host aborta por `--max-wait`, no distingue píxeles no procesados de píxeles negros (la RAM de salida conserva ceros) | Que el firmware publique el progreso de la etapa C en HEX (`0x40004`, legible por el host) y que el host rellene con blanco lo no procesado. No se modificó el firmware en este avance |
 
