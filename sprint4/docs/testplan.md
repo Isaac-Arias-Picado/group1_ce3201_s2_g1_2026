@@ -88,6 +88,7 @@ Cada módulo del RTL del Sprint 4 (más los reutilizados de Sprint 1/2/3) tiene 
 | MMIO Router | `tests/cocotb/mmio_router/` | `test_mmio_router.py` | Decodificación de las 7 regiones, permisos RO/RW por manager, WI/RAZ (incluye IMEM leída por el bus de datos y los huecos 0x50008 / 0x50014) |
 | RAM M10K | `tests/cocotb/ram_m10k/` | `test_ram_m10k.py` | Read/write protocol, latencia ready/valid, `$readmemh` |
 | RV32I CPU | `tests/cocotb/rv32i_cpu/` | `test_rv32i_cpu.py` | Smoke del CPU propio (`addi` + `sw`) y stall en el bus de instrucciones |
+| Displays HEX | `tests/cocotb/hex_display/` | `test_hex_display.py` | 5 pruebas: valor 0, patrón de cada dígito 0-9 (y que sean distintos), los 16384 índices de la imagen (desplazamiento en bytes mostrado como índice decimal), bits bajos del desplazamiento ignorados y límite de 18 bits de índice con bits superiores ignorados |
 
 **Ejecución:**
 
