@@ -1,4 +1,4 @@
-.PHONY: all lint alu bus_arbiter control_unit mmio_router ram_m10k rv32i_cpu rv32i_prof e2e step_clock clean
+.PHONY: all lint alu bus_arbiter control_unit mmio_router ram_m10k rv32i_cpu rv32i_prof e2e step_clock mutation clean
 
 SRC_DIR     := $(CURDIR)/../../src
 SPRINT3_SRC := $(CURDIR)/../../../sprint3/src
@@ -55,6 +55,10 @@ e2e:
 
 step_clock:
 	$(MAKE) -C step_clock
+
+# Validacion de las pruebas por mutacion (no forma parte de all: tarda y trabaja sobre una copia)
+mutation:
+	python3 ../mutation/mutate_check.py
 
 clean:
 	@for d in alu bus_arbiter control_unit mmio_router ram_m10k rv32i_cpu e2e step_clock; do \
