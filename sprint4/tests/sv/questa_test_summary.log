@@ -1,10 +1,10 @@
 ==================================================
 QUESTA TEST SUMMARY
 ==================================================
-Fecha: 2026-11-19 11:36:06
+Fecha: 2026-11-19 17:53:15
 Archivo de log: transcript.log
 Simulador: ModelSim - Intel FPGA Edition vlog 2020.1
-Commit base: 4c7f226
+Commit base: b2f52ef
 --------------------------------------------------
 Compilacion/simulacion - Errores: 0
 Compilacion/simulacion - Warnings: 0
@@ -13,7 +13,7 @@ Tests totales: 17
 Tests fallidos: 0
 Marcas ALL_TESTS_PASSED: 1/1
 --------------------------------------------------
-SOURCES_SHA256=300804a838c471b99bfaf8b2375bb38cf890e78d71ec3ebc5b74ee9ce4ea4817
+SOURCES_SHA256=d8347fbd1743b83daf62b7468e9e22eebb84a7309e6ed5dcd8243cb24d433b5b
 ERRORS=0
 WARNINGS=0
 ALL_TESTS_PASSED
