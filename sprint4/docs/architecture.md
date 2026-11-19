@@ -600,8 +600,10 @@ En la etapa B, el firmware escribe en HEX (0x40004) el desplazamiento en bytes d
 | `mmio_router` | Cocotb + Verilator | Decodificación, permisos, RAZ/WI, stall (3 tests) | `sprint4/tests/cocotb/mmio_router/` |
 | `bus_arbiter` | Cocotb + Verilator | Prioridad, lock bajo stall, fetch sin escritura (9 tests) | `sprint4/tests/cocotb/bus_arbiter/` |
 | `ram_m10k` | Cocotb + Verilator | Latencia, INIT_FILE, WI sin valid (6 tests) | `sprint4/tests/cocotb/ram_m10k/` |
-| Sistema E2E (AC 11) | Cocotb + Verilator | Firmware completo, stalls en ambos buses, reinicio con start (3 tests) | `sprint4/tests/cocotb/e2e/` |
+| Sistema E2E (AC 11) | Cocotb + Verilator | Firmware completo, stalls en ambos buses, reinicio con start y modelo de ciclos por instrucción y etapa (4 tests) | `sprint4/tests/cocotb/e2e/` |
 | Sistema con colisiones host/CPU | Questa (ModelSim 2020.1) | Firmware con el host consultando STATUS durante la ejecución, protección de IMEM e IMG_OUT, stalls, reinicio | `sprint4/tests/sv/tb_system_top.sv` |
+| Validación por mutación | Python + Cocotb | 11 defectos inyectados en el RTL, todos detectados | `sprint4/tests/mutation/mutate_check.py` |
+| Formas de onda | Questa + `.do` | Traza del testbench del docente y del sistema, con colores y cursores | `sprint4/tests/sv/wave_rv32i_cpu.do`, `wave_system_top.do` |
 | Lint | Verilator `--lint-only -Wall` | Todo el RTL del sistema, sin advertencias | `make -C sprint4/tests/cocotb lint` |
 
 Resultados detallados en `sprint4/docs/results.md`.
