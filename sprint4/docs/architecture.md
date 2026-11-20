@@ -521,7 +521,7 @@ top_level.sv                  (Avance 3: pines DE10-Standard)
 ├── vjtag_bus_bridge.sv       (reutilizado Sprint 3)
 ├── sync_double_flop.sv, edge_detector.sv   (Sprint 2, modo paso a paso)
 ├── ALTCLKCTRL                (habilitación de sys_clk)
-├── decodificador HEX         (bcd2seven, Sprint 3)
+├── hex_display.sv            (Avance 3, índice en decimal en HEX0 a HEX5)
 └── system_top.sv
     ├── rv32i_cpu.sv
     │   ├── control_unit.sv   (cpu_pkg.sv, alu_types_pkg.sv)
@@ -583,9 +583,11 @@ Se reutiliza el selector de modo del Sprint 2 (`sync_double_flop`, `edge_detecto
 
 ## 12. Índice en los displays HEX (AC 8)
 
-En la etapa B, el firmware escribe en HEX (0x40004) el desplazamiento en bytes del píxel que está leyendo: `0x0000` a `0xFFFC` para 16384 píxeles. `top_level` muestra los 24 bits bajos del registro como 6 dígitos hexadecimales.
+En la etapa B, el firmware escribe en HEX (0x40004) el desplazamiento en bytes del píxel que está leyendo: `0x0000` a `0xFFFC` para 16384 píxeles. `top_level` conecta el registro a `hex_display`, que muestra el índice de lectura del píxel en decimal, de `000000` a `016383`, en HEX5 (más significativo) a HEX0.
 
-**Justificación:** el desplazamiento en bytes ya está en un registro (x11) porque es lo que se suma a la base para el `lw`. Escribirlo directamente cuesta un solo `sw` por píxel. Mostrar el índice de píxel exigiría un `srli` extra por iteración (16384 instrucciones adicionales). En hexadecimal, el índice de píxel es el valor mostrado dividido entre 4.
+**Justificación:** el desplazamiento en bytes ya está en un registro (x11) porque es lo que se suma a la base para el `lw`. Escribirlo directamente cuesta un solo `sw` por píxel. Calcular el índice de píxel en el firmware exigiría un `srli` extra por iteración (16384 instrucciones adicionales), así que la conversión se hace en hardware.
+
+**`hex_display`:** toma el valor del registro HEX, descarta los dos bits bajos (división entre 4, que convierte el desplazamiento en bytes en índice de palabra) y usa los 18 bits siguientes, de modo que el mayor valor mostrable es 262143, que cabe en los seis dígitos. Convierte ese índice de binario a BCD con el método de desplazamiento y suma de 3, y decodifica cada dígito a siete segmentos (activo bajo). Es lógica combinacional, sin reloj. Los bits superiores del registro se ignoran. El decodificador `bcd2seven` del Sprint 3 no se reutiliza porque solo convierte un dígito BCD a siete segmentos y no realiza la conversión de binario a BCD.
 
 ---
 

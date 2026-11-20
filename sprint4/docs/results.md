@@ -35,7 +35,8 @@ La síntesis, la temporización y la medición en placa corresponden al Avance 3
 | Unitarias Cocotb | `rv32i_cpu` | 2 | 2 | 0 |
 | Sistema E2E (AC 7, AC 11) | `e2e` | 4 | 4 | 0 |
 | Modo paso a paso (Avance 3) | `step_clock` | 9 | 9 | 0 |
-| **Total Cocotb** | | **72** | **72** | **0** |
+| Displays HEX en decimal (AC 8, Avance 3) | `hex_display` | 5 | 5 | 0 |
+| **Total Cocotb** | | **77** | **77** | **0** |
 | Sistema con colisiones host/CPU (Questa) | `tests/sv/tb_system_top.sv` | 17 | 17 | 0 |
 | Validación por mutación | `tests/mutation/mutate_check.py` | 11 mutaciones | 11 detectadas | 0 sobrevivientes |
 | Lint Verilator `-Wall` | `make -C sprint4/tests/cocotb lint` | n. a. | sin advertencias | n. a. |
@@ -483,4 +484,4 @@ Artefactos generados (no versionados): `tests/rv32i_prof/results/dashboard_cpu.h
 - El sistema integrado ejecuta el firmware y produce histograma y binarización exactos, con y sin stalls en ambos buses, y vuelve a ejecutar desde `PC = 0` con cada `start`.
 - El modelo de ciclos del firmware coincide exactamente con la simulación para `N = 16`, `32` y `64`. La extrapolación a la imagen completa da entre 1,53 y 1,61 millones de ciclos (30,6 a 32,2 ms a 50 MHz), valores que corrigen la estimación previa de 3,2 millones de ciclos.
 - Las pruebas detectan los 11 defectos inyectados. La validación por mutación expuso dos guardas redundantes del datapath y una limitación del modelo de stall, documentadas en la sección 5.3.
-- Las 72 pruebas de Cocotb, las 17 de Questa y el lint se ejecutan con comandos reproducibles; el análisis de síntesis, temporización y recursos queda para el Avance 3.
+- Las 77 pruebas de Cocotb, las 17 de Questa y el lint se ejecutan con comandos reproducibles; el análisis de síntesis, temporización y recursos queda para el Avance 3.

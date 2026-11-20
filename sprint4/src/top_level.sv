@@ -11,8 +11,11 @@ module top_level (
     output logic [6:0]  HEX5
 );
 
-    // Segmentos apagados (activo bajo). Los displays se conectan en la rama de HEX.
-    localparam logic [6:0] SEG_OFF = 7'h7F;
+    localparam int HEX_DIGITS = 6;
+    localparam int SEG_WIDTH  = 7;
+
+    logic [31:0]                    hex_value;
+    logic [HEX_DIGITS*SEG_WIDTH-1:0] hex_segments;
 
     logic sys_clk;
     logic sys_rst_n;
@@ -126,17 +129,25 @@ module top_level (
         .stall_inject(1'b0),
         .illegal_instruction(),
         .status_reg(),
-        .hex_out(),
+        .hex_out(hex_value),
         .ledr_out(LEDR),
         .done_flag(),
         .busy_flag()
     );
 
-    assign HEX0 = SEG_OFF;
-    assign HEX1 = SEG_OFF;
-    assign HEX2 = SEG_OFF;
-    assign HEX3 = SEG_OFF;
-    assign HEX4 = SEG_OFF;
-    assign HEX5 = SEG_OFF;
+    // ---------------- Displays HEX: indice de lectura en decimal ----------------
+    hex_display #(
+        .DIGITS(HEX_DIGITS)
+    ) u_hex_display (
+        .value(hex_value),
+        .segments(hex_segments)
+    );
+
+    assign HEX0 = hex_segments[0*SEG_WIDTH +: SEG_WIDTH];
+    assign HEX1 = hex_segments[1*SEG_WIDTH +: SEG_WIDTH];
+    assign HEX2 = hex_segments[2*SEG_WIDTH +: SEG_WIDTH];
+    assign HEX3 = hex_segments[3*SEG_WIDTH +: SEG_WIDTH];
+    assign HEX4 = hex_segments[4*SEG_WIDTH +: SEG_WIDTH];
+    assign HEX5 = hex_segments[5*SEG_WIDTH +: SEG_WIDTH];
 
 endmodule : top_level

@@ -119,7 +119,7 @@ Decisiones: Reutilizar (sin cambios), Adaptar (cambios de parámetros o interfaz
 | `vjtag_bus_bridge.sv` | `sprint3/src/` | Sprint 3 | Reutilizar | Puente del host sobre vJTAG. |
 | `vjtag_interface.sv` | `sprint3/blocks/vjtag_interface/` | Sprint 3 | Reutilizar | Interfaz de hardware del apéndice (IR: BYPASS, WRITE, READ, SET_ADDR). |
 | `led_hex_driver.sv` | `sprint3/src/` | Sprint 3 | Descartar | Sus registros (LEDR de 10 bits, HEX de 24 bits) se implementan directamente en `system_top` como dos registros escritos por el bus. |
-| `bcd2seven_seg_decoder.sv`, `bcd2seven_seg_pkg.sv` | `sprint3/blocks/bcd2seven/` | Sprint 3 | Reutilizar | Visualización del índice en HEX (F-08). |
+| `bcd2seven_seg_decoder.sv`, `bcd2seven_seg_pkg.sv` | `sprint3/blocks/bcd2seven/` | Sprint 3 | Descartar | Solo decodifica un dígito BCD a siete segmentos. La visualización del índice en decimal en HEX (F-08) requiere además la conversión de binario a BCD, que se implementa en `hex_display.sv` (Avance 3). |
 | `top_level.sv` | `sprint3/src/` | Sprint 3 | Reemplazar | El top de este proyecto integra CPU, árbitro, memorias y periféricos. |
 
 ### 5.3 Módulos de sprints previos sin uso directo
