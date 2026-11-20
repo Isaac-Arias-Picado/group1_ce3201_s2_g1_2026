@@ -1,4 +1,4 @@
-SIM ?= icarus
+SIM ?= verilator
 TOPLEVEL_LANG ?= verilog
 
 # 1. Paquetes (SIEMPRE primero)

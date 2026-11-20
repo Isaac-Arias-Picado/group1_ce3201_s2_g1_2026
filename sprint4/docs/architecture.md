@@ -595,9 +595,9 @@ En la etapa B, el firmware escribe en HEX (0x40004) el desplazamiento en bytes d
 
 | Nivel | Herramienta | Cobertura | Evidencia |
 |-------|-------------|-----------|-----------|
-| ALU aislada | Cocotb + Icarus | 10 operaciones + flags | `sprint4/tests/cocotb/alu/` |
-| Control Unit aislada | Cocotb + Icarus | 5 tests (stall, R-Type, lw, sw) | `sprint4/tests/cocotb/control_unit/` |
-| Integración CPU | Cocotb + Icarus | 2 tests (smoke + stall) | `sprint4/tests/cocotb/rv32i_cpu/` |
+| ALU aislada | Cocotb + Verilator | 10 operaciones + flags | `sprint4/tests/cocotb/alu/` |
+| Control Unit aislada | Cocotb + Verilator | 5 tests (stall, R-Type, lw, sw) | `sprint4/tests/cocotb/control_unit/` |
+| Integración CPU | Cocotb + Verilator | 2 tests (smoke + stall) | `sprint4/tests/cocotb/rv32i_cpu/` |
 | 28 instrucciones (testbench del docente) | Cocotb + Verilator, DUT = nuestro `rv32i_cpu` | 29/29 | `sprint4/tests/rv32i_prof/` vía `make rv32i_prof` |
 | `mmio_router` | Cocotb + Verilator | Decodificación, permisos, RAZ/WI, stall (3 tests) | `sprint4/tests/cocotb/mmio_router/` |
 | `bus_arbiter` | Cocotb + Verilator | Prioridad, lock bajo stall, fetch sin escritura (9 tests) | `sprint4/tests/cocotb/bus_arbiter/` |
