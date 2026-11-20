@@ -15,7 +15,7 @@ la RAM sigue recibiendo valid y escribe en el primer ciclo. Por eso una FSM que 
 MEM_WRITE sin esperar dmem_ready no se detecta con el E2E; hacerlo exigiria que stall_inject
 tambien retenga valid hacia el esclavo.
 
-Uso (desde Linux o WSL, con cocotb, Verilator e Icarus disponibles):
+Uso (desde Linux o WSL, con cocotb y Verilator disponibles):
     python3 mutate_check.py            # todas las mutaciones
     python3 mutate_check.py M03 M07    # solo las indicadas
 """

@@ -47,6 +47,8 @@ Las suites Cocotb y el lint se ejecutan con un solo comando, el mismo que corre 
 make -C sprint4/tests/cocotb
 ```
 
+Todas las suites Cocotb se ejecutaron con Verilator. En la corrida del 20 de noviembre de 2026 (Verilator 5.036 local) el `make` completo terminó con código 0: 77 de 77 pruebas Cocotb aprobadas, lint `-Wall` sin advertencias, 17 de 17 en Questa con el resumen consistente con las fuentes (`parse_logs.py --verify`) y 11 de 11 mutaciones detectadas.
+
 El objetivo `rv32i_prof` de ese Makefile compila el testbench del docente contra las fuentes del equipo (`alu_types_pkg`, `cpu_pkg`, `register_nb`, `regfile_32`, `alu`, `control_unit`, `datapath`, `rv32i_cpu`) y no contra el CPU de referencia (`mock_rv32i_cpu.sv`) que el testbench usa por defecto.
 
 ---
@@ -63,13 +65,13 @@ La RAM M10K se modela con lectura síncrona: `rdata` se registra en el flanco y 
 
 | Nivel | Herramienta | Qué se verifica |
 |---|---|---|
-| Módulo | Cocotb (Verilator o Icarus) | ALU, árbitro, unidad de control, enrutador, RAM, CPU aislado |
+| Módulo | Cocotb (Verilator) | ALU, árbitro, unidad de control, enrutador, RAM, CPU aislado |
 | Conjunto de instrucciones | Testbench del docente (Cocotb + Verilator) | Las 28 instrucciones y la decodificación ilegal |
 | Sistema, exactitud | Cocotb E2E con firmware real | Histograma y binarización contra `numpy`, con y sin stalls |
 | Sistema, interacción de buses | Questa (`tb_system_top.sv`) | Colisiones host/CPU, protección de IMEM, reinicio |
 | Calidad de las pruebas | Mutación y ondas | Que las pruebas fallen cuando el diseño está mal |
 
-Las suites `alu`, `control_unit` y `rv32i_cpu` usan Icarus Verilog; las demás usan Verilator. El `Dockerfile` del CI instala ambos simuladores, de modo que fuera del contenedor es necesario tener `iverilog` disponible para ejecutar el `make` completo.
+Todas las suites Cocotb usan Verilator; la simulación a nivel de sistema se hace con Questa.
 
 ### 3.3 Modelo de ciclos del firmware
 

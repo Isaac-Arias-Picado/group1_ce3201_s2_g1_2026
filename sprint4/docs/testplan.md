@@ -57,7 +57,6 @@ Este plan cubre la verificación del **Avance 2**:
 |---|---|
 | **Verilator 5.051 (rev `490bd38`)** | Lint `-Wall` y simulación RTL (backend cocotb) |
 | **cocotb 2.0.1** | Framework de testbench en Python |
-| **Icarus Verilog 12.0** | Simulador de las suites `alu`, `control_unit` y `rv32i_cpu` (el `Dockerfile` lo instala; fuera del contenedor es necesario tener `iverilog` para correr el `make` completo) |
 | **numpy 2.5.4** | Ground truth para comparación matemática (histograma, binarización) |
 | **pytest 9.1.1 + pytest-html 4.2.0** | Dashboard de cobertura del testbench del docente |
 | **ModelSim-Intel FPGA Starter 2020.1** | Testbench de sistema en `tests/sv/` (colisiones host/CPU, formas de onda) y visualización de trazas VCD convertidas con `vcd2wlf` |
