@@ -1,6 +1,5 @@
 module control_unit
-    import cpu_pkg::*;
-    import alu_types_pkg::*;
+    import cpu_pkg::*, alu_types_pkg::*;
 (
     input  logic        clk,
     input  logic        rst_n,

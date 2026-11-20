@@ -379,6 +379,7 @@ Las bases de las regiones MMIO, los anchos de dirección, el ancho de LEDR, el i
 | `numpy` y `pytest-html` no estaban en el contenedor del CI | Agregados al `Dockerfile` |
 | El testbench del docente se corría contra `mock_rv32i_cpu.sv` | Objetivo `rv32i_prof` con las fuentes del equipo, incluido en `make all` |
 | `stall_inject` solo afectaba el bus de datos | Ahora afecta `FETCH` y `DATA` |
+| Quartus Prime Lite 20.1 rechazaba dos `import` consecutivos en el encabezado de `control_unit` y `datapath`, y el `$readmemh` con un parámetro `string` en `ram_m10k` | Un solo `import cpu_pkg::*, alu_types_pkg::*;` y la inicialización por archivo restringida a simulación (`ifndef ALTERA_RESERVED_QIS`). El comportamiento simulado no cambia |
 
 ---
 
