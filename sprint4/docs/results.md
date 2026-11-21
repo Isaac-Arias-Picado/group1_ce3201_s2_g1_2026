@@ -1,9 +1,9 @@
-# Resultados de Pruebas: Sprint 4 (Avance 2)
+# Resultados de Pruebas: Sprint 4 (Avances 2 y 3)
 
 **Proyecto:** Microcontrolador RV32I para Cálculo de Histograma y Binarización
 **Curso:** CE-3201 Taller de Diseño Digital
 **Equipo:** Grupo 1
-**Avance:** 2 (integración del RV32I con árbitro y M10K, simulación de instrucciones y del sistema)
+**Avance:** 2 (integración del RV32I con árbitro y M10K, simulación de instrucciones y del sistema) y 3 (síntesis, carga en placa y validación con SignalTap)
 **Fecha:** Noviembre 2026
 
 ---
@@ -18,7 +18,7 @@ Este informe presenta los resultados de la verificación del microcontrolador RV
 4. Establecer un modelo de ciclos del firmware y contrastarlo con la simulación.
 5. Evaluar si las propias pruebas detectan fallos (validación por mutación y revisión de ondas).
 
-La síntesis, la temporización y la medición en placa corresponden al Avance 3 y se tratan en la sección 9.
+6. Sintetizar el sistema en la DE10-Standard, comprobar la temporización y ejecutar el firmware en placa con el host Python, con captura en SignalTap (Avance 3, sección 9).
 
 ---
 
@@ -40,6 +40,8 @@ La síntesis, la temporización y la medición en placa corresponden al Avance 3
 | Sistema con colisiones host/CPU (Questa) | `tests/sv/tb_system_top.sv` | 17 | 17 | 0 |
 | Validación por mutación | `tests/mutation/mutate_check.py` | 11 mutaciones | 11 detectadas | 0 sobrevivientes |
 | Lint Verilator `-Wall` | `make -C sprint4/tests/cocotb lint` | n. a. | sin advertencias | n. a. |
+| Síntesis y temporización (Avance 3) | Quartus Prime Lite 25.1, `5CSXFC6D6F31C6` | n. a. | sin violaciones de setup, hold, recovery ni removal | n. a. |
+| Sistema en placa (AC 9, Avance 3) | `run_system.py` sobre la DE10-Standard | 1 corrida | histograma e imagen exactos | 0 |
 
 Las suites Cocotb y el lint se ejecutan con un solo comando, el mismo que corre el CI (`gatekeeper.yml`; [ejecución más reciente en Actions](https://github.com/Isaac-Arias-Picado/group1_ce3201_s2_g1_2026/actions/runs/44409199641)):
 
@@ -422,17 +424,95 @@ Se probó `run_system.py` contra `mock_jtag_server.py` (ver `testplan.md`, secci
 - **Caso límite `P = TH` (H3, `TH = 255`).** La salida es negra excepto un píxel blanco, que corresponde al bin 255 del histograma. El resultado es consistente con una comparación `>=`, como exige el enunciado; con `>` ese píxel resultaría negro.
 - **Coherencia entre salidas (H1).** La línea del umbral sobre el histograma separa exactamente las regiones negras y blancas de la imagen binarizada.
 - **Límite de tiempo del script (H2).** El hardware no implementa `TIMER_LIMIT` (`0x50008` es RAZ/WI, ver 6.10); `--max-wait` protege al script cuando el CPU no termina (por ejemplo, firmware sin cargar) y el host puede abortar con `CTRL[1] = soft_reset`.
-- **Tiempos.** Con el servidor simulado, la carga de 16 384 píxeles tarda unos 0,2 s. Este valor no es representativo del hardware, donde cada comando pasa por el USB-Blaster; el tiempo real se medirá en el Avance 3.
+- **Tiempos.** Con el servidor simulado, la carga de 16 384 píxeles tarda unos 0,2 s. Este valor no es representativo del hardware, donde cada comando pasa por el USB-Blaster; los tiempos medidos en placa se presentan en la sección 9.3.
 
 ---
 
 ## 9. Síntesis y temporización
 
-Los reportes de `sprint4/output_files/` provienen de la síntesis de un `top_level.sv` sin lógica, por lo que no describen este diseño y no se emplean en este informe. El análisis de recursos y de frecuencia se presentará con la síntesis del sistema integrado en el Avance 3 (Quartus Prime 25.1), con las siguientes preguntas planteadas desde el diseño:
+Los reportes de `sprint4/output_files/` corresponden a la compilación completa del sistema integrado (`top_level` con vJTAG, puente, `system_top`, paso a paso y `hex_display`) con Quartus Prime Lite 25.1 (build 1129), para el dispositivo `5CSXFC6D6F31C6` (Cyclone V SoC de la DE10-Standard). El flujo terminó con estado `Successful` y la restricción de reloj es `CLOCK_50` a 20 ns (`top_level.sdc`). Los reportes se generaron sin la instancia de SignalTap de la sección 9.4 a propósito: al compilar con SignalTap la herramienta agrega lógica y memoria de captura que no pertenecen al diseño, y las cifras describirían otra cosa. Las cifras corresponden, por tanto, solo al diseño.
 
-- **ALMs y registros.** El banco de 32 registros de 32 bits (`regfile_32` con `register_nb`) y los registros de datapath y control son lógica distribuida; se contrastará el conteo de ALMs con esta estimación y se separará la contribución de la ALU, de los multiplexores del bus y del decodificador de direcciones.
-- **Bloques M10K.** El sistema usa cuatro memorias (IMEM de 2 048 palabras, IMG_IN y IMG_OUT de 16 384 palabras, HIST de 256 palabras); se verificará que la herramienta las infiera como M10K y no como lógica.
-- **Frecuencia.** Se identificará el camino crítico (candidatos: ALU y comparación de `zero` hacia el PC, o el multiplexor del árbitro y el decodificador del enrutador hacia `ready`) y se contrastará la frecuencia máxima con los 50 MHz del reloj, que determinan el tiempo de 30,6 a 32,2 ms de la sección 5.4.
+### 9.1 Recursos
+
+| Recurso | Uso | Disponible | Porcentaje |
+|---|---|---|---|
+| ALMs | 1 705 | 41 910 | 4 % |
+| Registros | 2 022 | n. a. | n. a. |
+| Bits de memoria de bloque | 1 122 304 | 5 662 720 | 20 % |
+| Bloques M10K | 136 | 553 | 25 % |
+| Bloques DSP | 0 | 112 | 0 % |
+| PLL | 0 | 15 | 0 % |
+| Pines | 67 | 499 | 13 % |
+
+- **Memorias.** Los 1 122 304 bits coinciden exactamente con la suma de las cuatro memorias del sistema: IMEM (2 048 × 32 = 65 536), IMG_IN y IMG_OUT (16 384 × 32 = 524 288 cada una) e HIST (256 × 32 = 8 192). Los bits de MLAB son cero, de modo que la herramienta infirió las cuatro como M10K y no como lógica.
+- **Lógica.** Con 1 705 ALMs y 2 022 registros, el sistema ocupa el 4 % del dispositivo. El banco de registros (x0 es constante, así que son 31 registros de 32 bits) aporta 992 bits de estado, por lo que una parte importante de los registros corresponde a ese banco. No se separó la contribución individual de la ALU, de los multiplexores del bus y del decodificador de direcciones: el reporte de ajuste no la desglosa por módulo en esta corrida.
+- **Bloques sin uso.** No se emplean bloques DSP: la ALU no tiene multiplicador, porque RV32I base no incluye la extensión M. Tampoco se emplean PLL, pues todo el sistema funciona con el reloj de 50 MHz de la placa.
+
+### 9.2 Temporización
+
+| Modelo | Fmax `CLOCK_50` | Fmax `altera_reserved_tck` | Setup `CLOCK_50` | Hold `CLOCK_50` |
+|---|---|---|---|---|
+| Lento, 1100 mV, 85 C | 61,00 MHz | 68,25 MHz | +3,607 ns | +0,374 ns |
+| Lento, 1100 mV, 0 C | 61,97 MHz | 70,61 MHz | +3,862 ns | +0,388 ns |
+
+- **Holguras en el peor caso (todos los modelos):** setup +3,607 ns, hold +0,172 ns (modelo rápido), recovery +13,083 ns, removal +0,263 ns y ancho mínimo de pulso +8,429 ns. Ninguna es negativa, por lo que no hay violaciones de temporización.
+- **Margen sobre 50 MHz.** Con un periodo de 20 ns y una holgura de setup de 3,607 ns, el camino más largo del dominio `CLOCK_50` mide unos 16,4 ns, equivalente a 61,0 MHz (22 % por encima de la frecuencia de trabajo). El tiempo de la imagen completa de la sección 5.4 (30,6 a 32,2 ms) se calculó a 50 MHz y no depende de este margen.
+- **Reloj del JTAG.** Quartus crea `altera_reserved_tck` (30 MHz, 33,333 ns) y el Fmax de ese dominio es 68,25 MHz. Los cruces entre `altera_reserved_tck` y `CLOCK_50` se declararon asíncronos en el SDC y se resuelven con el puente de toggles de `vjtag_bus_bridge`; por eso no se cuentan como caminos temporizados entre relojes.
+- **Camino crítico.** El reporte de temporización entrega los resúmenes por reloj y no el detalle del camino, por lo que no se identificó el par de registros que limita la frecuencia. Los candidatos planteados desde el diseño (comparación de `zero` hacia el PC, o la ruta del árbitro y el decodificador del enrutador hacia `ready`) quedan sin confirmar; para el análisis de atributos de la entrega final se extraerá con `report_timing` en TimeQuest.
+
+Las cifras de Quartus Prime Lite 20.1 obtenidas durante el desarrollo (1 706 ALMs, Fmax de 59,44 MHz) son consistentes con las de 25.1 (1 705 ALMs, 61,00 MHz) y no se usan como resultado oficial.
+
+### 9.3 Ejecución en placa (AC 9)
+
+Se programó la DE10-Standard con el `.sof` de la compilación anterior, se aplicó reset con `KEY[0]` y se ejecutó `run_system.py` con la misma imagen de prueba `test.jpeg` (128 × 128) y `TH = 128`. La salida completa del host está en `assets/placa/salida_run_system.txt`.
+
+| Paso | Resultado |
+|---|---|
+| Verificación de CPU inactivo | correcta |
+| Carga de firmware | 38 de 38 instrucciones, verificación de muestra correcta |
+| Carga de imagen | 16 384 de 16 384 palabras en 8,0 s, verificación de muestra correcta |
+| Ejecución | `done` detectado a los 0,11 s |
+| Descarga | histograma 256 de 256 y salida 16 384 de 16 384 |
+| Validación | `PASS`: histograma e imagen de salida exactos |
+
+![Entrada, salida binarizada e histograma obtenidos en placa](assets/placa/resultado_placa.png)
+
+*Figura 9.1. Resultado de la ejecución en placa: imagen de entrada, binarización con `TH = 128` e histograma calculado por el RV32I. La línea punteada marca el umbral.*
+
+![Displays HEX con 016383 al terminar](assets/placa/prueba_final_imagen.jpg)
+
+*Figura 9.2. Placa al terminar la ejecución: HEX0 a HEX5 muestran `016383` (último índice de píxel, 128 × 128 − 1) y los 10 LEDR están encendidos.*
+
+![Displays HEX en 000000 tras el reset](assets/placa/prueba_reset.jpg)
+
+*Figura 9.3. Placa después del reset con `KEY[0]`: los seis displays vuelven a `000000`.*
+
+**Análisis.**
+- **Exactitud.** El host compara en NumPy el histograma y la imagen descargados contra el cálculo de referencia y los resultados son exactos, igual que con el servidor simulado de la sección 8.
+- **Índice en HEX.** El valor final `016383` coincide con el último índice de píxel (`16 384 − 1`) y confirma la conversión a decimal de `hex_display` en hardware real.
+- **Tiempos.** La ejecución del CPU toma de 30,6 a 32,2 ms según el modelo de la sección 5.4; el host mide 0,11 s porque sondea `STATUS` por JTAG y su resolución es de décimas de segundo, de modo que la cifra es una cota superior del tiempo de ejecución y no una medición del CPU. La carga de la imagen (8,0 s) es unas 70 veces mayor que la ejecución y la domina el USB-Blaster, no el CPU; la descarga se hace por el mismo canal. Este cociente se estima con los tiempos anteriores y no se midió por separado.
+
+### 9.4 Validación con SignalTap (AC 12)
+
+El archivo `sprint4/quartus/top_level.stp` captura a 50 MHz (`CLOCK_50`) las señales `current_state` de la FSM de control, `pc_reg`, `ir_reg`, `imem_valid`/`imem_ready`, `dmem_valid`/`dmem_ready`, `cpu_run`, `done_flag`, la salida del paso a paso (`advance`) y el pulso del detector de flancos de `KEY[1]`. Las capturas son del sistema ejecutando el firmware en la placa.
+
+Los estados se leen con la codificación de `cpu_pkg` (`0h` FETCH, `1h` DECODE, `2h` MEM_ADR, `3h` MEM_READ, `4h` MEM_WB, `5h` MEM_WRITE, `6h` EXECUTE, `7h` ALU_WB, `8h` BRANCH, `9h` JUMP, `Ah` LUI).
+
+| Captura | Qué se observa |
+|---|---|
+| ![](assets/signaltap/captura1_arranque.png) | Arranque: `cpu_run` sube y la FSM recorre `0h`, `1h`, `Ah` para `lui x5` (`000102B7`) con `PC = 0x0`, luego `00020337` con `PC = 0x4` y `000303B7` con `PC = 0x8`. `imem_valid` se mantiene en alto hasta que `imem_ready` sube y la instrucción siguiente entra a `ir_reg` después de eso. |
+| ![](assets/signaltap/captura1_lw.png) | Acceso a datos: para `lw x9, 0x10(x8)` (`01042483`, `PC = 0x14`) la FSM pasa por `2h`, `3h`, `4h` y `dmem_valid` y `dmem_ready` se activan en el estado de lectura. |
+| ![](assets/signaltap/captura2_done.png) | Fin de ejecución: la FSM pasa por `6h`, `7h`, `0h`, `1h`, `2h` y `5h`; en `5h` (`sw x16, 4(x8)`, `ir_reg = 01042223`, la escritura de `STATUS.done`) sube `done_flag`, `pc_reg` pasa de `0x90` a `0x94` y `cpu_run` baja un ciclo después. |
+| ![](assets/signaltap/captura3_paso_a_paso.png) | Con `SW[0] = 1` (paso a paso). Secuencia inicial `0h`, `1h`, `Ah` repetida para `000102B7`, `00020337`, `000303B7`, `00050437` y `000408B7`, con `PC` de `0x0` a `0x14` en pasos de 4. |
+| ![](assets/signaltap/captura3b_pulso.png) | Con `SW[0] = 1`. Una pulsación de `KEY[1]`: `pulse_out` y `advance` se activan durante exactamente un ciclo y, en ese ciclo, la FSM pasa de `7h` a `0h` y `pc_reg` de `0x28` a `0x2C`. |
+| ![](assets/signaltap/captura3_10_pulsaciones.png) | Con `SW[0] = 1`. Prueba de diez pulsaciones: ventana con una instrucción de salto (`ir_reg = FF05CAE3`, estado `8h` BRANCH) entre `addi` (`00458593`) y `add` (`00B386B3`); `pc_reg` pasa de `0x30` a `0x34` y luego retrocede a `0x28`, como corresponde a un salto hacia atrás tomado. |
+
+**Análisis.**
+- **Handshake.** En las capturas de arranque y de acceso a datos el estado de FETCH y de memoria se sostiene hasta que `imem_ready` o `dmem_ready` suben, que es el comportamiento de congelamiento del protocolo de bus.
+- **Fin de ejecución.** `done_flag` sube cuando el firmware escribe `STATUS` y `cpu_run` baja un ciclo después: el CPU se detiene por `done`, como exige el enunciado.
+- **Paso a paso (AC 4).** Un pulso de `KEY[1]` genera un único ciclo de `advance` y la FSM avanza una sola transición en ese ciclo.
+- **Disparo y pulso.** Las capturas de paso a paso se dispararon con `cpu_run` y las transiciones de `pc_reg`; en ese momento `pulse_out` ya había bajado, por lo que el pulso de `KEY[1]` solo se aprecia en la captura de una pulsación (`captura3b_pulso`).
+- **Alcance.** Las capturas cubren ventanas cortas del arranque, del acceso a datos, del fin, de un salto y del paso a paso, no toda la ejecución de unos 1,5 millones de ciclos.
 
 ---
 
@@ -444,7 +524,10 @@ Los reportes de `sprint4/output_files/` provienen de la síntesis de un `top_lev
 | `stall_inject` es solo de simulación, afecta `FETCH` y `DATA` y no retiene `valid` hacia el esclavo | En producción, `stall_inject = 1'b0`; ampliar el modelo para cubrir la pérdida de una escritura (sección 5.3) |
 | El CI no vuelve a correr Questa: solo audita el resumen local mediante el hash de las fuentes | Volver a correr `tests/sv` y `parse_logs.py` cada vez que cambie el RTL, el testbench o el firmware |
 | Varios commits del 15 de noviembre comparten la misma marca de tiempo: el trabajo se desarrolló en local y, para facilitar la revisión, se dividió en commits temáticos que se publicaron en un solo push. La suite oficial del docente entró en uno de ellos (`03df0f9`); antes existían pruebas unitarias por módulo | En el Avance 3, cada bloque nuevo se integra con sus pruebas en el mismo pull request |
-| Las formas de onda cubren una ejecución representativa y no todas las pruebas | Ampliar con las ondas de la prueba de reinicio y de la ejecución en placa (SignalTap) |
+| Las formas de onda cubren una ejecución representativa y no todas las pruebas | Ampliar con las ondas de la prueba de reinicio; la ejecución en placa ya se capturó con SignalTap (sección 9.4) |
+| Los reportes de síntesis de `output_files/` excluyen la instancia de SignalTap, por lo que no incluyen su costo en recursos | Si se desea, recompilar con el `.stp` y cuantificar la diferencia de ALMs, M10K y Fmax |
+| No se identificó el camino crítico de `CLOCK_50` (los reportes solo traen resúmenes por reloj) | Extraerlo con `report_timing` en la entrega final |
+| La medición en placa fue una sola corrida con una imagen y `TH = 128`; el tiempo de ejecución del CPU no se midió por separado (el host sondea con resolución de décimas de segundo) | Medir el tiempo de ejecución con un contador o con SignalTap entre `cpu_run` y `done_flag` |
 | Si el host aborta por `--max-wait`, no distingue píxeles no procesados de píxeles negros (la RAM de salida conserva ceros) | Que el firmware publique el progreso de la etapa C en HEX (`0x40004`, legible por el host) y que el host rellene con blanco lo no procesado. No se modificó el firmware en este avance |
 
 ---
@@ -487,4 +570,7 @@ Artefactos generados (no versionados): `tests/rv32i_prof/results/dashboard_cpu.h
 - El sistema integrado ejecuta el firmware y produce histograma y binarización exactos, con y sin stalls en ambos buses, y vuelve a ejecutar desde `PC = 0` con cada `start`.
 - El modelo de ciclos del firmware coincide exactamente con la simulación para `N = 16`, `32` y `64`. La extrapolación a la imagen completa da entre 1,53 y 1,61 millones de ciclos (30,6 a 32,2 ms a 50 MHz), valores que corrigen la estimación previa de 3,2 millones de ciclos.
 - Las pruebas detectan los 11 defectos inyectados. La validación por mutación expuso dos guardas redundantes del datapath y una limitación del modelo de stall, documentadas en la sección 5.3.
-- Las 77 pruebas de Cocotb, las 17 de Questa y el lint se ejecutan con comandos reproducibles; el análisis de síntesis, temporización y recursos queda para el Avance 3.
+- Las 77 pruebas de Cocotb, las 17 de Questa y el lint se ejecutan con comandos reproducibles.
+- El sistema sintetizado en Quartus Prime Lite 25.1 usa 1 705 ALMs (4 %), 136 bloques M10K (1 122 304 bits, 20 %) y ningún DSP ni PLL, y cumple temporización a 50 MHz con holgura de setup de +3,607 ns y Fmax de 61,0 MHz en el peor modelo.
+- En la DE10-Standard, `run_system.py` cargó el firmware y la imagen por vJTAG, el CPU llegó a `done` y el histograma y la imagen binarizada descargados coinciden exactamente con la referencia; los displays muestran `016383` al terminar y `000000` tras el reset.
+- Las capturas de SignalTap confirman el arranque, un acceso a datos, el fin por `done` y el avance de un ciclo por pulsación de `KEY[1]`. El análisis de atributos (DI y HI) y el camino crítico quedan para la entrega final.

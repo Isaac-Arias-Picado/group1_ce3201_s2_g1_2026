@@ -391,7 +391,7 @@ El reset del CPU proviene de un registro (`cpu_rst_q`), no de lógica combinacio
 | Histograma | 256 | 8 | 1 |
 | **Total** | | | **≈137 de 557** |
 
-Las cuatro son instancias del mismo módulo `ram_m10k`. El conteo real se confirmará en el `.fit.rpt` de la síntesis del sistema integrado (Avance 3, `evidencia_atributos.md`).
+Las cuatro son instancias del mismo módulo `ram_m10k`. El conteo real de la síntesis del sistema integrado (Quartus Prime Lite 25.1, `.fit.rpt`) es de 136 de 553 bloques M10K y 1 122 304 bits, que coincide con la suma de las cuatro memorias (`results.md`, sección 9.1).
 
 ---
 

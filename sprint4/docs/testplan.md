@@ -347,7 +347,7 @@ Los registros de configuración se releen antes de START, para detectar una escr
 | Nivel | Herramienta | Valida | No valida |
 |---|---|---|---|
 | Local (Avance 2) | `mock_jtag_server.py` | Protocolo TCP, carga y verificación, permisos (mismas reglas que el router), polling, descarga, validación y gráficas | El firmware real ni el hardware: el mock usa un modelo en Python del algoritmo |
-| Tarjeta (Avance 3) | `jtag_server.tcl` + DE10-Standard | Sistema completo, tiempos reales de vJTAG y del CPU | — |
+| Tarjeta (Avance 3) | `jtag_server.tcl` + DE10-Standard | Sistema completo con el firmware real y tiempos reales de vJTAG | El tiempo de ejecución del CPU por separado: el host lo sondea con resolución de décimas de segundo (`results.md`, sección 9.3) |
 
 El mock reproduce el mapa MMIO y los permisos de `mmio_router` (escrituras no permitidas: WI, con aviso en consola; no mapeadas: RAZ) y el estado del puente. Al recibir START simula el tiempo de ejecución (`--run-time`) antes de marcar `done`, para ejercitar el polling. El firmware real se verifica aparte con la prueba E2E (sección 4).
 
@@ -371,15 +371,15 @@ La validación compara contra un modelo de referencia en NumPy:
 | AC 1 | 28 instrucciones RV32I | `rv32i_prof/` (29/29) |
 | AC 2 | `lui` para direcciones base | `rv32i_cpu` + E2E (el firmware usa `li 0x10000`, etc.) |
 | AC 3 | Arquitectura Harvard multiciclo | `bus_arbiter` + E2E (2 buses físicos) |
-| AC 4 | Modo step-by-step | (Avance 3, SW[0]) |
+| AC 4 | Modo step-by-step | `step_clock` (9 tests) y SignalTap en placa (`results.md`, sección 9.4) |
 | AC 5 | IMEM RO para CPU | `mmio_router` (escritura WI y lectura por datos RAZ; fetch permitido) |
 | AC 6 | Partición de memoria | `mmio_router` (7 regiones) |
 | AC 7 | CTRL/STATUS/THRESHOLD: start reinicia el PC, limpia done, se ignora con busy=1 | E2E (`test_e2e_restart`) |
 | AC 8 | Firmware de 3 etapas + HEX | `firmware.s` + E2E |
-| AC 9 | Script Python (host) | `run_system.py` + `mock_jtag_server.py` (casos H1–H4); en placa en el Avance 3 |
+| AC 9 | Script Python (host) | `run_system.py` + `mock_jtag_server.py` (casos H1–H4); en placa, `run_system.py` con `PASS` (`results.md`, sección 9.3) |
 | AC 10 | Plan de pruebas unitarias + sistema; escenarios Questa vs Cocotb | este documento (secciones 3 a 5.3) |
 | AC 11 | E2E: imagen reducida + no pérdida + exactitud | E2E cocotb (4 tests) + `tb_system_top` (Questa) |
-| AC 12 | SignalTap | (Avance 3) |
+| AC 12 | SignalTap | `sprint4/quartus/top_level.stp` y capturas en placa (`results.md`, sección 9.4) |
 | AC 13 | Atributos DI/HI | (Avance 3, `evidencia_atributos.md`) |
 
 ---

@@ -144,4 +144,4 @@ Decisiones: Reutilizar (sin cambios), Adaptar (cambios de parámetros o interfaz
 | Parser de logs | `sprint*/tests/sv/parse_logs.py` | Reutilizar | Usar la versión de sprint3, la más reciente. |
 | Scripts de host | `sprint3/scripts/jtag_fpga.py`, `jtag_server.tcl`, `consola.py`, `run_image.py` | Adaptar | Base para F-09. Cambiar protocolo a imagen de 16384 palabras y lectura de histograma. |
 | Plantilla SDC | `sprint*/quartus/*.sdc` | Adaptar | `create_clock` a 50 MHz y `set_max_delay` si aplica. |
-| **Reportes de Quartus** | `sprint4/output_files/` | **Reemplazar** | **Los reportes actuales provienen de la síntesis de un `top_level.sv` sin lógica: solo demuestran que el proyecto de Quartus compila, no validan nada del diseño. Se regenerarán con el sistema integrado en el Avance 3.** |
+| **Reportes de Quartus** | `sprint4/output_files/` | **Reemplazar** | **Los reportes actuales provienen de la síntesis de un `top_level.sv` sin lógica: solo demuestran que el proyecto de Quartus compila, no validan nada del diseño. Se regeneraron con el sistema integrado en el Avance 3 (Quartus Prime 25.1).** |
