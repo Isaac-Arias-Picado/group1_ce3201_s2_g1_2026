@@ -391,7 +391,7 @@ El reset del CPU proviene de un registro (`cpu_rst_q`), no de lógica combinacio
 | Histograma | 256 | 8 | 1 |
 | **Total** | | | **≈137 de 557** |
 
-Las cuatro son instancias del mismo módulo `ram_m10k`. El conteo real se confirmará en el `.fit.rpt` de la síntesis del sistema integrado (Avance 3, `evidencia_atributos.md`).
+Las cuatro son instancias del mismo módulo `ram_m10k`. El conteo real de la síntesis del sistema integrado (Quartus Prime Lite 25.1, `.fit.rpt`) es de 136 de 553 bloques M10K y 1 122 304 bits, que coincide con la suma de las cuatro memorias (`results.md`, sección 9.1).
 
 ---
 
@@ -521,7 +521,7 @@ top_level.sv                  (Avance 3: pines DE10-Standard)
 ├── vjtag_bus_bridge.sv       (reutilizado Sprint 3)
 ├── sync_double_flop.sv, edge_detector.sv   (Sprint 2, modo paso a paso)
 ├── ALTCLKCTRL                (habilitación de sys_clk)
-├── decodificador HEX         (bcd2seven, Sprint 3)
+├── hex_display.sv            (Avance 3, índice en decimal en HEX0 a HEX5)
 └── system_top.sv
     ├── rv32i_cpu.sv
     │   ├── control_unit.sv   (cpu_pkg.sv, alu_types_pkg.sv)
@@ -583,9 +583,11 @@ Se reutiliza el selector de modo del Sprint 2 (`sync_double_flop`, `edge_detecto
 
 ## 12. Índice en los displays HEX (AC 8)
 
-En la etapa B, el firmware escribe en HEX (0x40004) el desplazamiento en bytes del píxel que está leyendo: `0x0000` a `0xFFFC` para 16384 píxeles. `top_level` muestra los 24 bits bajos del registro como 6 dígitos hexadecimales.
+En la etapa B, el firmware escribe en HEX (0x40004) el desplazamiento en bytes del píxel que está leyendo: `0x0000` a `0xFFFC` para 16384 píxeles. `top_level` conecta el registro a `hex_display`, que muestra el índice de lectura del píxel en decimal, de `000000` a `016383`, en HEX5 (más significativo) a HEX0.
 
-**Justificación:** el desplazamiento en bytes ya está en un registro (x11) porque es lo que se suma a la base para el `lw`. Escribirlo directamente cuesta un solo `sw` por píxel. Mostrar el índice de píxel exigiría un `srli` extra por iteración (16384 instrucciones adicionales). En hexadecimal, el índice de píxel es el valor mostrado dividido entre 4.
+**Justificación:** el desplazamiento en bytes ya está en un registro (x11) porque es lo que se suma a la base para el `lw`. Escribirlo directamente cuesta un solo `sw` por píxel. Calcular el índice de píxel en el firmware exigiría un `srli` extra por iteración (16384 instrucciones adicionales), así que la conversión se hace en hardware.
+
+**`hex_display`:** toma el valor del registro HEX, descarta los dos bits bajos (división entre 4, que convierte el desplazamiento en bytes en índice de palabra) y usa los 18 bits siguientes, de modo que el mayor valor mostrable es 262143, que cabe en los seis dígitos. Convierte ese índice de binario a BCD con el método de desplazamiento y suma de 3, y decodifica cada dígito a siete segmentos (activo bajo). Es lógica combinacional, sin reloj. Los bits superiores del registro se ignoran. El decodificador `bcd2seven` del Sprint 3 no se reutiliza porque solo convierte un dígito BCD a siete segmentos y no realiza la conversión de binario a BCD.
 
 ---
 
@@ -593,15 +595,17 @@ En la etapa B, el firmware escribe en HEX (0x40004) el desplazamiento en bytes d
 
 | Nivel | Herramienta | Cobertura | Evidencia |
 |-------|-------------|-----------|-----------|
-| ALU aislada | Cocotb + Icarus | 10 operaciones + flags | `sprint4/tests/cocotb/alu/` |
-| Control Unit aislada | Cocotb + Icarus | 5 tests (stall, R-Type, lw, sw) | `sprint4/tests/cocotb/control_unit/` |
-| Integración CPU | Cocotb + Icarus | 2 tests (smoke + stall) | `sprint4/tests/cocotb/rv32i_cpu/` |
+| ALU aislada | Cocotb + Verilator | 10 operaciones + flags | `sprint4/tests/cocotb/alu/` |
+| Control Unit aislada | Cocotb + Verilator | 5 tests (stall, R-Type, lw, sw) | `sprint4/tests/cocotb/control_unit/` |
+| Integración CPU | Cocotb + Verilator | 2 tests (smoke + stall) | `sprint4/tests/cocotb/rv32i_cpu/` |
 | 28 instrucciones (testbench del docente) | Cocotb + Verilator, DUT = nuestro `rv32i_cpu` | 29/29 | `sprint4/tests/rv32i_prof/` vía `make rv32i_prof` |
 | `mmio_router` | Cocotb + Verilator | Decodificación, permisos, RAZ/WI, stall (3 tests) | `sprint4/tests/cocotb/mmio_router/` |
 | `bus_arbiter` | Cocotb + Verilator | Prioridad, lock bajo stall, fetch sin escritura (9 tests) | `sprint4/tests/cocotb/bus_arbiter/` |
 | `ram_m10k` | Cocotb + Verilator | Latencia, INIT_FILE, WI sin valid (6 tests) | `sprint4/tests/cocotb/ram_m10k/` |
-| Sistema E2E (AC 11) | Cocotb + Verilator | Firmware completo, stalls en ambos buses, reinicio con start (3 tests) | `sprint4/tests/cocotb/e2e/` |
+| Sistema E2E (AC 11) | Cocotb + Verilator | Firmware completo, stalls en ambos buses, reinicio con start y modelo de ciclos por instrucción y etapa (4 tests) | `sprint4/tests/cocotb/e2e/` |
 | Sistema con colisiones host/CPU | Questa (ModelSim 2020.1) | Firmware con el host consultando STATUS durante la ejecución, protección de IMEM e IMG_OUT, stalls, reinicio | `sprint4/tests/sv/tb_system_top.sv` |
+| Validación por mutación | Python + Cocotb | 11 defectos inyectados en el RTL, todos detectados | `sprint4/tests/mutation/mutate_check.py` |
+| Formas de onda | Questa + `.do` | Traza del testbench del docente y del sistema, con colores y cursores | `sprint4/tests/sv/wave_rv32i_cpu.do`, `wave_system_top.do` |
 | Lint | Verilator `--lint-only -Wall` | Todo el RTL del sistema, sin advertencias | `make -C sprint4/tests/cocotb lint` |
 
 Resultados detallados en `sprint4/docs/results.md`.

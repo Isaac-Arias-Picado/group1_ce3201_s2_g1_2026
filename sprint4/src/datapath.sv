@@ -1,6 +1,5 @@
 module datapath
-    import cpu_pkg::*;
-    import alu_types_pkg::*;
+    import cpu_pkg::*, alu_types_pkg::*;
 (
     input  logic        clk,
     input  logic        rst_n,
@@ -25,7 +24,7 @@ module datapath
 );
 
     logic [31:0] pc_reg, pc_next, pc_plus4;
-    assign pc_plus4 = pc_reg + 32'd4;
+    assign pc_plus4 = pc_reg + PC_INCREMENT;
 
     logic [31:0] ir_reg;
     always_ff @(posedge clk or negedge rst_n) begin
@@ -49,7 +48,7 @@ module datapath
                 imm_out = {{19{ir_reg[31]}}, ir_reg[31], ir_reg[7],
                            ir_reg[30:25], ir_reg[11:8], 1'b0};
             OPC_LUI:
-                imm_out = {ir_reg[31:12], 12'b0};
+                imm_out = {ir_reg[31:IMM_U_SHIFT], {IMM_U_SHIFT{1'b0}}};
             OPC_JAL:
                 imm_out = {{11{ir_reg[31]}}, ir_reg[31], ir_reg[19:12],
                            ir_reg[20], ir_reg[30:21], 1'b0};
@@ -82,7 +81,7 @@ module datapath
         unique case (ctrl.alu_src_b)
             ALU_B_RS2:  alu_src_b = rs2_data;
             ALU_B_IMM:  alu_src_b = imm_out;
-            ALU_B_FOUR: alu_src_b = 32'd4;
+            ALU_B_FOUR: alu_src_b = PC_INCREMENT;
             default:    alu_src_b = rs2_data;
         endcase
     end
@@ -118,7 +117,7 @@ module datapath
             unique case (ctrl.pc_src)
                 PC_SRC_PLUS4: pc_next = pc_plus4;
                 PC_SRC_JAL:   pc_next = pc_reg + imm_out;
-                PC_SRC_JALR:  pc_next = (rs1_data + imm_out) & 32'hFFFF_FFFE;
+                PC_SRC_JALR:  pc_next = (rs1_data + imm_out) & JALR_ALIGN_MASK;
                 default:      pc_next = pc_plus4;
             endcase
         end

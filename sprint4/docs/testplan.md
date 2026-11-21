@@ -35,7 +35,7 @@ Este plan cubre la verificación del **Avance 2**:
 
 ```
 ┌─────────────────────┐
-│ E2E (cocotb)        │  <- AC 11: 3 tests
+│ E2E (cocotb)        │  <- AC 11: 4 tests
 │ sistema completo    │
 └─────────────────────┘
 ┌─────────────────────────┐
@@ -57,10 +57,9 @@ Este plan cubre la verificación del **Avance 2**:
 |---|---|
 | **Verilator 5.051 (rev `490bd38`)** | Lint `-Wall` y simulación RTL (backend cocotb) |
 | **cocotb 2.0.1** | Framework de testbench en Python |
-| **Icarus Verilog 12.0** | Simulador de las suites `alu`, `control_unit` y `rv32i_cpu` |
 | **numpy 2.5.4** | Ground truth para comparación matemática (histograma, binarización) |
 | **pytest 9.1.1 + pytest-html 4.2.0** | Dashboard de cobertura del testbench del docente |
-| **ModelSim-Intel FPGA Starter 2020.1** | Testbench de sistema en `tests/sv/` (colisiones host/CPU, formas de onda) |
+| **ModelSim-Intel FPGA Starter 2020.1** | Testbench de sistema en `tests/sv/` (colisiones host/CPU, formas de onda) y visualización de trazas VCD convertidas con `vcd2wlf` |
 | **riscv64-unknown-elf-gcc** | Toolchain del firmware |
 
 Las versiones del contenedor están fijadas en el `Dockerfile` y listadas en el `README.md`.
@@ -71,6 +70,8 @@ Las versiones del contenedor están fijadas en el `Dockerfile` y listadas en el 
 2. **Verificación funcional**: cada test compara contra el comportamiento esperado calculado independientemente (nunca contra el output del DUT).
 3. **Ground truth externo**: para el E2E, `numpy.bincount` y comparación con numpy generan el resultado esperado. No se usa el RTL para auto-verificarse.
 4. **Reproducibilidad**: semilla fija (`SEED=42`) en `img_gen.py`, con lo que se obtiene la misma imagen de prueba en cada corrida.
+5. **Validación de las propias pruebas**: un resultado aprobado no basta. Las suites se contrastan con formas de onda (secciones 5 y 5.1) y con inyección de defectos en el RTL (sección 5.3), y el modelo de ciclos del firmware se compara con la simulación (sección 4.3.2).
+6. **Constantes con nombre**: las direcciones MMIO, anchos y tiempos de las pruebas se definen como constantes (`bus_pkg`, `cpu_pkg` y el inicio de `test_e2e.py`), no como literales en el cuerpo de las pruebas.
 
 ---
 
@@ -86,6 +87,7 @@ Cada módulo del RTL del Sprint 4 (más los reutilizados de Sprint 1/2/3) tiene 
 | MMIO Router | `tests/cocotb/mmio_router/` | `test_mmio_router.py` | Decodificación de las 7 regiones, permisos RO/RW por manager, WI/RAZ (incluye IMEM leída por el bus de datos y los huecos 0x50008 / 0x50014) |
 | RAM M10K | `tests/cocotb/ram_m10k/` | `test_ram_m10k.py` | Read/write protocol, latencia ready/valid, `$readmemh` |
 | RV32I CPU | `tests/cocotb/rv32i_cpu/` | `test_rv32i_cpu.py` | Smoke del CPU propio (`addi` + `sw`) y stall en el bus de instrucciones |
+| Displays HEX | `tests/cocotb/hex_display/` | `test_hex_display.py` | 5 pruebas: valor 0, patrón de cada dígito 0-9 (y que sean distintos), los 16384 índices de la imagen (desplazamiento en bytes mostrado como índice decimal), bits bajos del desplazamiento ignorados y límite de 18 bits de índice con bits superiores ignorados |
 
 **Ejecución:**
 
@@ -107,7 +109,7 @@ make rv32i_prof          # solo testbench docente
 ```
 tests/cocotb/e2e/
 ├── tb_top.sv          # Wrapper: instancia system_top + accessors de memoria
-├── test_e2e.py        # 3 tests cocotb (basic, stalls, restart)
+├── test_e2e.py        # 4 tests cocotb (basic, stalls, restart, cycle_model)
 ├── img_gen.py         # Genera img_reduced.hex + img_expected.json
 ├── img_reduced.hex    # 64 palabras (1 píxel/palabra), generado por make
 ├── img_expected.json  # Ground truth (histograma + binarización), generado por make
@@ -150,7 +152,7 @@ tests/cocotb/e2e/
 - No hay pérdida ni repetición de instrucciones: de lo contrario el histograma y la binarización no serían exactos
 - Histograma y binarización exactos (mismos valores que el Test 1)
 - El firmware llega a done a pesar de los stalls
-- Overhead de ciclos esperado: con 2 stalls de cada 7 ciclos, ~16 % más que sin stalls (ver `results.md`, sección 3.2)
+- Overhead de ciclos esperado: con 2 stalls de cada 7 ciclos, ~16 % más que sin stalls (ver `results.md`, sección 5.1)
 
 **Criterio de PASS:** 0 discrepancias matemáticas + `done_flag=1` + `cycles < 400 000`.
 
@@ -169,6 +171,24 @@ tests/cocotb/e2e/
 - `start` con `busy=1` se ignora: si reiniciara el CPU, la segunda ejecución tardaría claramente más que la primera.
 
 **Criterio de PASS:** resultados exactos con el nuevo umbral y duración de la segunda ejecución menor a la primera + 100 ciclos.
+
+### 4.3.2 Test 4: `test_e2e_cycle_model` (modelo de ciclos del firmware)
+
+**Objetivo:** contrastar la ecuación de costo del firmware (`results.md`, sección 3.3) con la simulación, de modo que la estimación de duración de la imagen completa no dependa de una extrapolación sin validar.
+
+**Escenario:**
+1. Para `N` = 16, 32 y 64 píxeles se configura `IMG_SIZE`, se da `start` y se espera `done`.
+2. Una corrutina registra en cada ciclo la entrada de `fetch` del CPU, el estado de la FSM, el PC, el IR y la dirección de datos.
+3. La traza se divide en instrucciones (cada entrada a `FETCH` abre una) y cada una se clasifica por opcode y, en los `lw`, por región (RAM o registros de control).
+4. Se calcula el costo de cada instrucción y el acumulado por etapa (prólogo, A, B, C y cierre, identificadas por el PC).
+
+**Verifica:**
+- Cada instrucción cuesta exactamente lo que indica la tabla de CPI por clase: ALU 5, `lui` 4, salto 4, `jal` 4, `lw` a RAM 7, `lw` a registros de control 6, `sw` 5.
+- Los ciclos acumulados por etapa coinciden con `T_prólogo`, `T_A`, `T_B`, `T_C` y `T_cierre` calculados con el número de píxeles y con el conteo de los que superan el umbral.
+
+**Criterio de PASS:** igualdad exacta entre el modelo y la medición en las tres ejecuciones. La prueba registra además la duración prevista para 16 384 píxeles.
+
+**Dependencia del firmware:** la ubicación de las etapas se define con índices de instrucción (`FW_STAGE_*_IDX`); si cambia `firmware.s`, la prueba falla hasta que se actualicen esos índices y el modelo.
 
 ### 4.4 Criterios de falla comunes
 
@@ -195,7 +215,18 @@ make -C sprint4/tests/cocotb rv32i_prof
 
 **Criterio de PASS:** 29/29 tests y 29/29 bins de cobertura en `results/dashboard_cpu.html`.
 
-**Estado actual:** 29/29 PASS (ver `results.md`, sección 2).
+**Estado actual:** 29/29 PASS (ver `results.md`, sección 4).
+
+**Revisión por formas de onda.** Además de los mensajes de PASS, la suite se valida contra la traza de la FSM y los buses. La traza se genera sin modificar el testbench del docente:
+
+```bash
+make -C sprint4/tests/cocotb rv32i_prof VERILATOR_TRACE=1      # genera tests/rv32i_prof/dump.vcd
+cd sprint4/tests/sv
+vcd2wlf ../rv32i_prof/dump.vcd rv32i_prof.wlf
+vsim -view rv32i_prof.wlf -do wave_rv32i_cpu.do
+```
+
+`wave_rv32i_cpu.do` agrupa y colorea las señales (reloj y reset, FSM e instrucción, bus de instrucciones, bus de datos y ALU), muestra los estados de la FSM y los opcodes por nombre y coloca cursores en el fin del reset y en el fin de la primera instrucción. Los criterios que se revisan en la onda son: secuencia de estados por clase de instrucción, PC constante mientras `ready = 0`, `dmem_valid` sostenido hasta `dmem_ready` e `illegal_instruction` solo en la prueba de decodificación ilegal.
 
 ---
 
@@ -220,14 +251,38 @@ La imagen (256 píxeles) la carga el host por el bus, igual que lo hará el scri
 cd sprint4\tests\sv
 vsim -c -do run_questa.do -l transcript.log       # simulación (equivale a make simulate_questa)
 python parse_logs.py transcript.log               # genera questa_test_summary.log
-vsim -view system_top.wlf -do wave_system_top.do  # formas de onda para capturas
+vsim -view system_top.wlf -do wave_system_top.do  # formas de onda para capturas (equivale a make view_system_top)
 ```
+
+`wave_system_top.do` colorea las señales por grupo (reloj y control, CPU, bus de instrucciones, bus de datos, árbitro y host) y coloca cursores en el fin del reset, en el `start` y el `done` de cada una de las dos ejecuciones. Con ellos se localizan las capturas de `results.md` (sección 5.2).
 
 `parse_logs.py` escribe `questa_test_summary.log` con la versión del simulador, el commit y un hash (`SOURCES_SHA256`) de RTL, testbench y firmware. El gatekeeper recalcula el hash: si alguna fuente cambió sin volver a correr Questa, el PR falla.
 
 ## 5.2 Lint
 
 `make -C sprint4/tests/cocotb lint` corre `verilator --lint-only -Wall` sobre todo el RTL del sistema. Es el primer target de `make all`, así que cualquier advertencia detiene la regresión local y el CI.
+
+## 5.3 Validación por mutación
+
+**Objetivo:** comprobar que las pruebas fallan cuando el diseño tiene un defecto. `tests/mutation/mutate_check.py` copia el proyecto a un directorio temporal, aplica una mutación puntual al RTL, ejecuta la suite que debe detectarla y exige que alguna prueba falle. Una mutación que sobrevive indica una prueba que no verifica lo que declara.
+
+```bash
+make -C sprint4/tests/cocotb mutation     # no forma parte de make all
+```
+
+| Id | Defecto | Suite que debe detectarlo |
+|---|---|---|
+| M01, M02 | `beq` y `bge` con la condición invertida | `rv32i_prof` |
+| M03 | la FSM sale de `FETCH` sin esperar `imem_ready` | `e2e` |
+| M05 | el árbitro no mantiene el lock | `bus_arbiter` |
+| M06 | el CPU accede a IMEM por el bus de datos | `mmio_router` |
+| M07 | el CPU escribe `THRESHOLD` | `mmio_router` |
+| M08 | `start` no reinicia el PC | `e2e` |
+| M09 | `start` aceptado con `busy = 1` | `e2e` |
+| M10, M11 | `slt` sin signo, `sra` sin conservar el signo | `alu` |
+| M12 | el PC avanza con una escritura pendiente | `e2e` |
+
+**Criterio de PASS:** todas las mutaciones detectadas (11 de 11) y las suites sin mutar aprobadas antes de empezar. Las mutaciones equivalentes (quitar `imem_ready` del IR o `dmem_ready` del latch de lectura) se descartan porque la FSM mantiene la señal de escritura hasta `ready`. La limitación del modelo de stall (una escritura perdida en `MEM_WRITE` no se detecta, porque la RAM recibe `valid` aunque el maestro vea `ready = 0`) está documentada en `results.md`, sección 5.3.
 
 ---
 
@@ -292,7 +347,7 @@ Los registros de configuración se releen antes de START, para detectar una escr
 | Nivel | Herramienta | Valida | No valida |
 |---|---|---|---|
 | Local (Avance 2) | `mock_jtag_server.py` | Protocolo TCP, carga y verificación, permisos (mismas reglas que el router), polling, descarga, validación y gráficas | El firmware real ni el hardware: el mock usa un modelo en Python del algoritmo |
-| Tarjeta (Avance 3) | `jtag_server.tcl` + DE10-Standard | Sistema completo, tiempos reales de vJTAG y del CPU | — |
+| Tarjeta (Avance 3) | `jtag_server.tcl` + DE10-Standard | Sistema completo con el firmware real y tiempos reales de vJTAG | El tiempo de ejecución del CPU por separado: el host lo sondea con resolución de décimas de segundo (`results.md`, sección 9.3) |
 
 El mock reproduce el mapa MMIO y los permisos de `mmio_router` (escrituras no permitidas: WI, con aviso en consola; no mapeadas: RAZ) y el estado del puente. Al recibir START simula el tiempo de ejecución (`--run-time`) antes de marcar `done`, para ejercitar el polling. El firmware real se verifica aparte con la prueba E2E (sección 4).
 
@@ -316,15 +371,15 @@ La validación compara contra un modelo de referencia en NumPy:
 | AC 1 | 28 instrucciones RV32I | `rv32i_prof/` (29/29) |
 | AC 2 | `lui` para direcciones base | `rv32i_cpu` + E2E (el firmware usa `li 0x10000`, etc.) |
 | AC 3 | Arquitectura Harvard multiciclo | `bus_arbiter` + E2E (2 buses físicos) |
-| AC 4 | Modo step-by-step | (Avance 3, SW[0]) |
+| AC 4 | Modo step-by-step | `step_clock` (9 tests) y SignalTap en placa (`results.md`, sección 9.4) |
 | AC 5 | IMEM RO para CPU | `mmio_router` (escritura WI y lectura por datos RAZ; fetch permitido) |
 | AC 6 | Partición de memoria | `mmio_router` (7 regiones) |
 | AC 7 | CTRL/STATUS/THRESHOLD: start reinicia el PC, limpia done, se ignora con busy=1 | E2E (`test_e2e_restart`) |
 | AC 8 | Firmware de 3 etapas + HEX | `firmware.s` + E2E |
-| AC 9 | Script Python (host) | `run_system.py` + `mock_jtag_server.py` (casos H1–H4); en placa en el Avance 3 |
-| AC 10 | Plan de pruebas unitarias + sistema; escenarios Questa vs Cocotb | este documento (secciones 3 a 5.1) |
-| AC 11 | E2E: imagen reducida + no pérdida + exactitud | E2E cocotb (3 tests) + `tb_system_top` (Questa) |
-| AC 12 | SignalTap | (Avance 3) |
+| AC 9 | Script Python (host) | `run_system.py` + `mock_jtag_server.py` (casos H1–H4); en placa, `run_system.py` con `PASS` (`results.md`, sección 9.3) |
+| AC 10 | Plan de pruebas unitarias + sistema; escenarios Questa vs Cocotb | este documento (secciones 3 a 5.3) |
+| AC 11 | E2E: imagen reducida + no pérdida + exactitud | E2E cocotb (4 tests) + `tb_system_top` (Questa) |
+| AC 12 | SignalTap | `sprint4/quartus/top_level.stp` y capturas en placa (`results.md`, sección 9.4) |
 | AC 13 | Atributos DI/HI | (Avance 3, `evidencia_atributos.md`) |
 
 ---
@@ -341,6 +396,9 @@ La validación compara contra un modelo de referencia en NumPy:
 | IMG_SIZE sin configurar | Alto | Escritura y relectura obligatoria antes de START |
 | Pérdida de comandos en el puente vJTAG a alta velocidad | Medio | Lectura del estado del puente (`overrun`) tras la carga; parámetro `--delay` |
 | Mock diverge del hardware | Medio | El mock replica los permisos del router; la validación final es en placa (Avance 3) |
+| El stall inyectado no cubre la pérdida de una escritura (la RAM recibe `valid` aunque `ready = 0`) | Bajo | Documentado en `results.md`, sección 5.3; ampliar el modelo para que `stall_inject` retenga `valid` hacia el esclavo |
+| Cambio en `firmware.s` invalida el modelo de ciclos | Bajo | `test_e2e_cycle_model` falla hasta actualizar los índices `FW_STAGE_*_IDX` y la ecuación |
+
 ---
 
 ## 9. Comandos de Referencia
@@ -364,6 +422,12 @@ make
 # Testbench docente 29/29 sobre nuestro CPU
 cd sprint4/tests
 make rv32i_prof
+
+# Traza del testbench docente (tests/rv32i_prof/dump.vcd)
+make -C sprint4/tests/cocotb rv32i_prof VERILATOR_TRACE=1
+
+# Validación por mutación (opcional)
+make -C sprint4/tests/cocotb mutation
 ```
 
 ---

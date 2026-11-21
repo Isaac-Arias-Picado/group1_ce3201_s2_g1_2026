@@ -119,7 +119,7 @@ Decisiones: Reutilizar (sin cambios), Adaptar (cambios de parámetros o interfaz
 | `vjtag_bus_bridge.sv` | `sprint3/src/` | Sprint 3 | Reutilizar | Puente del host sobre vJTAG. |
 | `vjtag_interface.sv` | `sprint3/blocks/vjtag_interface/` | Sprint 3 | Reutilizar | Interfaz de hardware del apéndice (IR: BYPASS, WRITE, READ, SET_ADDR). |
 | `led_hex_driver.sv` | `sprint3/src/` | Sprint 3 | Descartar | Sus registros (LEDR de 10 bits, HEX de 24 bits) se implementan directamente en `system_top` como dos registros escritos por el bus. |
-| `bcd2seven_seg_decoder.sv`, `bcd2seven_seg_pkg.sv` | `sprint3/blocks/bcd2seven/` | Sprint 3 | Reutilizar | Visualización del índice en HEX (F-08). |
+| `bcd2seven_seg_decoder.sv`, `bcd2seven_seg_pkg.sv` | `sprint3/blocks/bcd2seven/` | Sprint 3 | Descartar | Solo decodifica un dígito BCD a siete segmentos. La visualización del índice en decimal en HEX (F-08) requiere además la conversión de binario a BCD, que se implementa en `hex_display.sv` (Avance 3). |
 | `top_level.sv` | `sprint3/src/` | Sprint 3 | Reemplazar | El top de este proyecto integra CPU, árbitro, memorias y periféricos. |
 
 ### 5.3 Módulos de sprints previos sin uso directo
@@ -144,4 +144,4 @@ Decisiones: Reutilizar (sin cambios), Adaptar (cambios de parámetros o interfaz
 | Parser de logs | `sprint*/tests/sv/parse_logs.py` | Reutilizar | Usar la versión de sprint3, la más reciente. |
 | Scripts de host | `sprint3/scripts/jtag_fpga.py`, `jtag_server.tcl`, `consola.py`, `run_image.py` | Adaptar | Base para F-09. Cambiar protocolo a imagen de 16384 palabras y lectura de histograma. |
 | Plantilla SDC | `sprint*/quartus/*.sdc` | Adaptar | `create_clock` a 50 MHz y `set_max_delay` si aplica. |
-| **Reportes de Quartus** | `sprint4/output_files/` | **Reemplazar** | **Los reportes actuales provienen de la síntesis de un `top_level.sv` sin lógica: solo demuestran que el proyecto de Quartus compila, no validan nada del diseño. Se regenerarán con el sistema integrado en el Avance 3.** |
+| **Reportes de Quartus** | `sprint4/output_files/` | **Reemplazar** | **Los reportes actuales provienen de la síntesis de un `top_level.sv` sin lógica: solo demuestran que el proyecto de Quartus compila, no validan nada del diseño. Se regeneraron con el sistema integrado en el Avance 3 (Quartus Prime 25.1).** |

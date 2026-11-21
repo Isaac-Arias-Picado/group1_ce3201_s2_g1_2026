@@ -1,4 +1,4 @@
-SIM ?= icarus
+SIM ?= verilator
 TOPLEVEL_LANG ?= verilog
 
 # El paquete SIEMPRE debe ir primero
@@ -8,6 +8,6 @@ VERILOG_SOURCES += $(PWD)/../../../src/alu.sv
 TOPLEVEL = alu
 COCOTB_TEST_MODULES = test_alu
 
-COMPILE_ARGS += -Palu.WIDTH=32
+COMPILE_ARGS += -GWIDTH=32
 
 include $(shell cocotb-config --makefiles)/Makefile.sim

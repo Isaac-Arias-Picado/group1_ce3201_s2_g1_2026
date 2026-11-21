@@ -15,11 +15,15 @@ module ram_m10k #(
 
   (* ramstyle = "M10K" *) logic [DATA_W-1:0] mem [0:DEPTH-1];
 
+  // La inicialización desde archivo solo se usa en simulación; en la placa
+  // el host carga las memorias por vJTAG.
+`ifndef ALTERA_RESERVED_QIS
   initial begin
       if (INIT_FILE != "") begin
           $readmemh(INIT_FILE, mem);
       end
   end
+`endif
 
   logic              rd_done;
 

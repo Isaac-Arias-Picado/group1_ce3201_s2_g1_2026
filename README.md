@@ -20,7 +20,6 @@ Los resultados de las pruebas dependen de la versión de las herramientas. Las d
 | pytest / pytest-html | 9.1.1 / 4.2.0 | `Dockerfile` |
 | numpy | 2.5.4 | `Dockerfile` |
 | edalize | 0.6.8 | `Dockerfile` |
-| Icarus Verilog | 12.0 | `Dockerfile` (paquete `iverilog` de Ubuntu 24.04) |
 | Quartus Prime Lite | 25.1 | Windows (síntesis y programación) |
 | ModelSim-Intel FPGA Starter Edition | 2020.1 (incluido con Quartus Prime Lite 20.1) | Windows (`tests/sv/`) |
 
@@ -69,15 +68,15 @@ El resumen de Questa (`questa_test_summary.log`) registra la versión del simula
 
 ## Entorno de Ejecución
 
-* **Simulación open-source (Verilator, Cocotb, Icarus):** corre dentro del `.devcontainer/` (Docker), tanto localmente (Docker Desktop + WSL2 en Windows, o Docker nativo en Linux) como en CI, donde GitHub Actions levanta el mismo devcontainer sobre `ubuntu-latest`. No hace falta instalar estas herramientas fuera del contenedor.
-* **Questa / ModelSim (obligatorio para los testbenches SystemVerilog, `tests/sv/`):** las instrucciones del curso exigen Questa para esta parte — Icarus **no** es un sustituto válido, solo se usa como verificación adicional open-source en CI (ver abajo). Corre en Windows nativo, **fuera** del devcontainer; en este repo se usa ModelSim-Intel FPGA Starter Edition (instalado junto con Quartus Prime Lite, típicamente en `C:\intelFPGA_lite\<version>\modelsim_ase\win64`). Verificá que `vsim` esté en el `PATH` (`Get-Command vsim` en PowerShell) antes de correr `make simulate_questa`.
+* **Simulación open-source (Verilator, Cocotb):** corre dentro del `.devcontainer/` (Docker), tanto localmente (Docker Desktop + WSL2 en Windows, o Docker nativo en Linux) como en CI, donde GitHub Actions levanta el mismo devcontainer sobre `ubuntu-latest`. No hace falta instalar estas herramientas fuera del contenedor.
+* **Questa / ModelSim (obligatorio para los testbenches SystemVerilog, `tests/sv/`):** las instrucciones del curso exigen Questa para esta parte. Corre en Windows nativo, **fuera** del devcontainer; en este repo se usa ModelSim-Intel FPGA Starter Edition (instalado junto con Quartus Prime Lite, típicamente en `C:\intelFPGA_lite\<version>\modelsim_ase\win64`). Verificá que `vsim` esté en el `PATH` (`Get-Command vsim` en PowerShell) antes de correr `make simulate_questa`.
 * **Síntesis y programación de la FPGA (Quartus Prime, DE10-Standard vía USB-Blaster):** requiere Windows nativo (o Linux nativo con los drivers correspondientes); no corre dentro del devcontainer. A partir del Sprint 3 también se necesita `quartus_stp` en el `PATH` para levantar el servidor JTAG (`jtag_server.tcl`).
 
 ## Flujo de Trabajo General
 
 ### 1. Verificación Funcional Local (Fase 1)
 * Desarrolle los modelos de hardware en SystemVerilog dentro de la carpeta del sprint correspondiente aplicando la restricción de una única sentencia por línea.
-* Ejecute los testbenches SystemVerilog de `tests/sv/` con **Questa/ModelSim** — es la herramienta que exigen las instrucciones del sprint para esta parte, Icarus no la reemplaza.
+* Ejecute los testbenches SystemVerilog de `tests/sv/` con **Questa/ModelSim** — es la herramienta que exigen las instrucciones del sprint para esta parte.
 * Ejecute los testbenches de `tests/cocotb/` (Python) con **cocotb sobre Verilator**, dentro del devcontainer.
 
 ### 2. Síntesis Local
@@ -147,14 +146,6 @@ Notas:
   por falta de resultados.
 * `make -C sprint4/tests/cocotb` (sin target) corre todo: lint de Verilator, los
   módulos, este testbench y el E2E. Es el mismo comando que ejecuta el CI.
-
-**Icarus (opcional, solo replica el check open-source del Gatekeeper)** — *no*
-sustituye a Questa, sirve únicamente para adelantar si ese job de CI va a
-pasar:
-
-```bash
-make -C sprintN/tests/sv simulate_icarus
-```
 
 `make simulate_questa` (dentro de `tests/sv/`) automatiza los dos primeros
 pasos de Questa si tenés `make` disponible en esa terminal.

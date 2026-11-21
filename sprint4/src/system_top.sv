@@ -106,17 +106,17 @@ module system_top #(
     logic        hex_valid_s;
     logic [31:0] hex_reg_q;
     always_ff @(posedge clk or negedge rst_n) begin
-        if (!rst_n) hex_reg_q <= 32'h0;
+        if (!rst_n) hex_reg_q <= '0;
         else if (hex_valid_s && bus_we) hex_reg_q <= bus_wdata;
     end
     assign hex_out = hex_reg_q;
 
-    // --- Registro LEDR (0x40000, 10 LEDs) ---
-    logic       ledr_valid_s;
-    logic [9:0] ledr_reg_q;
+    // --- Registro LEDR (0x40000, LEDR_WIDTH LEDs) ---
+    logic                   ledr_valid_s;
+    logic [LEDR_WIDTH-1:0]  ledr_reg_q;
     always_ff @(posedge clk or negedge rst_n) begin
-        if (!rst_n) ledr_reg_q <= 10'h0;
-        else if (ledr_valid_s && bus_we) ledr_reg_q <= bus_wdata[9:0];
+        if (!rst_n) ledr_reg_q <= '0;
+        else if (ledr_valid_s && bus_we) ledr_reg_q <= bus_wdata[LEDR_WIDTH-1:0];
     end
     assign ledr_out = ledr_reg_q;
 
@@ -128,7 +128,7 @@ module system_top #(
         .img_in_valid(img_in_valid), .img_in_ready(img_in_ready), .img_in_rdata(img_in_rdata),
         .img_out_valid(img_out_valid), .img_out_ready(img_out_ready), .img_out_rdata(img_out_rdata),
         .hist_valid(hist_valid), .hist_ready(hist_ready), .hist_rdata(hist_rdata),
-        .ledr_valid(ledr_valid_s), .ledr_ready(1'b1), .ledr_rdata({22'b0, ledr_reg_q}),
+        .ledr_valid(ledr_valid_s), .ledr_ready(1'b1), .ledr_rdata(32'(ledr_reg_q)),
         .hex_valid(hex_valid_s), .hex_ready(1'b1), .hex_rdata(hex_reg_q),
         .ctrl_valid(ctrl_valid), .ctrl_ready(ctrl_ready), .ctrl_rdata(ctrl_rdata)
     );
