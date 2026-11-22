@@ -521,7 +521,8 @@ top_level.sv                  (Avance 3: pines DE10-Standard)
 ├── vjtag_bus_bridge.sv       (reutilizado Sprint 3)
 ├── sync_double_flop.sv, edge_detector.sv   (Sprint 2, modo paso a paso)
 ├── ALTCLKCTRL                (habilitación de sys_clk)
-├── hex_display.sv            (Avance 3, índice en decimal en HEX0 a HEX5)
+├── hex_view.sv               (Avance 3, SW[1]: índice del firmware o estado y PC)
+├── hex_display.sv            (Avance 3, decimal en HEX0 a HEX5)
 └── system_top.sv
     ├── rv32i_cpu.sv
     │   ├── control_unit.sv   (cpu_pkg.sv, alu_types_pkg.sv)
@@ -564,7 +565,7 @@ top_level.sv                  (Avance 3: pines DE10-Standard)
 
 ## 11. Modo paso a paso (AC 4)
 
-Se reutiliza el selector de modo del Sprint 2 (`sync_double_flop`, `edge_detector` y `advance = modo ? pulso : 1`), con la asignación de botones que pide el enunciado. Se implementa en `top_level` (Avance 3); el CPU no cambia.
+Se reutiliza el selector de modo del Sprint 2 (`sync_double_flop`, `edge_detector` y `advance = modo ? pulso : 1`), con la asignación de botones que pide el enunciado. Se implementa en `top_level` (Avance 3).
 
 | Elemento | Función |
 |---|---|
@@ -573,11 +574,18 @@ Se reutiliza el selector de modo del Sprint 2 (`sync_double_flop`, `edge_detecto
 | `advance` | `SW[0] ? pulso_KEY1 : 1'b1` |
 | ALTCLKCTRL | Bloque de control de reloj de Intel con entrada de habilitación (`ena = advance`), libre de glitches. Su salida es `sys_clk`. |
 
-**Un pulso = un ciclo de reloj.** En modo paso a paso `sys_clk` produce un único flanco por pulsación de `KEY[1]`. Ese reloj alimenta todo `system_top` (CPU, árbitro, router, memorias y registros) y el lado de bus de `vjtag_bus_bridge`. En modo automático `ena = 1` y `sys_clk` es `CLOCK_50`. No se agregan puertos al CPU, así que el testbench del docente no se ve afectado.
+**Un pulso = un ciclo de reloj.** En modo paso a paso `sys_clk` produce un único flanco por pulsación de `KEY[1]`. Ese reloj alimenta todo `system_top` (CPU, árbitro, router, memorias y registros) y el lado de bus de `vjtag_bus_bridge`. En modo automático `ena = 1` y `sys_clk` es `CLOCK_50`.
 
 **Transacción `valid/ready` en curso.** Como manager y subordinados comparten `sys_clk`, entre dos pulsaciones no cambia ningún registro. `valid`, `addr`, `wdata`, `we`, el estado de la RAM (`rd_done`) y el lock del árbitro quedan congelados; `ready` es combinacional de ese estado congelado. La transacción avanza un ciclo por pulsación y se completa en el flanco en que `ready = 1`, exactamente igual que a 50 MHz. No existe una transacción "a medias": ninguna memoria puede escribir ni responder sin que el CPU vea el mismo flanco. Si el host vJTAG pide el bus en paso a paso, su lado tck sigue recibiendo comandos, pero la transacción en el bus también avanza solo con pulsaciones; por eso la carga de firmware e imagen se hace en modo automático.
 
-**Observación en la placa.** En paso a paso los displays HEX pueden mostrar el estado del CPU (PC y `current_state`) en lugar del índice (aspecto general 4). LEDR refleja el modo activo.
+**Observación del estado en HEX.** `rv32i_cpu` agrega dos salidas de observación, `dbg_pc` y `dbg_state` (los 13 puertos del testbench del docente no cambian). `top_level` las pasa por `hex_view`, que con `SW[1] = 1` entrega a `hex_display` el número `estado * 10000 + PC`:
+
+| `SW[1]` | Displays |
+|---|---|
+| 0 | HEX5 a HEX0: índice de lectura del firmware, en decimal (sección 12). |
+| 1 | HEX5-HEX4: estado de la FSM, `00` a `10` (orden de `state_t` en `cpu_pkg`). HEX3-HEX0: PC en bytes, `0000` a `8188`. |
+
+Con `SW[0] = 1` y `SW[1] = 1`, cada pulsación de `KEY[1]` avanza un ciclo y se ve el cambio en los displays.
 
 ---
 

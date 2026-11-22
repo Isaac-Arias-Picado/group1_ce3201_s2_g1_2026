@@ -371,7 +371,7 @@ La validación compara contra un modelo de referencia en NumPy:
 | AC 1 | 28 instrucciones RV32I | `rv32i_prof/` (29/29) |
 | AC 2 | `lui` para direcciones base | `rv32i_cpu` + E2E (el firmware usa `li 0x10000`, etc.) |
 | AC 3 | Arquitectura Harvard multiciclo | `bus_arbiter` + E2E (2 buses físicos) |
-| AC 4 | Modo step-by-step | `step_clock` (9 tests) y SignalTap en placa (`results.md`, sección 9.4) |
+| AC 4 | Modo step-by-step | `step_clock` (10 tests), `hex_view` (4 tests) y SignalTap en placa (`results.md`, sección 9.4) |
 | AC 5 | IMEM RO para CPU | `mmio_router` (escritura WI y lectura por datos RAZ; fetch permitido) |
 | AC 6 | Partición de memoria | `mmio_router` (7 regiones) |
 | AC 7 | CTRL/STATUS/THRESHOLD: start reinicia el PC, limpia done, se ignora con busy=1 | E2E (`test_e2e_restart`) |

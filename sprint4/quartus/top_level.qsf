@@ -243,6 +243,7 @@ set_global_assignment -name SYSTEMVERILOG_FILE ../src/control_unit.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../src/datapath.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../src/edge_detector.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../src/hex_display.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../src/hex_view.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../src/mmio_router.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../src/ram_m10k.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../src/regfile_32.sv

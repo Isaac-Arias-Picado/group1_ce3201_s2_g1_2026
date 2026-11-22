@@ -207,3 +207,32 @@ async def test_sin_start_el_pc_no_se_mueve_con_pulsaciones(dut):
         pcs.append(int(dut.pc_obs.value))
     assert all(pc % 4 == 0 for pc in pcs), "PC desalineado en paso a paso"
     assert pcs == [0] * 40, "el PC se movio sin start"
+
+
+ESTADO_FETCH = 0
+ESTADO_DECODE = 1
+ESTADO_MAXIMO = 10
+
+
+@cocotb.test()
+async def test_dbg_pc_y_estado_siguen_al_cpu_con_cada_pulsacion(dut):
+    expected = cargar_esperado()
+    await iniciar(dut, modo_step=0)
+    await escribir_host(dut, 0x50010, 4)
+    await escribir_host(dut, 0x5000C, expected["threshold"])
+    await escribir_host(dut, 0x50000, 1)
+    dut.mode_step.value = 1
+    await ClockCycles(dut.clk_50, 6)
+
+    estados = set()
+    pcs = set()
+    for _ in range(40):
+        await pulsar(dut, ciclos_presionado=2, ciclos_libre=4)
+        estado = int(dut.dbg_state.value)
+        assert estado == int(dut.u_sys.u_cpu.u_cu.current_state.value), "dbg_state distinto de la FSM"
+        assert int(dut.dbg_pc.value) == int(dut.pc_obs.value), "dbg_pc distinto del PC"
+        assert estado <= ESTADO_MAXIMO, f"estado fuera de rango: {estado}"
+        estados.add(estado)
+        pcs.add(int(dut.dbg_pc.value))
+    assert ESTADO_FETCH in estados and ESTADO_DECODE in estados, f"estados vistos: {sorted(estados)}"
+    assert len(pcs) > 1, "dbg_pc no avanzo con 40 pulsaciones"

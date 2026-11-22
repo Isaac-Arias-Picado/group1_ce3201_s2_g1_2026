@@ -34,9 +34,10 @@ Este informe presenta los resultados de la verificación del microcontrolador RV
 | Unitarias Cocotb | `ram_m10k` | 6 | 6 | 0 |
 | Unitarias Cocotb | `rv32i_cpu` | 2 | 2 | 0 |
 | Sistema E2E (AC 7, AC 11) | `e2e` | 4 | 4 | 0 |
-| Modo paso a paso (Avance 3) | `step_clock` | 9 | 9 | 0 |
+| Modo paso a paso (Avance 3) | `step_clock` | 10 | 10 | 0 |
 | Displays HEX en decimal (AC 8, Avance 3) | `hex_display` | 5 | 5 | 0 |
-| **Total Cocotb** | | **77** | **77** | **0** |
+| Selección de HEX: índice o estado y PC (AC 4, Avance 3) | `hex_view` | 4 | 4 | 0 |
+| **Total Cocotb** | | **82** | **82** | **0** |
 | Sistema con colisiones host/CPU (Questa) | `tests/sv/tb_system_top.sv` | 17 | 17 | 0 |
 | Validación por mutación | `tests/mutation/mutate_check.py` | 11 mutaciones | 11 detectadas | 0 sobrevivientes |
 | Lint Verilator `-Wall` | `make -C sprint4/tests/cocotb lint` | n. a. | sin advertencias | n. a. |
@@ -49,7 +50,7 @@ Las suites Cocotb y el lint se ejecutan con un solo comando, el mismo que corre 
 make -C sprint4/tests/cocotb
 ```
 
-Todas las suites Cocotb se ejecutaron con Verilator. En la corrida del 20 de noviembre de 2026 (Verilator 5.036 local) el `make` completo terminó con código 0: 77 de 77 pruebas Cocotb aprobadas, lint `-Wall` sin advertencias, 17 de 17 en Questa con el resumen consistente con las fuentes (`parse_logs.py --verify`) y 11 de 11 mutaciones detectadas.
+Todas las suites Cocotb se ejecutaron con Verilator. En la corrida del 22 de noviembre de 2026 (Verilator 5.036 local) el `make` completo terminó con código 0: 82 de 82 pruebas Cocotb aprobadas, lint `-Wall` sin advertencias, 17 de 17 en Questa con el resumen consistente con las fuentes (`parse_logs.py --verify`) y 11 de 11 mutaciones detectadas.
 
 El objetivo `rv32i_prof` de ese Makefile compila el testbench del docente contra las fuentes del equipo (`alu_types_pkg`, `cpu_pkg`, `register_nb`, `regfile_32`, `alu`, `control_unit`, `datapath`, `rv32i_cpu`) y no contra el CPU de referencia (`mock_rv32i_cpu.sv`) que el testbench usa por defecto.
 
@@ -570,7 +571,7 @@ Artefactos generados (no versionados): `tests/rv32i_prof/results/dashboard_cpu.h
 - El sistema integrado ejecuta el firmware y produce histograma y binarización exactos, con y sin stalls en ambos buses, y vuelve a ejecutar desde `PC = 0` con cada `start`.
 - El modelo de ciclos del firmware coincide exactamente con la simulación para `N = 16`, `32` y `64`. La extrapolación a la imagen completa da entre 1,53 y 1,61 millones de ciclos (30,6 a 32,2 ms a 50 MHz), valores que corrigen la estimación previa de 3,2 millones de ciclos.
 - Las pruebas detectan los 11 defectos inyectados. La validación por mutación expuso dos guardas redundantes del datapath y una limitación del modelo de stall, documentadas en la sección 5.3.
-- Las 77 pruebas de Cocotb, las 17 de Questa y el lint se ejecutan con comandos reproducibles.
+- Las 82 pruebas de Cocotb, las 17 de Questa y el lint se ejecutan con comandos reproducibles.
 - El sistema sintetizado en Quartus Prime Lite 25.1 usa 1 705 ALMs (4 %), 136 bloques M10K (1 122 304 bits, 20 %) y ningún DSP ni PLL, y cumple temporización a 50 MHz con holgura de setup de +3,607 ns y Fmax de 61,0 MHz en el peor modelo.
 - En la DE10-Standard, `run_system.py` cargó el firmware y la imagen por vJTAG, el CPU llegó a `done` y el histograma y la imagen binarizada descargados coinciden exactamente con la referencia; los displays muestran `016383` al terminar y `000000` tras el reset.
 - Las capturas de SignalTap confirman el arranque, un acceso a datos, el fin por `done` y el avance de un ciclo por pulsación de `KEY[1]`. El análisis de atributos (DI y HI) y el camino crítico quedan para la entrega final.

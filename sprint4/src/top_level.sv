@@ -15,6 +15,9 @@ module top_level (
     localparam int SEG_WIDTH  = 7;
 
     logic [31:0]                    hex_value;
+    logic [31:0]                    hex_shown;
+    logic [31:0]                    cpu_pc;
+    logic [3:0]                     cpu_state;
     logic [HEX_DIGITS*SEG_WIDTH-1:0] hex_segments;
 
     logic sys_clk;
@@ -132,14 +135,26 @@ module top_level (
         .hex_out(hex_value),
         .ledr_out(LEDR),
         .done_flag(),
-        .busy_flag()
+        .busy_flag(),
+        .dbg_pc(cpu_pc),
+        .dbg_state(cpu_state)
     );
 
-    // ---------------- Displays HEX: indice de lectura en decimal ----------------
+    // ---------------- Displays HEX en decimal ----------------
+    // SW[1] = 0: indice de lectura del firmware.
+    // SW[1] = 1: estado de la FSM (HEX5-HEX4) y PC en bytes (HEX3-HEX0).
+    hex_view u_hex_view (
+        .show_cpu(SW[1]),
+        .hex_value(hex_value),
+        .pc(cpu_pc),
+        .state(cpu_state),
+        .value(hex_shown)
+    );
+
     hex_display #(
         .DIGITS(HEX_DIGITS)
     ) u_hex_display (
-        .value(hex_value),
+        .value(hex_shown),
         .segments(hex_segments)
     );
 

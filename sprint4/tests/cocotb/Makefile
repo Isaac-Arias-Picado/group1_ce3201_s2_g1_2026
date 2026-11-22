@@ -1,4 +1,4 @@
-.PHONY: all lint alu bus_arbiter control_unit mmio_router ram_m10k rv32i_cpu rv32i_prof e2e step_clock hex_display mutation clean
+.PHONY: all lint alu bus_arbiter control_unit mmio_router ram_m10k rv32i_cpu rv32i_prof e2e step_clock hex_display hex_view mutation clean
 
 SRC_DIR     := $(CURDIR)/../../src
 SPRINT3_SRC := $(CURDIR)/../../../sprint3/src
@@ -23,12 +23,13 @@ SYSTEM_SOURCES := \
     $(SRC_DIR)/control_regs.sv \
     $(SRC_DIR)/system_top.sv
 
-all: lint alu bus_arbiter control_unit mmio_router ram_m10k rv32i_cpu rv32i_prof e2e step_clock hex_display
+all: lint alu bus_arbiter control_unit mmio_router ram_m10k rv32i_cpu rv32i_prof e2e step_clock hex_display hex_view
 
 # Lint completo del RTL del sistema: cualquier advertencia detiene make (y el CI)
 lint:
 	verilator --lint-only -Wall --top-module system_top $(SYSTEM_SOURCES)
 	verilator --lint-only -Wall --top-module hex_display $(SRC_DIR)/hex_display.sv
+	verilator --lint-only -Wall --top-module hex_view $(SRC_DIR)/hex_view.sv
 
 alu:
 	$(MAKE) -C alu
@@ -60,12 +61,15 @@ step_clock:
 hex_display:
 	$(MAKE) -C hex_display
 
+hex_view:
+	$(MAKE) -C hex_view
+
 # Validacion de las pruebas por mutacion (no forma parte de all: tarda y trabaja sobre una copia)
 mutation:
 	python3 ../mutation/mutate_check.py
 
 clean:
-	@for d in alu bus_arbiter control_unit mmio_router ram_m10k rv32i_cpu e2e step_clock hex_display; do \
+	@for d in alu bus_arbiter control_unit mmio_router ram_m10k rv32i_cpu e2e step_clock hex_display hex_view; do \
 	    $(MAKE) -C $$d clean; \
 	done
 	$(MAKE) -C $(PROF_DIR) clean

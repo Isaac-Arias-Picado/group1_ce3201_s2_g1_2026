@@ -28,7 +28,11 @@ module system_top #(
     output logic [31:0]       hex_out,
     output logic [9:0]        ledr_out,
     output logic              done_flag,
-    output logic              busy_flag
+    output logic              busy_flag,
+
+    // PC y estado de la FSM del CPU (displays HEX en paso a paso)
+    output logic [31:0]       dbg_pc,
+    output logic [3:0]        dbg_state
 );
 
     import bus_pkg::*;
@@ -61,7 +65,8 @@ module system_top #(
         .dmem_valid(cpu_dmem_valid_raw), .dmem_ready(cpu_dmem_ready),
         .dmem_addr(cpu_dmem_addr), .dmem_we(cpu_dmem_we),
         .dmem_wdata(cpu_dmem_wdata), .dmem_rdata(cpu_dmem_rdata),
-        .illegal_instruction(illegal_instruction)
+        .illegal_instruction(illegal_instruction),
+        .dbg_pc(dbg_pc), .dbg_state(dbg_state)
     );
 
     // Gating con cpu_run (host puede bootloadear con CPU apagado)

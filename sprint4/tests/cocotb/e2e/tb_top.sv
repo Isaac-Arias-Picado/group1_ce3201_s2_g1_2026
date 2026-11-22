@@ -18,6 +18,8 @@ module tb_top;
     logic [31:0] status_reg, hex_out;
     logic [9:0]  ledr_out;
     logic        done_flag, busy_flag;
+    logic [31:0] dbg_pc;
+    logic [3:0]  dbg_state;
 
     // Memory read accessors (driven by cocotb)
     logic [7:0]  hist_rd_addr    = 0;
@@ -38,7 +40,8 @@ module tb_top;
         .stall_inject(stall_inject),
         .illegal_instruction(illegal_instruction),
         .status_reg(status_reg), .hex_out(hex_out), .ledr_out(ledr_out),
-        .done_flag(done_flag), .busy_flag(busy_flag)
+        .done_flag(done_flag), .busy_flag(busy_flag),
+        .dbg_pc(dbg_pc), .dbg_state(dbg_state)
     );
 
     // Combinational read of the three memories
