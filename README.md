@@ -30,7 +30,7 @@ El resumen de Questa (`questa_test_summary.log`) registra la versión del simula
 * `.devcontainer/`: Configuración del entorno aislado para Verilator y Cocotb.
 * `.github/workflows/gatekeeper.yml`: Pipeline de CI automatizado para validación y control de calidad.
 * `sprint0/`: Directorio correspondiente al Sprint 0 (Características Eléctricas y Lógica Combinacional):
-    * `docs/hardware_fisico/`: Documentación y reportes de mediciones físicas en protoboard.
+    * `docs/fpga/` y `docs/params/`: Documentación de la síntesis en la FPGA y de las mediciones físicas en protoboard.
     * `output_files/`: Artefactos y reportes de síntesis extraídos de Quartus.
     * `quartus/`: Configuración del proyecto (`.qsf`) y scripts de post-síntesis (`post_flow.tcl`).
     * `src/`: Modelos SystemVerilog (`parity_checker_structural.sv` y `parity_checker_behavioral.sv`).
@@ -47,21 +47,23 @@ El resumen de Questa (`questa_test_summary.log`) registra la versión del simula
     * `tests/cocotb/` y `tests/sv/`: Bancos de prueba por módulo (un subdirectorio de cocotb por bloque).
 * `sprint3/`: Directorio correspondiente al Sprint 3 (Procesamiento de imágenes, Custom Logic y Comunicación vJTAG):
     * `docs/`: Documentación técnica del sprint (`ICD.md`, `architecture.md`, `testplan.md`, `results.md`).
-    * `quartus/`: Proyecto de Quartus (`.qsf`, `.qpf`) e IP del Virtual JTAG (`vjtag/`).
+    * `quartus/`: Proyecto de Quartus `vjtag_demo_top` (`.qpf`, `.qsf`, `.sdc`).
     * `src/`: Lógica del sistema (`bus_arbiter.sv`, `mmio_router.sv`, `custom_logic.sv`, `top_level.sv`, etc.).
     * `blocks/`: Bloques reutilizados (`vjtag_interface.sv`, decodificadores BCD).
     * `scripts/`: Servidor TCL (`jtag_server.tcl`) y cliente Python (`jtag_fpga.py`).
     * `tests/cocotb/`: Pruebas unitarias por módulo en cocotb.
     * `tests/sv/`: Testbenches de integración en Questa.
 * `sprint4/`: Directorio del Proyecto Final (Microcontrolador RV32I para histograma y binarización):
-    * `docs/`: `features.md`, `architecture.md`, `testplan.md`, `results.md` y `evidencia_atributos.md` (esta última se entrega con el cierre del proyecto).
-    * `src/`: CPU RV32I multiciclo Harvard (`rv32i_cpu.sv`, `control_unit.sv`, `datapath.sv`, `regfile_32.sv`, `alu.sv`) y sistema (`system_top.sv`, `bus_arbiter.sv`, `mmio_router.sv`, `ram_m10k.sv`, `control_regs.sv`). Reutiliza `register_nb.sv` desde `sprint3/src/` por referencia.
+    * `docs/`: `features.md`, `architecture.md`, `testplan.md`, `results.md` y `evidencia_atributos.md` (esta última se entrega con el cierre del proyecto). `docs/assets/` guarda las figuras de `results.md`: `host/` (capturas del script con el servidor simulado), `ondas/` (formas de onda de Questa), `placa/` (ejecución en la DE10-Standard) y `signaltap/` (capturas del analizador).
+    * `src/`: CPU RV32I multiciclo Harvard (`rv32i_cpu.sv`, `control_unit.sv`, `datapath.sv`, `regfile_32.sv`, `alu.sv`, `alu_types_pkg.sv`, `cpu_pkg.sv`), sistema (`system_top.sv`, `bus_arbiter.sv`, `mmio_router.sv`, `ram_m10k.sv`, `control_regs.sv`, `bus_pkg.sv`), interfaz con el host (`vjtag_interface.sv`, `vjtag_bus_bridge.sv`), paso a paso (`step_clock.sv`, `sync_double_flop.sv`, `edge_detector.sv`, `reset_bridge.sv`), displays (`hex_display.sv`, `hex_view.sv`) y el top de la placa (`top_level.sv`). Reutiliza `register_nb.sv` desde `sprint3/src/` por referencia.
     * `firmware/`: `firmware.s`, linker script y Makefile que genera `firmware.hex` y `firmware_pure.hex`.
     * `scripts/`: host en Python. `run_system.py` carga firmware e imagen, da `start`, descarga histograma e imagen de salida y los valida; `jtag_fpga.py` es el cliente del servidor TCL (`jtag_server.tcl`) y `mock_jtag_server.py` lo reemplaza en pruebas locales sin placa. Requiere `numpy`, `Pillow` y `matplotlib`.
-    * `tests/cocotb/`: lint de Verilator, pruebas por módulo, testbench del docente (`rv32i_prof`) y prueba de sistema E2E. `make -C sprint4/tests/cocotb` corre todo.
+    * `tests/cocotb/`: lint de Verilator, pruebas por módulo (`alu`, `bus_arbiter`, `control_unit`, `mmio_router`, `ram_m10k`, `rv32i_cpu`, `step_clock`, `hex_display`, `hex_view`), testbench del docente (`rv32i_prof`) y prueba de sistema E2E. `make -C sprint4/tests/cocotb` corre todo.
+    * `tests/mutation/`: `mutate_check.py`, validación de las pruebas por inyección de defectos (`make -C sprint4/tests/cocotb mutation`, no forma parte de la ejecución completa).
     * `tests/rv32i_prof/`: testbench oficial del docente (28 instrucciones), sin modificar.
-    * `tests/sv/`: testbench de sistema en Questa (`tb_system_top.sv`, `run_questa.do`).
-    * `output_files/` y `quartus/`: proyecto y reportes de Quartus.
+    * `tests/sv/`: testbench de sistema en Questa (`tb_system_top.sv`, `run_questa.do`, `parse_logs.py`) y archivos `.do` de formas de onda.
+    * `quartus/`: proyecto de Quartus (`top_level.qsf`, `top_level.sdc`), IP del Virtual JTAG (`vjtag.qsys` y `vjtag/`) y el analizador `top_level.stp`.
+    * `output_files/`: reportes de síntesis de Quartus Prime 25.1.
 * `Dockerfile`: Imagen de contenedor para la ejecución estandarizada en la nube.
 * `Makefile`: Orquestrador global de tareas para el repositorio.
 * `README.md`: Documentación principal del repositorio.
