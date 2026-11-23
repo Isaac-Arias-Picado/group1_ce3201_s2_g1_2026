@@ -109,7 +109,7 @@ El CPI promedio se obtiene como `CPI = T / I`, donde `I` es el número de instru
 
 ## 4. Testbench del docente: las 28 instrucciones
 
-Simulador: Verilator 5.051 (el de CI) y Cocotb 2.0.1; las corridas locales con Verilator 5.036 dieron los mismos resultados. Top: `rv32i_cpu` (interfaz Harvard `imem_*` / `dmem_*`, 13 puertos según el README del testbench). La compilación no reporta advertencias de Verilator.
+Simulador: Verilator 5.051 (el de CI) y Cocotb 2.0.1; las corridas locales con Verilator 5.036 dieron los mismos resultados. Top: `rv32i_cpu` (interfaz Harvard `imem_*` / `dmem_*`, los 13 puertos del README del testbench; `dbg_pc` y `dbg_state` son salidas adicionales que el testbench no usa). La compilación no reporta advertencias de Verilator.
 
 | Grupo | Instrucciones | Resultado | Tiempo simulado por prueba |
 |---|---|---|---|
@@ -232,7 +232,7 @@ Compilacion/simulacion - Errores: 0
 Compilacion/simulacion - Warnings: 0
 Testbenches ejecutados: 1/1
 Tests totales: 17
-SOURCES_SHA256=300804a838c471b99bfaf8b2375bb38cf890e78d71ec3ebc5b74ee9ce4ea4817
+SOURCES_SHA256=1dd351e0ebbdba056a50e0c88219f8206baf19c7ccc16bb61ed1788d31636896
 ERRORS=0
 WARNINGS=0
 ALL_TESTS_PASSED
@@ -431,7 +431,7 @@ Se probó `run_system.py` contra `mock_jtag_server.py` (ver `testplan.md`, secci
 
 ## 9. Síntesis y temporización
 
-Los reportes de `sprint4/output_files/` corresponden a la compilación completa del sistema integrado (`top_level` con vJTAG, puente, `system_top`, paso a paso y `hex_display`) con Quartus Prime Lite 25.1 (build 1129), para el dispositivo `5CSXFC6D6F31C6` (Cyclone V SoC de la DE10-Standard). El flujo terminó con estado `Successful` y la restricción de reloj es `CLOCK_50` a 20 ns (`top_level.sdc`). Los reportes se generaron sin la instancia de SignalTap de la sección 9.4 a propósito: al compilar con SignalTap la herramienta agrega lógica y memoria de captura que no pertenecen al diseño, y las cifras describirían otra cosa. Las cifras corresponden, por tanto, solo al diseño.
+Los reportes de `sprint4/output_files/` corresponden a la compilación completa del sistema integrado (`top_level` con vJTAG, puente, `system_top`, paso a paso y `hex_display`) con Quartus Prime Lite 25.1 (build 1129), para el dispositivo `5CSXFC6D6F31C6` (Cyclone V SoC de la DE10-Standard). El flujo terminó con estado `Successful` y la restricción de reloj es `CLOCK_50` a 20 ns (`top_level.sdc`). Los reportes se generaron sin la instancia de SignalTap de la sección 9.4 a propósito: al compilar con SignalTap la herramienta agrega lógica y memoria de captura que no pertenecen al diseño. Las cifras corresponden, por tanto, solo al diseño. El `.qsf` versionado tiene SignalTap activo (`ENABLE_SIGNALTAP`); para reproducir estas cifras hay que desactivarlo.
 
 ### 9.1 Recursos
 

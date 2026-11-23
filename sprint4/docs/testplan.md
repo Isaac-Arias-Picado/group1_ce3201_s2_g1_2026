@@ -391,7 +391,7 @@ La validación compara contra un modelo de referencia en NumPy:
 | Cambio en el CPU rompe 29/29 | Alto | El testbench docente corre en cada `make` y en el CI |
 | `firmware_pure.hex` desactualizado | Medio | `make` en `firmware/` regenera ambos `.hex` |
 | Stalls muy agresivos enmascaran bugs | Bajo | Test 1 (sin stalls) y Test 2 (con stalls) deben dar el mismo resultado |
-| `numpy.bincount` no disponible en CI | Bajo | Instalar con `pip install numpy` en el workflow |
+| `numpy.bincount` no disponible en CI | Bajo | `numpy` está fijado en el `Dockerfile` que usa el devcontainer del CI |
 | Host carga firmware con el CPU ocupado (escritura ignorada en silencio) | Alto | `ensure_idle()`: lee STATUS y aplica soft reset antes de cargar |
 | IMG_SIZE sin configurar | Alto | Escritura y relectura obligatoria antes de START |
 | Pérdida de comandos en el puente vJTAG a alta velocidad | Medio | Lectura del estado del puente (`overrun`) tras la carga; parámetro `--delay` |

@@ -74,7 +74,7 @@ Todos los subordinates usan el handshake `valid/ready`. Un manager mantiene `add
 
 ### 2.1 Interfaz Harvard del CPU y protocolo ready/valid
 
-El CPU expone dos buses físicos independientes, con los mismos puertos que exige el README del testbench del docente (`tests/rv32i_prof`). No se agregaron ni cambiaron señales, por lo que el testbench se usa sin modificar el DUT.
+El CPU expone dos buses físicos independientes, con los mismos puertos que exige el README del testbench del docente (`tests/rv32i_prof`). Esos puertos no cambian, por lo que el testbench se usa sin modificar el DUT. Además tiene dos salidas de observación, `dbg_pc` y `dbg_state`, que usa el modo paso a paso (sección 11).
 
 | Bus | Señal | Dirección (desde el CPU) | Operación |
 |---|---|---|---|
@@ -112,6 +112,8 @@ El bus de instrucciones solo lee: no tiene `we` ni `wdata`. El protocolo es el m
    dmem_ready [0:0] ──►│                              │──► dmem_wdata [31:0]
  dmem_rdata [31:0] ──►│                              │
                        │                              │──► illegal_instruction [0:0]
+                       │                              │──► dbg_pc [31:0]
+                       │                              │──► dbg_state [3:0]
                        └──────────────────────────────┘
 ```
 
@@ -161,13 +163,15 @@ El bus de instrucciones solo lee: no tiene `we` ni `wdata`. El protocolo es el m
  imem_rdata [31:0] ──►│                              │──► funct3 [2:0]
                        │                              │──► funct7_bit5 [0:0]
    dmem_ready [0:0] ──►│                              │──► illegal_opcode [0:0]
- dmem_rdata [31:0] ──►│                              │
+ dmem_rdata [31:0] ──►│                              │──► pc_out [31:0]
                        └──────────────────────────────┘
 ```
 
 PC, IR y el latch del dato leído (`dmem_rdata_lat`) son registros `always_ff` propios del datapath. La bandera `zero` de la ALU se usa internamente para decidir los saltos.
 
 ### 3.4 `alu` (adaptada del Sprint 1)
+
+Copia de `sprint1/src/alu.sv` con `WIDTH` de 8 a 32 y las operaciones `SLT` y `SLTU` nuevas; `alu_op_t` pasa de 3 a 4 bits en `alu_types_pkg.sv`.
 
 ```text
                        ┌──────────────────────────────┐
@@ -389,7 +393,7 @@ El reset del CPU proviene de un registro (`cpu_rst_q`), no de lógica combinacio
 | Imagen entrada | 16384 | 14 | 64 |
 | Imagen salida | 16384 | 14 | 64 |
 | Histograma | 256 | 8 | 1 |
-| **Total** | | | **≈137 de 557** |
+| **Total** | | | **≈137 de 553** |
 
 Las cuatro son instancias del mismo módulo `ram_m10k`. El conteo real de la síntesis del sistema integrado (Quartus Prime Lite 25.1, `.fit.rpt`) es de 136 de 553 bloques M10K y 1 122 304 bits, que coincide con la suma de las cuatro memorias (`results.md`, sección 9.1).
 
@@ -517,8 +521,8 @@ Instrucción inválida: activa `illegal_instruction` durante un ciclo (verificad
 
 ```text
 top_level.sv                  (Avance 3: pines DE10-Standard)
-├── vjtag_interface.sv        (reutilizado Sprint 3)
-├── vjtag_bus_bridge.sv       (reutilizado Sprint 3)
+├── vjtag_interface.sv        (Sprint 3, ajustes menores de estilo)
+├── vjtag_bus_bridge.sv       (Sprint 3, ajustes menores de estilo)
 ├── sync_double_flop.sv, edge_detector.sv   (Sprint 2, modo paso a paso)
 ├── ALTCLKCTRL                (habilitación de sys_clk)
 ├── hex_view.sv               (Avance 3, SW[1]: índice del firmware o estado y PC)

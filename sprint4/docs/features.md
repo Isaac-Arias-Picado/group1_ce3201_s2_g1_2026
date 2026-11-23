@@ -45,7 +45,7 @@ El host (Python sobre vJTAG) carga el firmware y la imagen, inicia la ejecución
 
 | ID | Requisito | Criterio de aceptación verificable | Verificación | Issue |
 |---|---|---|---|---|
-| F-08 | Firmware RV32I (`firmware.s`, `firmware.hex`) | Etapa A: limpia 256 contadores. Etapa B: histograma de 16384 píxeles. Etapa C: binarización (255 si `P ≥ TH`, 0 si no). Un píxel por palabra con `lw`/`sw`. Actualiza HEX con el índice y pone `done=1`. El archivo `firmware.hex` se generará utilizando el toolchain oficial (`riscv64-unknown-elf-as` y `objcopy`). | Simulación end-to-end + imagen de referencia | #125 |
+| F-08 | Firmware RV32I (`firmware.s`, `firmware.hex`) | Etapa A: limpia 256 contadores. Etapa B: histograma de 16384 píxeles. Etapa C: binarización (255 si `P ≥ TH`, 0 si no). Un píxel por palabra con `lw`/`sw`. Actualiza HEX con el índice y pone `done=1`. El archivo `firmware.hex` se genera con `riscv64-unknown-elf-gcc` y `objcopy` (ver `firmware/Makefile`). | Simulación end-to-end + imagen de referencia | #125 |
 | F-09 | Automatización Python sobre vJTAG | Carga firmware e imagen, inicia ejecución, espera `done`, descarga histograma (256 palabras) e imagen de salida (16384 palabras), muestra original, segmentada y gráfica de barras. | Ejecución en placa | #126 |
 
 ### Epic 4: Verificación y atributos
@@ -116,8 +116,8 @@ Decisiones: Reutilizar (sin cambios), Adaptar (cambios de parámetros o interfaz
 | `bus_arbiter.sv` | `sprint3/src/` | Sprint 3 | Adaptar | Maneja vJTAG y los dos buses del CPU (Fetch y Data). Debe garantizar la independencia Harvard de la CPU conservando la prioridad fija a vJTAG para telemetría. |
 | `control_regs.sv` | `sprint3/src/` | Sprint 3 | Adaptar | CTRL (start, soft_reset), STATUS (busy, done escrito por el firmware), THRESHOLD e IMG_SIZE. `start` se ignora con `busy=1`. |
 | `ram_128kb.sv` | `sprint3/src/` | Sprint 3 | Reemplazar | El Sprint 3 ya utilizaba 1 píxel por palabra de 32 bits (DATA_W=32, DEPTH=32768) en un bloque unificado. Se reemplaza por múltiples instancias de memoria dedicadas para cada región del mapa. |
-| `vjtag_bus_bridge.sv` | `sprint3/src/` | Sprint 3 | Reutilizar | Puente del host sobre vJTAG. |
-| `vjtag_interface.sv` | `sprint3/blocks/vjtag_interface/` | Sprint 3 | Reutilizar | Interfaz de hardware del apéndice (IR: BYPASS, WRITE, READ, SET_ADDR). |
+| `vjtag_bus_bridge.sv` | `sprint3/src/` | Sprint 3 | Adaptar | Puente del host sobre vJTAG. Solo cambia un cast de estilo. |
+| `vjtag_interface.sv` | `sprint3/blocks/vjtag_interface/` | Sprint 3 | Adaptar | Interfaz de hardware del apéndice (IR: BYPASS, WRITE, READ, SET_ADDR). Solo se reescribe el bloque de DR2 por estilo. |
 | `led_hex_driver.sv` | `sprint3/src/` | Sprint 3 | Descartar | Sus registros (LEDR de 10 bits, HEX de 24 bits) se implementan directamente en `system_top` como dos registros escritos por el bus. |
 | `bcd2seven_seg_decoder.sv`, `bcd2seven_seg_pkg.sv` | `sprint3/blocks/bcd2seven/` | Sprint 3 | Descartar | Solo decodifica un dígito BCD a siete segmentos. La visualización del índice en decimal en HEX (F-08) requiere además la conversión de binario a BCD, que se implementa en `hex_display.sv` (Avance 3). |
 | `top_level.sv` | `sprint3/src/` | Sprint 3 | Reemplazar | El top de este proyecto integra CPU, árbitro, memorias y periféricos. |
