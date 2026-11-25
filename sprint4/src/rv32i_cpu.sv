@@ -16,7 +16,11 @@ module rv32i_cpu
     output logic [31:0] dmem_wdata,
     input  logic [31:0] dmem_rdata,
 
-    output logic        illegal_instruction
+    output logic        illegal_instruction,
+
+    // Observacion del estado interno (displays HEX en paso a paso)
+    output logic [31:0] dbg_pc,
+    output logic [3:0]  dbg_state
 );
 
     logic rst_n;
@@ -44,8 +48,11 @@ module rv32i_cpu
         .dmem_addr(dmem_addr), .dmem_wdata(dmem_wdata), .dmem_we(dmem_we),
         .dmem_rdata(dmem_rdata), .dmem_ready(dmem_ready),
         .opcode(opcode), .funct3(funct3), .funct7_bit5(funct7_bit5),
-        .illegal_opcode(illegal_opcode_comb)
+        .illegal_opcode(illegal_opcode_comb),
+        .pc_out(dbg_pc)
     );
+
+    assign dbg_state = current_state;
 
     assign imem_valid = (current_state == FETCH);
     assign dmem_valid = (current_state == MEM_READ) || (current_state == MEM_WRITE);

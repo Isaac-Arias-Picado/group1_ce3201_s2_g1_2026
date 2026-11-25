@@ -18,6 +18,8 @@ module tb_step;
     logic [9:0]  ledr_out;
     logic        done_flag;
     logic        busy_flag;
+    logic [31:0] dbg_pc;
+    logic [3:0]  dbg_state;
 
     logic [31:0] pc_obs;
 
@@ -50,7 +52,9 @@ module tb_step;
         .hex_out(hex_out),
         .ledr_out(ledr_out),
         .done_flag(done_flag),
-        .busy_flag(busy_flag)
+        .busy_flag(busy_flag),
+        .dbg_pc(dbg_pc),
+        .dbg_state(dbg_state)
     );
 
     always_comb begin
