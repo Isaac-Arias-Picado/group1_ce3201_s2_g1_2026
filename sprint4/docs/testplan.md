@@ -285,7 +285,7 @@ La validación compara contra NumPy: `np.bincount(pixeles, minlength=256)` con `
 | AC 10 | Plan de pruebas y escenarios Questa y Cocotb | Este documento |
 | AC 11 | E2E con imagen reducida | E2E en Cocotb (4 pruebas) y `tb_system_top` en Questa |
 | AC 12 | SignalTap | `sprint4/quartus/top_level.stp` y capturas (`results.md`, sección 9.4) |
-| AC 13 | Atributos DI y HI | Sin evidencia en esta documentación (`evidencia_atributos.md` no existe aún) |
+| AC 13 | Atributos DI y HI | `evidencia_atributos.md` y `timing/camino_critico.txt` |
 
 ---
 
