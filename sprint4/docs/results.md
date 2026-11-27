@@ -339,11 +339,11 @@ Los reportes de `sprint4/output_files/` corresponden a la compilación completa 
 
 | Recurso | Uso | Disponible | Porcentaje |
 |---|---|---|---|
-| ALMs | 1 705 | 41 910 | 4 % |
-| Registros | 2 022 | n. a. | n. a. |
+| ALMs | 1 835 | 41 910 | 4 % |
+| Registros | 2 096 | n. a. | n. a. |
 | Bits de memoria de bloque | 1 122 304 | 5 662 720 | 20 % |
 | Bloques M10K | 136 | 553 | 25 % |
-| Bloques DSP | 0 | 112 | 0 % |
+| Bloques DSP | 1 | 112 | <1 % |
 | PLL | 0 | 15 | 0 % |
 | Pines | 67 | 499 | 13 % |
 
