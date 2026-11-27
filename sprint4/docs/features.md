@@ -29,7 +29,7 @@ El host (Python sobre vJTAG) carga el firmware y la imagen, inicia la ejecución
 | F-01 | Subconjunto de 28 instrucciones | Decodificador y ruta de datos ejecutan R (10), I (11), S (1), B (4), U (1), J (1). Solo `lw` y `sw` para acceso a palabras alineadas. | Cocotb por instrucción | #118 |
 | F-02 | `lui` y pseudoinstrucciones | `lui` carga los 20 bits superiores. El ensamblador traduce `li`, `mv`, `j`, `ret`, `bgt`, `ble` a las 28 nativas. | Cocotb y ensamblado de `firmware.s` | #119 |
 | F-03 | Multiciclo Harvard con `ready/valid` | CU multiciclo. Dos buses independientes (fetch y datos). El CPU se congela únicamente si tiene una transacción activa (`valid = 1`) y el bus correspondiente responde `ready = 0`. | Cocotb con inyección de stall | #120 |
-| F-04 | Modo paso a paso | `SW[0]` elige entre reloj de 50 MHz (`0`) y avance manual (`1`). En modo manual, cada pulsación de `KEY[1]` avanza un ciclo de reloj de todo el sistema; una transacción `valid/ready` en curso queda congelada y se completa en el ciclo en que `ready = 1`. Con `SW[1] = 1` los HEX muestran el estado de la FSM y el PC en decimal (`architecture.md`, sección 11). | Cocotb y placa | #121 |
+| F-04 | Modo paso a paso | `SW[0]` elige entre reloj de 50 MHz (`0`) y avance manual (`1`). En modo manual, cada pulsación de `KEY[1]` avanza un estado de la FSM del CPU; el bus, las memorias, los registros y el puente vJTAG siguen a 50 MHz, y el host puede leer y escribir MMIO mientras el CPU está detenido. Con `SW[1] = 1` los HEX muestran el estado de la FSM y el PC en decimal (`architecture.md`, sección 11). | Cocotb y placa | #121 |
 
 ### Epic 2: Mapa de memoria, protección y bus
 
@@ -43,7 +43,7 @@ El host (Python sobre vJTAG) carga el firmware y la imagen, inicia la ejecución
 
 | ID | Requisito | Criterio de aceptación verificable | Verificación | Issue |
 |---|---|---|---|---|
-| F-08 | Firmware RV32I (`firmware.s`, `firmware.hex`) | Etapa A: limpia 256 contadores. Etapa B: histograma de 16384 píxeles. Etapa C: binarización (255 si `P ≥ TH`, 0 si no). Un píxel por palabra con `lw` y `sw`. Actualiza HEX con el índice y pone `done = 1`. | E2E con imagen de referencia | #125 |
+| F-08 | Firmware RV32I (`firmware.s`, `firmware.hex`) | Etapa A: limpia 256 contadores. Etapa B: histograma de 16384 píxeles. Etapa C: binarización (255 si `P ≥ TH`, 0 si no). Un píxel por palabra con `lw` y `sw`. Actualiza HEX con el índice y pone `done = 1`. Variante para paso a paso: `firmware_sin_hist.s`, solo con la binarización. | E2E con imagen de referencia | #125 |
 | F-09 | Automatización Python sobre vJTAG | Carga firmware e imagen, inicia la ejecución, espera `done`, descarga el histograma (256 palabras) y la imagen de salida (16384 palabras), y muestra la original, la segmentada y la gráfica de barras. | Ejecución en placa | #126 |
 
 ### Epic 4: Verificación y atributos
@@ -117,7 +117,8 @@ La clasificación se hizo contra el contenido de cada módulo (puertos, parámet
 | `bcd2seven_seg_decoder.sv`, `bcd2seven_seg_pkg.sv` | `sprint3/blocks/bcd2seven/` | Descartar | Solo decodifican un dígito BCD; no convierten de binario a BCD. |
 | `bin_to_bcd.sv`, `seg7_decoder.sv` | `sprint1/src/` | Descartar | No se reutilizaron, aunque hacen funciones equivalentes y son parametrizables. `hex_display.sv` implementa por su cuenta la conversión de binario a BCD y la decodificación a siete segmentos. |
 | `top_level.sv` | `sprint3/src/` | Reemplazar | El top del proyecto integra CPU, árbitro, memorias, vJTAG y periféricos. |
-| `hex_display.sv`, `hex_view.sv`, `step_clock.sv` | `sprint4/src/` | Nuevo | Displays en decimal, selección entre índice y estado del CPU, y habilitación de reloj del paso a paso. |
+| `hex_display.sv`, `hex_view.sv`, `step_clock.sv` | `sprint4/src/` | Nuevo | Displays en decimal, selección entre índice y estado del CPU, y habilitación del reloj del CPU en paso a paso. |
+| `cpu_step_adapter.sv` | `sprint4/src/` | Nuevo | Retiene la respuesta del bus mientras el CPU está detenido. |
 
 ### 5.3 Selector de modo, reset y otros
 
@@ -136,6 +137,7 @@ La clasificación se hizo contra el contenido de cada módulo (puertos, parámet
 | `tests/sv/parse_logs.py` | Adaptar | Se agregan a la versión del Sprint 3 el hash `SOURCES_SHA256` de las fuentes y la opción `--verify`. |
 | `jtag_fpga.py`, `jtag_server.tcl` | Reutilizar | Copias idénticas a las de `sprint3/scripts/`. |
 | `run_system.py`, `mock_jtag_server.py` | Nuevo | Script del host (F-09) y servidor simulado para pruebas sin placa. |
+| `consola.py` | Nuevo | Consola interactiva: lectura y escritura de MMIO, `start`, soft reset, elección del firmware y procesamiento de una imagen con `run_system.py`. |
 | `quartus/top_level.sdc` | Nuevo | `CLOCK_50` a 20 ns, grupos asíncronos con `altera_reserved_tck` y rutas falsas de entradas y salidas. |
-| Toolchain del firmware | Nuevo | `firmware/Makefile`: `riscv64-unknown-elf-gcc` con `-march=rv32i -mabi=ilp32` ensambla y enlaza `firmware.s` con `firmware.ld`; `objcopy -O verilog` genera `firmware.hex`; `convert_hex.py` produce `firmware_pure.hex` para `$readmemh`. |
+| Toolchain del firmware | Nuevo | `firmware/Makefile`: `riscv64-unknown-elf-gcc` con `-march=rv32i -mabi=ilp32` ensambla y enlaza `firmware.s` con `firmware.ld`; `objcopy -O verilog` genera `firmware.hex`; `convert_hex.py` produce `firmware_pure.hex` para `$readmemh`. El mismo flujo genera `firmware_sin_hist.hex` y `firmware_sin_hist_pure.hex`. |
 | `sprint4/output_files/` | Reemplazar | Los reportes iniciales eran de un `top_level.sv` vacío; se regeneraron con el sistema integrado en Quartus Prime 25.1. |

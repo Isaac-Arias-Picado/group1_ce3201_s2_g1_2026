@@ -22,8 +22,9 @@ graph LR
 
     BR["vjtag_bus_bridge (CDC)"]
 
-    subgraph SYS["system_top - dominio sys_clk (50 MHz o paso a paso)"]
-        CPU["rv32i_cpu (Harvard)"]
+    subgraph SYS["system_top - dominio CLOCK_50"]
+        CPU["rv32i_cpu (Harvard) - cpu_clk"]
+        ADP["cpu_step_adapter x2"]
         ARB["bus_arbiter - vJTAG > Data > Fetch, lock"]
         MMIO["mmio_router - decodificación y permisos"]
         RI["ram_m10k IMEM 2048x32"]
@@ -38,8 +39,9 @@ graph LR
     VJ -->|"TDI/TDO"| VIF
     VIF -->|"addr[31:0], data[31:0]"| BR
     BR -->|"Manager vJTAG: addr[31:0], wdata[31:0], we, valid / ready, rdata[31:0]"| ARB
-    CPU -->|"Fetch: imem_addr[31:0], imem_valid / imem_ready, imem_rdata[31:0]"| ARB
-    CPU -->|"Data: dmem_addr[31:0], dmem_wdata[31:0], dmem_we, dmem_valid / dmem_ready, dmem_rdata[31:0]"| ARB
+    CPU -->|"Fetch: imem_addr[31:0], imem_valid / imem_ready, imem_rdata[31:0]"| ADP
+    CPU -->|"Data: dmem_addr[31:0], dmem_wdata[31:0], dmem_we, dmem_valid / dmem_ready, dmem_rdata[31:0]"| ADP
+    ADP -->|"Managers Fetch y Data: valid / ready, rdata[31:0]"| ARB
     ARB -->|"bus_addr[31:0], bus_wdata[31:0], bus_we, bus_valid, bus_mgr_id[1:0]"| MMIO
     MMIO -->|"valid / ready, rdata[31:0]"| RI
     MMIO -->|"valid / ready, rdata[31:0]"| RIN
@@ -50,7 +52,7 @@ graph LR
     CR -->|"start / soft_reset: reset del CPU y cpu_run"| CPU
 ```
 
-Relojes: `tck` (generado por el IP vJTAG) y `sys_clk`, que es `CLOCK_50` en modo automático o un flanco por pulsación de `KEY[1]` en modo paso a paso (sección 11). El único cruce de dominio es `vjtag_bus_bridge`.
+Relojes: `tck` (generado por el IP vJTAG), `CLOCK_50` (bus, memorias, registros y lado de bus del puente) y `cpu_clk` (solo `rv32i_cpu`). `cpu_clk` sale de un ALTCLKCTRL alimentado por `CLOCK_50`: en modo automático tiene todos sus flancos y en modo paso a paso uno por pulsación de `KEY[1]` (sección 11). El único cruce entre dominios asíncronos es `vjtag_bus_bridge`.
 
 `addr`, `wdata` y `we` de cada manager llegan al árbitro y de ahí a todos los subordinados; el router solo decide qué `valid` se activa y de quién vuelven `ready` y `rdata`.
 
@@ -265,13 +267,28 @@ El PC solo se actualiza cuando `pc_write = 1` y, en las escrituras a memoria, cu
 ```text
                        ┌──────────────────────────────┐
              clk_50 ──►│                              │
-              rst_n ──►│                              │──► sys_clk
-          mode_step ──►│          step_clock          │
+              rst_n ──►│                              │──► cpu_clk
+          mode_step ──►│          step_clock          │──► cpu_ce
              step_n ──►│                              │
                        └──────────────────────────────┘
 ```
 
-### 3.8 Otros módulos
+### 3.8 `cpu_step_adapter`
+
+```text
+                        ┌──────────────────────────────┐
+                 clk ──►│                              │──► cpu_ready
+           cpu_reset ──►│                              │──► cpu_rdata [31:0]
+              cpu_ce ──►│       cpu_step_adapter       │──► bus_valid
+           cpu_valid ──►│                              │
+           bus_ready ──►│                              │
+    bus_rdata [31:0] ──►│                              │
+                        └──────────────────────────────┘
+```
+
+`system_top` instancia uno en el bus de instrucciones y otro en el de datos, entre el CPU y el árbitro. `addr`, `wdata` y `we` pasan directo del CPU al árbitro.
+
+### 3.9 Otros módulos
 
 | Módulo | Origen | Función |
 |---|---|---|
@@ -282,7 +299,7 @@ El PC solo se actualiza cuando `pc_write = 1` y, en las escrituras a memoria, cu
 | `hex_view` | Nuevo | Selecciona entre el registro HEX y `estado * 10000 + PC` (sección 11) |
 | `hex_display` | Nuevo | Convierte un índice a seis dígitos decimales de siete segmentos (sección 12) |
 | `system_top` | Nuevo | Sistema completo sin pines; es el DUT del E2E |
-| `vjtag_interface`, `vjtag_bus_bridge` | Sprint 3 | Registros del vJTAG y cruce de `tck` a `sys_clk` |
+| `vjtag_interface`, `vjtag_bus_bridge` | Sprint 3 | Registros del vJTAG y cruce de `tck` a `CLOCK_50` |
 | `sync_double_flop`, `edge_detector`, `reset_bridge` | Sprint 2 | Sincronización de `SW[0]`, `KEY[1]` y reset |
 
 ---
@@ -309,6 +326,14 @@ Asignación real de `sprint4/firmware/firmware.s`:
 | x16 | Límite de la etapa A, contador del histograma y valor de STATUS | `addi` / `lw` |
 
 Las bases MMIO se cargan con `lui` (AC 2): las pseudoinstrucciones `li` del código fuente se ensamblan como un único `lui` porque los 12 bits bajos son 0.
+
+---
+
+### 4.1 Firmware sin histograma
+
+`firmware_sin_hist.s` es una variante de 21 instrucciones sin las etapas A y B: carga las bases y los registros de configuración y, por cada píxel, escribe HEX, lee la entrada, binariza y escribe la salida. No toca la región del histograma. Usa los mismos registros que `firmware.s`, excepto x7, y x15 solo guarda el valor de salida. El hardware no cambia; el host elige qué programa carga en la IMEM.
+
+Sirve para observar el procesamiento de píxeles en paso a paso: la primera lectura de un píxel ocurre en la pulsación 41 y su escritura en la 61 (57 si el píxel es menor que el umbral). Con `firmware.s` la etapa A, que limpia 256 contadores, se ejecuta antes del primer píxel.
 
 ---
 
@@ -376,7 +401,7 @@ El router recibe `bus_mgr_id` desde el árbitro y `cpu_run` desde `system_top`.
 | Firmware escribe `STATUS[1] = 1` | `STATUS.done = 1` y `cpu_run = 0` en el ciclo siguiente |
 | Host escribe `CTRL[1] = 1` | Aborta: `cpu_run = 0`, `done = 0` y reset del CPU |
 
-El reset del CPU proviene de un registro (`cpu_rst_q`), no de lógica combinacional, para no generar glitches en un reset asíncrono. Con `cpu_run = 0`, `system_top` fuerza `imem_valid = dmem_valid = 0`: al terminar, el CPU deja de pedir los buses y el control vuelve al host (AC 7).
+El reset del CPU proviene de un registro (`cpu_rst_q`), no de lógica combinacional, para no generar glitches en un reset asíncrono. Con `cpu_run = 0`, `system_top` bloquea los `valid` del CPU hacia el árbitro: al terminar, el CPU deja de pedir los buses y el control vuelve al host (AC 7).
 
 **Protección durante la ejecución:**
 - `start` con `busy = 1` se ignora. Reiniciar a mitad de ejecución dejaría la imagen de salida y el histograma a medias, y podría cortar una transacción en curso.
@@ -522,7 +547,7 @@ top_level.sv
 ├── reset_bridge.sv           (Sprint 2)
 ├── step_clock.sv             (SW[0] y KEY[1])
 │   ├── sync_double_flop.sv × 2, edge_detector.sv   (Sprint 2)
-│   └── ALTCLKCTRL            (habilitación de sys_clk)
+│   └── ALTCLKCTRL            (habilitación de cpu_clk)
 ├── vjtag (IP)                (Virtual JTAG, instancia 0)
 ├── vjtag_interface.sv        (Sprint 3, ajustes menores de estilo)
 ├── vjtag_bus_bridge.sv       (Sprint 3, ajustes menores de estilo)
@@ -536,6 +561,7 @@ top_level.sv
     │       │   └── register_nb.sv × 31 (Sprint 3, por referencia)
     │       ├── alu.sv        (adaptado Sprint 1)
     │       └── PC, IR, muxes, lógica de branch
+    ├── cpu_step_adapter.sv × 2 (bus de instrucciones y bus de datos)
     ├── bus_arbiter.sv        (adaptado Sprint 3: 3 managers + lock; bus_pkg.sv)
     ├── mmio_router.sv        (adaptado Sprint 3: Tabla 2 + permisos)
     ├── ram_m10k.sv × 4       (instrucciones, entrada, salida, histograma)
@@ -564,7 +590,7 @@ top_level.sv
 | IMEM por datos | RAZ/WI | La CPU solo accede a la RAM de instrucciones por su bus de instrucciones. |
 | `start` | Reinicia el CPU (registrado) y se ignora con `busy = 1` | Cumple AC 7 y protege la ejecución. Ver sección 5.3. |
 | Memorias | Un módulo `ram_m10k` parametrizable ×4 | Un solo diseño verificado; índice de palabra como puerto. |
-| Paso a paso | Habilitación global de `sys_clk` | Una transacción `valid/ready` nunca queda a medias. Ver sección 11. |
+| Paso a paso | Habilitación solo del reloj del CPU | El host lee y escribe por el bus mientras el CPU está detenido. Ver sección 11. |
 
 ---
 
@@ -577,12 +603,26 @@ Se reutiliza el selector de modo del Sprint 2 (`sync_double_flop`, `edge_detecto
 | `SW[0]` | Selector de modo, sincronizado con `sync_double_flop`. `0` = automático (50 MHz), `1` = paso a paso. |
 | `KEY[1]` | Activo bajo. Pasa por `sync_double_flop` y `edge_detector`: cada pulsación genera un pulso de exactamente un ciclo de `CLOCK_50`, sin importar cuánto se mantenga presionado. |
 | `advance` | `SW[0] ? pulso_KEY1 : 1'b1` |
-| ALTCLKCTRL | Bloque de control de reloj de Intel con entrada de habilitación (`ena = advance`), libre de glitches. Su salida es `sys_clk`. |
+| ALTCLKCTRL | Bloque de control de reloj de Intel con entrada de habilitación (`ena = advance`), libre de glitches. Su salida es `cpu_clk`. |
+| `cpu_ce` | Igual a `advance`. Indica a los adaptadores que el flanco actual de `CLOCK_50` también llega al CPU. |
 | `SW[1]` | Con `1`, los HEX muestran el estado de la FSM y el PC (ver abajo). |
 
-**Un pulso = un ciclo de reloj.** En modo paso a paso `sys_clk` produce un único flanco por pulsación de `KEY[1]`. Ese reloj alimenta todo `system_top` (CPU, árbitro, router, memorias y registros) y el lado de bus de `vjtag_bus_bridge`. En modo automático `ena = 1` y `sys_clk` es `CLOCK_50`.
+**Alcance.** El paso a paso detiene solo el CPU. `bus_arbiter`, `mmio_router`, las cuatro memorias, `control_regs`, los registros LEDR y HEX y `vjtag_bus_bridge` siguen con `CLOCK_50`, de modo que el host lee y escribe MMIO mientras se observa el procesador. En modo automático `ena = 1`, `cpu_clk` tiene los mismos flancos que `CLOCK_50` y los adaptadores son transparentes. El ALTCLKCTRL registra `ena` en el flanco de bajada, por lo que `cpu_ce` muestreado en un flanco de subida coincide con la presencia de ese flanco en `cpu_clk`.
 
-**Transacción `valid/ready` en curso.** Como manager y subordinados comparten `sys_clk`, entre dos pulsaciones no cambia ningún registro. `valid`, `addr`, `wdata`, `we`, el estado de la RAM (`rd_done`) y el lock del árbitro quedan congelados; `ready` es combinacional de ese estado congelado. La transacción avanza un ciclo por pulsación y se completa en el flanco en que `ready = 1`, igual que a 50 MHz. Si el host vJTAG pide el bus en paso a paso, su lado `tck` sigue recibiendo comandos, pero la transacción en el bus también avanza solo con pulsaciones; por eso la carga de firmware e imagen se hace en modo automático.
+**Un pulso = un estado de la FSM.** Entre dos pulsaciones los adaptadores completan la transacción pendiente, así que cada pulso encuentra `ready = 1` y la FSM avanza al estado siguiente.
+
+**Transacción `valid/ready` con el CPU detenido.** El CPU mantiene `valid = 1` hasta recibir un flanco con `ready = 1`, pero el bus responde en pocos ciclos de `CLOCK_50`. `cpu_step_adapter` resuelve esa diferencia:
+
+| Condición | Comportamiento |
+|---|---|
+| El bus responde con `cpu_ce = 0` | Guarda `rdata`, marca la transacción como completada y retira `valid` del bus. |
+| Transacción completada | Entrega al CPU `ready = 1` y el dato guardado hasta el siguiente flanco de `cpu_clk`. |
+| Llega un flanco de `cpu_clk` | Borra la marca; la siguiente transacción del CPU sale al bus. |
+| `start` o soft reset | Descarta la respuesta guardada junto con el estado del CPU. |
+
+Retirar `valid` evita que una escritura se repita en cada ciclo y deja el bus libre para el host. Como la respuesta queda guardada, una lectura entrega al CPU el valor de la memoria en el momento en que el bus atendió la petición, aunque el host escriba esa dirección antes del siguiente pulso.
+
+**Acceso del host.** Durante una ejecución en paso a paso `busy = 1`: el host lee cualquier región y escribe las que permite la Tabla 2, y las escrituras a la IMEM y los `start` se ignoran igual que a 50 MHz.
 
 **Observación del estado en HEX.** `rv32i_cpu` tiene dos salidas de observación, `dbg_pc` y `dbg_state`. `top_level` las pasa por `hex_view`, que con `SW[1] = 1` entrega a `hex_display` el número `estado * 10000 + PC`:
 
@@ -591,7 +631,7 @@ Se reutiliza el selector de modo del Sprint 2 (`sync_double_flop`, `edge_detecto
 | 0 | HEX5 a HEX0: índice de lectura del firmware, en decimal (sección 12). |
 | 1 | HEX5-HEX4: estado de la FSM, `00` a `10` (orden de `state_t` en `cpu_pkg`). HEX3-HEX0: PC en bytes, `0000` a `8188`. |
 
-Con `SW[0] = 1` y `SW[1] = 1`, cada pulsación de `KEY[1]` avanza un ciclo y se ve el cambio en los displays.
+Con `SW[0] = 1` y `SW[1] = 1`, cada pulsación de `KEY[1]` avanza un estado y se ve el cambio en los displays.
 
 ---
 

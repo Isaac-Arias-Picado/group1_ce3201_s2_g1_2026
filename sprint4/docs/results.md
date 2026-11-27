@@ -30,13 +30,13 @@ Se reportan los resultados de verificación y de implementación física del mic
 | Unitarias Cocotb | `mmio_router` | 3 | 3 |
 | Unitarias Cocotb | `ram_m10k` | 6 | 6 |
 | Unitarias Cocotb | `rv32i_cpu` | 2 | 2 |
-| Sistema E2E (AC 7, AC 11) | `e2e` | 4 | 4 |
-| Modo paso a paso (AC 4) | `step_clock` | 10 | 10 |
+| Sistema E2E (AC 7, AC 11) | `e2e` | 5 | 5 |
+| Modo paso a paso (AC 4) | `step_clock` | 15 | 15 |
 | HEX en decimal (AC 8) | `hex_display` | 5 | 5 |
 | Selección de HEX: índice o estado y PC (AC 4) | `hex_view` | 4 | 4 |
-| **Total Cocotb** | | **82** | **82** |
+| **Total Cocotb** | | **88** | **88** |
 | Sistema con colisiones host/CPU (Questa) | `tests/sv/tb_system_top.sv` | 17 | 17 |
-| Validación por mutación | `tests/mutation/mutate_check.py` | 11 mutaciones | 11 detectadas |
+| Validación por mutación | `tests/mutation/mutate_check.py` | 12 mutaciones | 12 detectadas |
 | Lint Verilator `-Wall` | `make -C sprint4/tests/cocotb lint` | n. a. | sin advertencias |
 | Síntesis y temporización | Quartus Prime Lite 25.1, `5CSXFC6D6F31C6` | n. a. | sin violaciones |
 | Sistema en placa (AC 9) | `run_system.py` sobre la DE10-Standard | 1 corrida | histograma e imagen exactos |
@@ -47,7 +47,7 @@ Un solo comando ejecuta las suites Cocotb y el lint, el mismo que corre el CI (`
 make -C sprint4/tests/cocotb
 ```
 
-En la corrida del 22 de noviembre de 2026 (Verilator 5.036 local) el `make` terminó con código 0: 82 de 82 pruebas, lint sin advertencias, 17 de 17 en Questa con el resumen consistente con las fuentes (`parse_logs.py --verify`) y 11 de 11 mutaciones detectadas.
+En la corrida del 26 de noviembre de 2026 (Verilator 5.036 local) el `make` terminó con código 0: 88 de 88 pruebas, lint sin advertencias, 17 de 17 en Questa con el resumen consistente con las fuentes (`parse_logs.py --verify`) y 12 de 12 mutaciones detectadas.
 
 ---
 
@@ -148,6 +148,7 @@ De la traza se obtiene:
 | `test_e2e_basic` | Sin stalls | `done_flag = 1`, `illegal_instruction = 0`, 11 067 ciclos, 0 discrepancias en `HIST` e `IMG_OUT` |
 | `test_e2e_with_stalls` | `ready = 0` durante 2 de cada 7 ciclos en ambos buses del CPU; el host nunca recibe stall | 12 891 ciclos (+1 824, +16,5 %), 0 discrepancias |
 | `test_e2e_restart` | Segundo `start` con `THRESHOLD = 64`, y un `start` a mitad de la ejecución | Resultados exactos con el nuevo umbral; el `start` con `busy = 1` se ignora |
+| `test_e2e_sin_histograma` | `firmware_sin_hist_pure.hex` | 3 112 ciclos, binarización exacta e histograma sin escrituras |
 | `test_e2e_cycle_model` | `N` = 16, 32 y 64 | Ver sección 5.4 |
 
 Un resultado exacto con stalls en ambos buses indica que ninguna instrucción se pierde ni se repite. El incremento de 16,5 % depende de la fracción de ciclos en que el CPU tiene la concesión del bus; se reporta como medición y no se modela.
@@ -177,7 +178,7 @@ Compilacion/simulacion - Errores: 0
 Compilacion/simulacion - Warnings: 0
 Testbenches ejecutados: 1/1
 Tests totales: 17
-SOURCES_SHA256=1dd351e0ebbdba056a50e0c88219f8206baf19c7ccc16bb61ed1788d31636896
+SOURCES_SHA256=69c5f508013a5270c8ad722706bf02a0bfe5e48035d23097000231a26ccf7200
 ERRORS=0
 WARNINGS=0
 ALL_TESTS_PASSED
@@ -218,6 +219,7 @@ Nota sobre los cursores de las figuras 2 y 4: al tomar las capturas, algunos cur
 | M10 | `slt` compara sin signo | `alu` | detectada |
 | M11 | `sra` no conserva el signo | `alu` | detectada |
 | M12 | el PC avanza mientras una escritura espera `dmem_ready` | `e2e` | detectada |
+| M13 | `cpu_step_adapter` no retiene la respuesta del bus | `step_clock` | detectada |
 
 El análisis dejó dos observaciones:
 
@@ -286,6 +288,8 @@ El costo por píxel es de 53 ciclos en la etapa B y de 40 a 45 en la C.
 
 La etapa A limpia los 256 contadores. La B calcula el histograma y escribe el índice en HEX en cada iteración. La C binariza contra `THRESHOLD` y al final escribe `STATUS = 2` (`done`).
 
+`firmware_sin_hist.s` (21 instrucciones, mismo subconjunto) omite las etapas A y B y escribe el índice en HEX durante la binarización (`architecture.md`, sección 4.1).
+
 ---
 
 ## 8. Host Python contra el servidor simulado (AC 9)
@@ -329,7 +333,7 @@ Con `TH = 255` la salida es negra excepto un píxel blanco, que corresponde al b
 
 ## 9. Síntesis y temporización
 
-Los reportes de `sprint4/output_files/` corresponden a la compilación completa del sistema integrado con Quartus Prime Lite 25.1 (build 1129), dispositivo `5CSXFC6D6F31C6` (Cyclone V SoC de la DE10-Standard). El flujo terminó con estado `Successful` y la restricción de reloj es `CLOCK_50` a 20 ns (`top_level.sdc`). Los reportes se generaron sin la instancia de SignalTap de la sección 9.4, que agrega lógica y memoria de captura ajenas al diseño. El `.qsf` versionado tiene SignalTap activo (`ENABLE_SIGNALTAP`); para reproducir estas cifras hay que desactivarlo. La selección de HEX con `SW[1]` (`hex_view`) se agregó después de estos reportes.
+Los reportes de `sprint4/output_files/` corresponden a la compilación completa del sistema integrado con Quartus Prime Lite 25.1 (build 1129), dispositivo `5CSXFC6D6F31C6` (Cyclone V SoC de la DE10-Standard). El flujo terminó con estado `Successful` y la restricción de reloj es `CLOCK_50` a 20 ns (`top_level.sdc`). Los reportes se generaron sin la instancia de SignalTap de la sección 9.4, que agrega lógica y memoria de captura ajenas al diseño. El `.qsf` versionado tiene SignalTap activo (`ENABLE_SIGNALTAP`); para reproducir estas cifras hay que desactivarlo. La selección de HEX con `SW[1]` (`hex_view`) y los adaptadores del paso a paso (`cpu_step_adapter`) se agregaron después de estos reportes.
 
 ### 9.1 Recursos
 
@@ -415,7 +419,22 @@ El valor final `016383` coincide con el último índice de píxel y confirma la 
 
 *Figura 19. Con `SW[0] = 1`, diez pulsaciones: una instrucción de salto (`ir_reg = FF05CAE3`, estado `8h` BRANCH) entre `addi` (`00458593`) y `add` (`00B386B3`); `pc_reg` pasa de `0x30` a `0x34` y retrocede a `0x28`, como corresponde a un salto hacia atrás tomado.*
 
+Las capturas de paso a paso (figuras 17 a 19) corresponden a una compilación en la que el pulso habilitaba el reloj de todo `system_top`. En el diseño actual solo habilita el reloj del CPU; la secuencia del CPU que muestran, un estado de la FSM por pulsación, es la misma.
+
 `done_flag` sube cuando el firmware escribe `STATUS` y `cpu_run` baja un ciclo después, de modo que el CPU se detiene por `done`. Las capturas de paso a paso se dispararon con `cpu_run` y las transiciones de `pc_reg`; el pulso de `KEY[1]` solo se aprecia en `captura3b_pulso`. Las capturas cubren ventanas cortas de una ejecución de unos 1,5 millones de ciclos.
+
+### 9.5 Paso a paso con acceso del host
+
+Prueba del 26 de noviembre de 2026 en la DE10-Standard, con el diseño actual compilado en Quartus Prime Lite 20.1.1 (setup de `CLOCK_50` en el peor modelo: +4,013 ns, con SignalTap). El host usó `consola.py` y `firmware_sin_hist` sobre `test.jpeg`.
+
+| Paso | Observación |
+|---|---|
+| `image test.jpeg` en modo automático, `TH = 128` | `done`, imagen de salida exacta |
+| `SW[0] = 1`, `TH = 200`, `start`, sin pulsaciones | `STATUS = 1` (`busy`), `IMG_IN[0] = 182`, `IMG_OUT[0] = 255` de la ejecución anterior: el host lee con el CPU detenido |
+| `SW[0] = 0` | El CPU termina: `done = 1`, registro HEX = 65532 (desplazamiento del último píxel) |
+| `SW[0] = 1`, `TH = 100`, `start` y pulsaciones de `KEY[1]` | `IMG_OUT[0]` pasa de 0 a 255 en la pulsación 61, con los HEX en `050060` (MEM_WRITE, PC 60) |
+
+El número de pulsación coincide con la simulación. Con `firmware.s` la primera escritura de un píxel requiere cerca de 4 000 pulsaciones, porque antes se limpian los 256 contadores.
 
 ---
 
@@ -425,8 +444,9 @@ El valor final `016383` coincide con el último índice de píxel y confirma la 
 - `stall_inject` es solo de simulación, afecta `FETCH` y `DATA` y no retiene `valid` hacia el esclavo (sección 5.3).
 - El CI no vuelve a correr Questa: audita el resumen local mediante el hash de las fuentes.
 - Varios commits del 15 de noviembre comparten la misma marca de tiempo: el trabajo se desarrolló en local y se dividió en commits temáticos que se publicaron en un solo push. La suite del docente entró en `03df0f9`; antes existían pruebas unitarias por módulo. Los bloques posteriores (`step_clock`, `hex_view`) entraron con sus pruebas en el mismo pull request.
-- La selección de HEX con `SW[1]` se verificó en simulación (`hex_view`, `step_clock`); falta su captura en placa.
-- La medición en placa fue una sola corrida con una imagen y `TH = 128`; el tiempo de ejecución del CPU no se midió por separado.
+- En paso a paso, completar una imagen exige un número de pulsaciones impracticable: se observan las primeras instrucciones y se vuelve al modo automático para terminar.
+- Las capturas de SignalTap del paso a paso son anteriores al cambio de alcance del reloj (sección 9.4).
+- La medición en placa de la sección 9.3 fue una sola corrida con una imagen y `TH = 128`; el tiempo de ejecución del CPU no se midió por separado.
 - Si el host aborta por `--max-wait`, no distingue píxeles no procesados de píxeles negros, porque la RAM de salida conserva ceros.
 
 ---
@@ -468,7 +488,8 @@ Artefactos generados y no versionados: `tests/rv32i_prof/results/dashboard_cpu.h
 - El RV32I multiciclo Harvard aprueba los 29 casos del testbench del docente con las fuentes del equipo, sin advertencias de Verilator, y la traza confirma la secuencia de estados prevista para cada clase de instrucción.
 - El sistema ejecuta el firmware y produce histograma y binarización exactos, con y sin stalls en ambos buses, y vuelve a ejecutar desde `PC = 0` con cada `start`.
 - El modelo de ciclos coincide exactamente con la simulación para `N` = 16, 32 y 64. Para la imagen completa da entre 1,53 y 1,61 millones de ciclos (30,6 a 32,2 ms a 50 MHz).
-- Las pruebas detectan los 11 defectos inyectados.
+- Las pruebas detectan los 12 defectos inyectados.
 - La síntesis en Quartus 25.1 usa 1 705 ALMs (4 %), 136 bloques M10K (20 % de los bits) y ningún DSP ni PLL, y cumple temporización a 50 MHz con holgura de setup de +3,607 ns y Fmax de 61,0 MHz en el peor modelo.
 - En la DE10-Standard, `run_system.py` cargó el firmware y la imagen por vJTAG, el CPU llegó a `done`, y el histograma y la imagen binarizada coinciden con la referencia; los displays muestran `016383` al terminar y `000000` tras el reset.
 - Las capturas de SignalTap confirman el arranque, un acceso a datos, el fin por `done` y el avance de un ciclo por pulsación de `KEY[1]`. Este documento no incluye el análisis de atributos (DI y HI) ni el camino crítico.
+- En paso a paso solo se detiene el CPU: en la placa el host leyó MMIO sin pulsaciones y observó la escritura del primer píxel en la pulsación prevista.
