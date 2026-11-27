@@ -117,29 +117,32 @@ def wait_finish(conn, poll_interval, max_wait):
     return "hang", max_wait
 
 def validate(pixels, threshold, hist, out):
-    """Compara contra el resultado exacto calculado con NumPy."""
+    """Compara contra el resultado exacto calculado con NumPy.
+    Con hist = None solo se valida la imagen de salida."""
     px = np.asarray(pixels)
-    exp_hist = np.bincount(px, minlength=HIST_BINS)
     exp_out = np.where(px >= threshold, 255, 0)
-    got_hist = np.asarray(hist)
     got_out = np.asarray(out) & 0xFF
 
     ok = True
-    if got_hist.sum() != PIXEL_COUNT:
-        print(f"  FAIL: suma del histograma = {got_hist.sum()}, esperado {PIXEL_COUNT}")
-        ok = False
-    bad_bins = np.flatnonzero(got_hist != exp_hist)
-    if bad_bins.size:
-        k = bad_bins[0]
-        print(f"  FAIL: {bad_bins.size} contadores distintos (ej. bin {k}: {got_hist[k]} vs {exp_hist[k]})")
-        ok = False
+    if hist is not None:
+        exp_hist = np.bincount(px, minlength=HIST_BINS)
+        got_hist = np.asarray(hist)
+        if got_hist.sum() != PIXEL_COUNT:
+            print(f"  FAIL: suma del histograma = {got_hist.sum()}, esperado {PIXEL_COUNT}")
+            ok = False
+        bad_bins = np.flatnonzero(got_hist != exp_hist)
+        if bad_bins.size:
+            k = bad_bins[0]
+            print(f"  FAIL: {bad_bins.size} contadores distintos (ej. bin {k}: {got_hist[k]} vs {exp_hist[k]})")
+            ok = False
     bad_px = np.flatnonzero(got_out != exp_out)
     if bad_px.size:
         i = bad_px[0]
         print(f"  FAIL: {bad_px.size} píxeles distintos (ej. píxel {i}: {got_out[i]} vs {exp_out[i]})")
         ok = False
     if ok:
-        print("  PASS: histograma e imagen de salida exactos")
+        checked = "imagen de salida exacta" if hist is None else "histograma e imagen de salida exactos"
+        print(f"  PASS: {checked}")
     return ok
 
 def display(pixels, out, hist, threshold, save_path, show):
@@ -148,7 +151,9 @@ def display(pixels, out, hist, threshold, save_path, show):
         matplotlib.use("Agg")       # sin ventana: solo guardar el PNG
     import matplotlib.pyplot as plt
 
-    fig, (ax0, ax1, ax2) = plt.subplots(1, 3, figsize=(15, 5))
+    panels = 2 if hist is None else 3
+    fig, axes = plt.subplots(1, panels, figsize=(5 * panels, 5))
+    ax0, ax1 = axes[0], axes[1]
     ax0.imshow(np.reshape(pixels, (IMAGE_HEIGHT, IMAGE_WIDTH)), cmap="gray", vmin=0, vmax=255)
     ax0.set_title("Entrada (original)")
     ax1.imshow(np.reshape(np.asarray(out) & 0xFF, (IMAGE_HEIGHT, IMAGE_WIDTH)),
@@ -158,13 +163,15 @@ def display(pixels, out, hist, threshold, save_path, show):
         ax.set_xticks([])
         ax.set_yticks([])
 
-    ax2.bar(range(HIST_BINS), hist, width=1.0)
-    ax2.axvline(threshold, color="red", linestyle="--", label=f"umbral = {threshold}")
-    ax2.set_xlim(0, HIST_BINS - 1)
-    ax2.set_xlabel("Intensidad")
-    ax2.set_ylabel("Frecuencia")
-    ax2.set_title("Histograma (calculado por el RV32I)")
-    ax2.legend()
+    if hist is not None:
+        ax2 = axes[2]
+        ax2.bar(range(HIST_BINS), hist, width=1.0)
+        ax2.axvline(threshold, color="red", linestyle="--", label=f"umbral = {threshold}")
+        ax2.set_xlim(0, HIST_BINS - 1)
+        ax2.set_xlabel("Intensidad")
+        ax2.set_ylabel("Frecuencia")
+        ax2.set_title("Histograma (calculado por el RV32I)")
+        ax2.legend()
 
     fig.tight_layout()
     if save_path:
@@ -178,6 +185,8 @@ def main(argv=None):
     p.add_argument("image", type=Path)
     p.add_argument("--firmware", type=Path, default=DEFAULT_FIRMWARE)
     p.add_argument("--threshold", type=int, default=128)
+    p.add_argument("--sin-histograma", action="store_true",
+                   help="el firmware no calcula histograma: solo validar la imagen de salida")
     p.add_argument("--delay", type=float, default=0.0, help="pausa entre escrituras (s)")
     p.add_argument("--max-wait", type=float, default=30.0, help="espera máxima del script (s)")
     p.add_argument("--poll", type=float, default=0.1)
@@ -222,7 +231,7 @@ def main(argv=None):
             return 1
 
         print("[5/6] Descargando resultados")
-        hist = read_block(conn, HIST_BASE, HIST_BINS, "histograma")
+        hist = None if args.sin_histograma else read_block(conn, HIST_BASE, HIST_BINS, "histograma")
         out = read_block(conn, IMG_OUT_BASE, PIXEL_COUNT, "salida")
 
         print("[6/6] Validando")
