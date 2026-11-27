@@ -20,7 +20,8 @@ module top_level (
     logic [3:0]                     cpu_state;
     logic [HEX_DIGITS*SEG_WIDTH-1:0] hex_segments;
 
-    logic sys_clk;
+    logic cpu_clk;
+    logic cpu_ce;
     logic sys_rst_n;
 
     // KEY[0] es asincrono: se sincroniza a CLOCK_50, que nunca se detiene.
@@ -30,13 +31,15 @@ module top_level (
         .rst_n(sys_rst_n)
     );
 
-    // SW[0]: 0 = automatico (CLOCK_50), 1 = paso a paso con KEY[1].
+    // Reloj del CPU. SW[0]: 0 = automatico (CLOCK_50), 1 = paso a paso con KEY[1].
+    // El resto del sistema corre siempre con CLOCK_50.
     step_clock u_step_clock (
         .clk_50(CLOCK_50),
         .rst_n(sys_rst_n),
         .mode_step(SW[0]),
         .step_n(KEY[1]),
-        .sys_clk(sys_clk)
+        .cpu_clk(cpu_clk),
+        .cpu_ce(cpu_ce)
     );
 
     // ---------------- Virtual JTAG (dominio tck) ----------------
@@ -89,7 +92,7 @@ module top_level (
         .jtag_write_toggle(jtag_write_toggle)
     );
 
-    // ---------------- Puente tck -> sys_clk ----------------
+    // ---------------- Puente tck -> CLOCK_50 ----------------
     logic [31:0] vjtag_addr;
     logic [31:0] vjtag_wdata;
     logic [31:0] vjtag_rdata;
@@ -103,7 +106,7 @@ module top_level (
     ) u_vjtag_bus_bridge (
         .tck(tck),
         .aclr(KEY[0]),
-        .clk(sys_clk),
+        .clk(CLOCK_50),
         .rst_n(sys_rst_n),
         .ir_in(ir_in),
         .jtag_write_toggle(jtag_write_toggle),
@@ -121,8 +124,10 @@ module top_level (
 
     // ---------------- Sistema ----------------
     system_top u_system (
-        .clk(sys_clk),
+        .clk(CLOCK_50),
         .rst_n(sys_rst_n),
+        .cpu_clk(cpu_clk),
+        .cpu_ce(cpu_ce),
         .vjtag_addr(vjtag_addr),
         .vjtag_wdata(vjtag_wdata),
         .vjtag_we(vjtag_we),

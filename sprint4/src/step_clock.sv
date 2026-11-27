@@ -3,7 +3,8 @@ module step_clock (
     input  logic rst_n,
     input  logic mode_step,
     input  logic step_n,
-    output logic sys_clk
+    output logic cpu_clk,
+    output logic cpu_ce      // 1: cpu_clk tiene flanco en el flanco actual de clk_50
 );
 
     logic mode_sync;
@@ -33,6 +34,7 @@ module step_clock (
     );
 
     assign advance = mode_sync ? step_pulse : 1'b1;
+    assign cpu_ce  = advance;
 
     altclkctrl #(
         .clock_type("Global Clock"),
@@ -46,7 +48,7 @@ module step_clock (
         .inclk({3'b000, clk_50}),
         .clkselect(2'b00),
         .ena(advance),
-        .outclk(sys_clk)
+        .outclk(cpu_clk)
     );
 
 endmodule : step_clock

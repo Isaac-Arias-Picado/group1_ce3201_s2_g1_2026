@@ -21,6 +21,7 @@ SYSTEM_SOURCES := \
     $(SRC_DIR)/mmio_router.sv \
     $(SRC_DIR)/ram_m10k.sv \
     $(SRC_DIR)/control_regs.sv \
+    $(SRC_DIR)/cpu_step_adapter.sv \
     $(SRC_DIR)/system_top.sv
 
 all: lint alu bus_arbiter control_unit mmio_router ram_m10k rv32i_cpu rv32i_prof e2e step_clock hex_display hex_view

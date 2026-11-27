@@ -82,6 +82,10 @@ MUTATIONS = [
      "result = $signed(src_a) >>> src_b[$clog2(WIDTH)-1:0];",
      "result = src_a >> src_b[$clog2(WIDTH)-1:0];",
      "alu", "SRA no conserva el signo"),
+    ("M13", "sprint4/src/cpu_step_adapter.sv",
+     "assign capture = bus_valid & bus_ready & ~cpu_ce;",
+     "assign capture = 1'b0;",
+     "step_clock", "el adaptador no retiene la respuesta del bus con el CPU pausado"),
 ]
 
 
