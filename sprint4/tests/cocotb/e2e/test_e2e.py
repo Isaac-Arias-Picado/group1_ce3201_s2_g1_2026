@@ -5,6 +5,7 @@ from cocotb.triggers import RisingEdge, ClockCycles, Timer
 
 # ---------------- Constantes ----------------
 
+IMEM_BASE       = 0x00000
 CTRL_ADDR       = 0x50000
 THRESHOLD_ADDR  = 0x5000C
 IMG_SIZE_ADDR   = 0x50010
@@ -230,6 +231,40 @@ async def test_e2e_restart(dut):
 
     await verify_results(dut, rerun)
     dut._log.info(f"test_e2e_restart PASS (1a: {first_cycles} ciclos, 2a: {total} ciclos)")
+
+# ---------------- Firmware sin histograma ----------------
+
+def load_words(path):
+    with open(path) as f:
+        return [int(line, 16) for line in f if line.strip()]
+
+
+async def load_imem(dut, words):
+    for index, word in enumerate(words):
+        await host_write(dut, IMEM_BASE + INSTR_BYTES * index, word)
+
+
+@cocotb.test()
+async def test_e2e_sin_histograma(dut):
+    """El host carga firmware_sin_hist: binariza la imagen y no escribe el histograma."""
+    expected = load_expected()
+    firmware_dir = Path(__file__).parents[3] / "firmware"
+    num_pixels = expected["num_pixels"]
+    await setup_reset(dut)
+    await load_imem(dut, load_words(firmware_dir / "firmware_sin_hist_pure.hex"))
+    for index in range(HIST_BINS):
+        dut.dut_inst.u_hist.mem[index].value = 0
+    await configure_and_start(dut, num_pixels, expected["threshold"])
+
+    ok, cycles = await wait_done(dut, max_cycles=MAX_CYCLES)
+    assert ok, "timeout con firmware_sin_hist"
+    assert int(dut.hex_out.value) == INSTR_BYTES * (num_pixels - 1), "HEX final incorrecto"
+    await verify_results(dut, dict(expected, histogram=[0] * HIST_BINS))
+    dut._log.info(f"firmware_sin_hist: done en {cycles} ciclos")
+
+    # La IMEM conserva su contenido entre pruebas: restaurar el firmware completo
+    await load_imem(dut, load_words(firmware_dir / "firmware_pure.hex"))
+
 
 # ---------------- Modelo de ciclos del firmware ----------------
 
