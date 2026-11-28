@@ -1,5 +1,5 @@
 Fitter report for top_level
-Fri Nov 27 12:49:57 2026
+Sat Nov 28 16:38:47 2026
 Quartus Prime Version 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
 
 
@@ -67,7 +67,7 @@ on the Quartus Prime software download page.
 +-----------------------------------------------------------------------------------+
 ; Fitter Summary                                                                    ;
 +---------------------------------+-------------------------------------------------+
-; Fitter Status                   ; Successful - Fri Nov 27 12:49:57 2026           ;
+; Fitter Status                   ; Successful - Sat Nov 28 16:38:47 2026           ;
 ; Quartus Prime Version           ; 25.1std.0 Build 1129 10/21/2025 SC Lite Edition ;
 ; Revision Name                   ; top_level                                       ;
 ; Top-level Entity Name           ; top_level                                       ;
@@ -157,19 +157,19 @@ on the Quartus Prime software download page.
 ; Number detected on machine ; 16          ;
 ; Maximum allowed            ; 10          ;
 ;                            ;             ;
-; Average used               ; 1.09        ;
+; Average used               ; 1.08        ;
 ; Maximum used               ; 10          ;
 ;                            ;             ;
 ; Usage by Processor         ; % Time Used ;
 ;     Processor 1            ; 100.0%      ;
-;     Processor 2            ;   1.9%      ;
-;     Processor 3            ;   1.5%      ;
-;     Processor 4            ;   1.4%      ;
+;     Processor 2            ;   1.1%      ;
+;     Processor 3            ;   1.0%      ;
+;     Processor 4            ;   1.0%      ;
 ;     Processor 5            ;   0.8%      ;
 ;     Processor 6            ;   0.8%      ;
 ;     Processor 7            ;   0.8%      ;
 ;     Processor 8            ;   0.8%      ;
-;     Processor 9            ;   0.8%      ;
+;     Processor 9            ;   0.7%      ;
 ;     Processor 10           ;   0.7%      ;
 +----------------------------+-------------+
 
@@ -2577,31 +2577,31 @@ Info (332111): Found 2 clocks
     Info (332111):   20.000     CLOCK_50
 Info (176235): Finished register packing
     Extra Info (176219): No registers were packed into other blocks
-Info (11798): Fitter preparation operations ending: elapsed time is 00:00:07
+Info (11798): Fitter preparation operations ending: elapsed time is 00:00:09
 Info (170189): Fitter placement preparation operations beginning
 Info (14951): The Fitter is using Advanced Physical Optimization.
-Info (170190): Fitter placement preparation operations ending: elapsed time is 00:01:54
+Info (170190): Fitter placement preparation operations ending: elapsed time is 00:01:51
 Info (170191): Fitter placement operations beginning
 Info (170137): Fitter placement was successful
-Info (170192): Fitter placement operations ending: elapsed time is 00:00:26
+Info (170192): Fitter placement operations ending: elapsed time is 00:00:05
 Info (170193): Fitter routing operations beginning
 Info (170195): Router estimated average interconnect usage is 3% of the available device resources
     Info (170196): Router estimated peak interconnect usage is 35% of the available device resources in the region that extends from location X56_Y11 to location X66_Y22
 Info (170199): The Fitter performed an Auto Fit compilation.  Optimizations were skipped to reduce compilation time.
     Info (170201): Optimizations that may affect the design's routability were skipped
-Info (170194): Fitter routing operations ending: elapsed time is 00:00:16
-Info (11888): Total time spent on timing analysis during the Fitter is 10.39 seconds.
+Info (170194): Fitter routing operations ending: elapsed time is 00:00:08
+Info (11888): Total time spent on timing analysis during the Fitter is 4.56 seconds.
 Info (334003): Started post-fitting delay annotation
 Info (334004): Delay annotation completed successfully
 Info (334003): Started post-fitting delay annotation
 Info (334004): Delay annotation completed successfully
-Info (11801): Fitter post-fit operations ending: elapsed time is 00:00:07
+Info (11801): Fitter post-fit operations ending: elapsed time is 00:00:08
 Info (144001): Generated suppressed messages file D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/output_files/top_level.fit.smsg
 Info: Quartus Prime Fitter was successful. 0 errors, 5 warnings
-    Info: Peak virtual memory: 7342 megabytes
-    Info: Processing ended: Fri Nov 27 12:49:58 2026
-    Info: Elapsed time: 00:05:15
-    Info: Total CPU time (on all processors): 00:25:25
+    Info: Peak virtual memory: 7338 megabytes
+    Info: Processing ended: Sat Nov 28 16:38:48 2026
+    Info: Elapsed time: 00:04:34
+    Info: Total CPU time (on all processors): 00:24:36
 
 
 +----------------------------+
