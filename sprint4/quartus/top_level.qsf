@@ -244,7 +244,7 @@ set_global_assignment -name SYSTEMVERILOG_FILE ../src/hex_display.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../src/hex_view.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../src/mmio_router.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../src/ram_m10k.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../src/regfile_32.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../sprint3/src/regfile_32.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../../sprint2/src/reset_bridge.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../src/rv32i_cpu.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../src/step_clock.sv

@@ -10,7 +10,7 @@ CPU_SOURCES := \
     $(SRC_DIR)/alu_types_pkg.sv \
     $(SRC_DIR)/cpu_pkg.sv \
     $(SPRINT3_SRC)/register_nb.sv \
-    $(SRC_DIR)/regfile_32.sv \
+    $(SPRINT3_SRC)/regfile_32.sv \
     $(SRC_DIR)/alu.sv \
     $(SRC_DIR)/control_unit.sv \
     $(SRC_DIR)/datapath.sv \
@@ -30,7 +30,7 @@ all: lint alu bus_arbiter control_unit mmio_router ram_m10k rv32i_cpu rv32i_prof
 
 # Lint completo del RTL del sistema: cualquier advertencia detiene make (y el CI)
 lint:
-	verilator --lint-only -Wall --top-module system_top $(SYSTEM_SOURCES)
+	verilator --lint-only -Wall --top-module system_top $(CURDIR)/waivers.vlt $(SYSTEM_SOURCES)
 	verilator --lint-only -Wall --top-module hex_display $(SRC_DIR)/hex_display.sv
 	verilator --lint-only -Wall --top-module hex_view $(SRC_DIR)/hex_view.sv
 	verilator --lint-only -Wall --top-module sync_double_flop $(SPRINT2_SRC)/sync_double_flop.sv

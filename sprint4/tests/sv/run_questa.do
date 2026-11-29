@@ -21,10 +21,10 @@ eval vlog $VLOG_OPTS ../../src/alu_types_pkg.sv
 eval vlog $VLOG_OPTS ../../src/cpu_pkg.sv
 
 # ==========================================
-# CPU RV32I (register_nb se reutiliza del Sprint 3)
+# CPU RV32I (register_nb y regfile_32 se reutilizan del Sprint 3)
 # ==========================================
 eval vlog $VLOG_OPTS ../../../sprint3/src/register_nb.sv
-eval vlog $VLOG_OPTS ../../src/regfile_32.sv
+eval vlog $VLOG_OPTS ../../../sprint3/src/regfile_32.sv
 eval vlog $VLOG_OPTS ../../src/alu.sv
 eval vlog $VLOG_OPTS ../../src/control_unit.sv
 eval vlog $VLOG_OPTS ../../src/datapath.sv

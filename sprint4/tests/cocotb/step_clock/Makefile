@@ -10,7 +10,7 @@ VERILOG_SOURCES = \
     $(SPRINT4_ROOT)/src/alu_types_pkg.sv \
     $(SPRINT4_ROOT)/src/cpu_pkg.sv \
     $(SPRINT3_ROOT)/src/register_nb.sv \
-    $(SPRINT4_ROOT)/src/regfile_32.sv \
+    $(SPRINT3_ROOT)/src/regfile_32.sv \
     $(SPRINT4_ROOT)/src/alu.sv \
     $(SPRINT4_ROOT)/src/control_unit.sv \
     $(SPRINT4_ROOT)/src/datapath.sv \

@@ -7,7 +7,7 @@ VERILOG_SOURCES += $(CURDIR)/../../../src/cpu_pkg.sv
 
 # 2. Módulos reutilizados del Sprint 3
 VERILOG_SOURCES += $(CURDIR)/../../../../sprint3/src/register_nb.sv
-VERILOG_SOURCES += $(CURDIR)/../../../src/regfile_32.sv
+VERILOG_SOURCES += $(CURDIR)/../../../../sprint3/src/regfile_32.sv
 
 # 3. Módulos del Sprint 4
 VERILOG_SOURCES += $(CURDIR)/../../../src/alu.sv

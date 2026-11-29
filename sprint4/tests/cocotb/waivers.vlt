@@ -1,0 +1,7 @@
+`verilator_config
+
+// Avisos de regfile_32, que se compila sin modificar desde el Sprint 3: falta el
+// salto de linea final, mmio_addr[1:0] no se decodifica y x0 no usa reg_we[0].
+lint_off -rule EOFNEWLINE -file "*sprint3/src/regfile_32.sv"
+lint_off -rule UNUSEDSIGNAL -file "*sprint3/src/regfile_32.sv" -match "Bits of signal are not used: 'mmio_addr'[1:0]*"
+lint_off -rule UNUSEDSIGNAL -file "*sprint3/src/regfile_32.sv" -match "Bits of signal are not used: 'reg_we'[0]*"

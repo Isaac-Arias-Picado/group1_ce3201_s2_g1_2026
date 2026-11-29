@@ -293,7 +293,7 @@ El PC solo se actualiza cuando `pc_write = 1` y, en las escrituras a memoria, cu
 | Módulo | Origen | Función |
 |---|---|---|
 | `alu` | Sprint 1, adaptada | ALU de 32 bits con 10 operaciones y banderas `{Z, N, C, V}` |
-| `regfile_32` | Sprint 3, adaptado | Dos lecturas combinacionales y una escritura; x0 cableado a 0 y x1 a x31 como 31 instancias de `register_nb` |
+| `regfile_32` | Sprint 3, por referencia | Dos lecturas combinacionales y una escritura por el puerto de la FSM, con el puerto MMIO inactivo; x0 cableado a 0 y x1 a x31 como 31 instancias de `register_nb` |
 | `register_nb` | Sprint 3, por referencia | Registro de `WIDTH` bits con habilitación de escritura |
 | `ram_m10k` | Nuevo | Memoria con lectura síncrona (`DEPTH`, `INIT_FILE`); se instancia cuatro veces |
 | `hex_view` | Nuevo | Selecciona entre el registro HEX y `estado * 10000 + PC` (sección 11) |
@@ -555,7 +555,7 @@ top_level.sv
     ├── rv32i_cpu.sv
     │   ├── control_unit.sv   (cpu_pkg.sv, alu_types_pkg.sv)
     │   └── datapath.sv
-    │       ├── regfile_32.sv (adaptado Sprint 3: sin puerto MMIO)
+    │       ├── regfile_32.sv (Sprint 3, por referencia; puerto MMIO inactivo)
     │       │   └── register_nb.sv × 31 (Sprint 3, por referencia)
     │       ├── alu.sv        (adaptado Sprint 1)
     │       └── PC, IR, muxes, lógica de branch
