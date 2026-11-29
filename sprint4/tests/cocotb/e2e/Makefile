@@ -9,10 +9,8 @@
 SIM           ?= verilator
 TOPLEVEL_LANG ?= verilog
 
-PWD := $(shell pwd)
-
 # e2e → cocotb → tests → sprint4
-SPRINT4_ROOT := $(PWD)/../../..
+SPRINT4_ROOT := $(CURDIR)/../../..
 SPRINT3_ROOT := $(SPRINT4_ROOT)/../sprint3
 
 VERILOG_SOURCES = \
@@ -31,7 +29,7 @@ VERILOG_SOURCES = \
     $(SPRINT4_ROOT)/src/control_regs.sv \
     $(SPRINT4_ROOT)/src/cpu_step_adapter.sv \
     $(SPRINT4_ROOT)/src/system_top.sv \
-    $(PWD)/tb_top.sv
+    $(CURDIR)/tb_top.sv
 
 COMPILE_ARGS += -I$(SPRINT4_ROOT)/src -I$(SPRINT3_ROOT)/src
 EXTRA_ARGS   += --timing -Wno-fatal -Wno-lint -Wno-UNUSEDSIGNAL \
@@ -43,12 +41,12 @@ EXTRA_ARGS   += --timing -Wno-fatal -Wno-lint -Wno-UNUSEDSIGNAL \
 TOPLEVEL = tb_top
 
 # Re-generar la imagen si img_gen.py cambia
-$(PWD)/img_reduced.hex: $(PWD)/img_gen.py
-	cd $(PWD) && python3 img_gen.py
+$(CURDIR)/img_reduced.hex: $(CURDIR)/img_gen.py
+	cd $(CURDIR) && python3 img_gen.py
 
 .PHONY: gen_image
 gen_image:
-	cd $(PWD) && python3 img_gen.py
+	cd $(CURDIR) && python3 img_gen.py
 
 .DEFAULT_GOAL := sim
 sim: gen_image

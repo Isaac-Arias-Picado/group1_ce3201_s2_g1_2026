@@ -13,11 +13,7 @@ module altclkctrl #(
     output logic       outclk
 );
 
-    logic ena_reg;
-
-    initial begin
-        ena_reg = 1'b0;
-    end
+    logic ena_reg = 1'b0;
 
     always_ff @(negedge inclk[0]) begin
         ena_reg <= ena;
