@@ -93,7 +93,7 @@ def copy_project(destination):
     def ignore(_directory, names):
         return [n for n in names if n in IGNORED_NAMES or n.endswith(IGNORED_SUFFIXES)]
 
-    for folder in ("sprint3", "sprint4"):
+    for folder in ("sprint2", "sprint3", "sprint4"):
         shutil.copytree(REPO_ROOT / folder, destination / folder, ignore=ignore)
 
 

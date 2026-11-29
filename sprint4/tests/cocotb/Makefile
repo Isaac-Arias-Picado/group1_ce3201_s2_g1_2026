@@ -1,6 +1,7 @@
 .PHONY: all lint alu bus_arbiter control_unit mmio_router ram_m10k rv32i_cpu rv32i_prof e2e step_clock hex_display hex_view mutation clean
 
 SRC_DIR     := $(CURDIR)/../../src
+SPRINT2_SRC := $(CURDIR)/../../../sprint2/src
 SPRINT3_SRC := $(CURDIR)/../../../sprint3/src
 PROF_DIR    := $(CURDIR)/../rv32i_prof
 
@@ -31,13 +32,13 @@ lint:
 	verilator --lint-only -Wall --top-module system_top $(SYSTEM_SOURCES)
 	verilator --lint-only -Wall --top-module hex_display $(SRC_DIR)/hex_display.sv
 	verilator --lint-only -Wall --top-module hex_view $(SRC_DIR)/hex_view.sv
-	verilator --lint-only -Wall --top-module sync_double_flop $(SRC_DIR)/sync_double_flop.sv
-	verilator --lint-only -Wall --top-module edge_detector $(SRC_DIR)/edge_detector.sv
-	verilator --lint-only -Wall --top-module reset_bridge $(SRC_DIR)/reset_bridge.sv
+	verilator --lint-only -Wall --top-module sync_double_flop $(SPRINT2_SRC)/sync_double_flop.sv
+	verilator --lint-only -Wall --top-module edge_detector $(SPRINT2_SRC)/edge_detector.sv
+	verilator --lint-only -Wall --top-module reset_bridge $(SPRINT2_SRC)/reset_bridge.sv
 	verilator --lint-only -Wall --top-module vjtag_interface $(SRC_DIR)/vjtag_interface.sv
 	verilator --lint-only -Wall --top-module vjtag_bus_bridge $(SRC_DIR)/vjtag_bus_bridge.sv
 	verilator --lint-only -Wall --timing -Wno-DECLFILENAME -Wno-UNUSEDPARAM -Wno-UNUSEDSIGNAL \
-	    --top-module step_clock $(SRC_DIR)/sync_double_flop.sv $(SRC_DIR)/edge_detector.sv \
+	    --top-module step_clock $(SPRINT2_SRC)/sync_double_flop.sv $(SPRINT2_SRC)/edge_detector.sv \
 	    step_clock/altclkctrl_model.sv $(SRC_DIR)/step_clock.sv
 
 alu:

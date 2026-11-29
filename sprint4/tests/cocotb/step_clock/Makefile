@@ -2,6 +2,7 @@ SIM ?= verilator
 TOPLEVEL_LANG ?= verilog
 
 SPRINT4_ROOT := $(CURDIR)/../../..
+SPRINT2_ROOT := $(SPRINT4_ROOT)/../sprint2
 SPRINT3_ROOT := $(SPRINT4_ROOT)/../sprint3
 
 VERILOG_SOURCES = \
@@ -20,8 +21,8 @@ VERILOG_SOURCES = \
     $(SPRINT4_ROOT)/src/control_regs.sv \
     $(SPRINT4_ROOT)/src/cpu_step_adapter.sv \
     $(SPRINT4_ROOT)/src/system_top.sv \
-    $(SPRINT4_ROOT)/src/sync_double_flop.sv \
-    $(SPRINT4_ROOT)/src/edge_detector.sv \
+    $(SPRINT2_ROOT)/src/sync_double_flop.sv \
+    $(SPRINT2_ROOT)/src/edge_detector.sv \
     $(SPRINT4_ROOT)/src/step_clock.sv \
     $(CURDIR)/altclkctrl_model.sv \
     $(CURDIR)/tb_step.sv

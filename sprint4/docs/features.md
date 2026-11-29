@@ -126,7 +126,7 @@ La clasificación se hizo contra el contenido de cada módulo (puertos, parámet
 
 | Módulo | Ruta | Decisión | Notas |
 |---|---|---|---|
-| `sync_double_flop.sv`, `edge_detector.sv`, `reset_bridge.sv` | `sprint2/src/` | Reutilizar | Copias idénticas en `sprint4/src/`. Sincronizan `SW[0]` y `KEY[1]`, generan un pulso por pulsación y sincronizan el reset. |
+| `sync_double_flop.sv`, `edge_detector.sv`, `reset_bridge.sv` | `sprint2/src/` | Reutilizar | Se compilan desde `sprint2/src/`, sin copia. Sincronizan `SW[0]` y `KEY[1]`, generan un pulso por pulsación y sincronizan el reset. |
 | `ctrl_decoder.sv`, `const_bank.sv`, `display_mux.sv` | `sprint1/src/` | Descartar | Reemplazados por el decodificador RV32I y por `hex_display`. |
 | `parity_checker_*.sv` | `sprint0/src/` | Descartar | No aplica a este proyecto. |
 
