@@ -42,7 +42,7 @@ Se reportan los resultados de verificación y de implementación física del mic
 | Sistema en placa (AC 9) | `run_system.py` sobre la DE10-Standard | 1 corrida | histograma e imagen exactos |
 | Paso a paso en placa (AC 4) | `consola.py` sobre la DE10-Standard (sección 9.5) | 1 prueba | acceso del host y escritura en la pulsación prevista |
 
-Un solo comando ejecuta las suites Cocotb y el lint, el mismo que corre el CI (`gatekeeper.yml`; [ejecución en Actions](https://github.com/Isaac-Arias-Picado/group1_ce3201_s2_g1_2026/actions/runs/44409199641)):
+Un solo comando ejecuta las suites Cocotb y el lint, el mismo que corre el CI (`gatekeeper.yml`; [ejecución en Actions](https://github.com/Isaac-Arias-Picado/group1_ce3201_s2_g1_2026/actions/runs/46213785713)):
 
 ```
 make -C sprint4/tests/cocotb
@@ -209,18 +209,20 @@ Qué observar:
 
 ![Ejecución 2 con stalls: stall_inject, ready y manager activo](assets/ondas/sistema_stalls.png)
 
-*Figura 3. Ejecución 2 con `stall_inject` activo, desde el `start` en 706 290 ns: los pulsos de `stall_inject` retrasan el `ready` de los buses del CPU. La ventana abarca unos 3 900 ns, por lo que la constancia de `addr`, `wdata` y `we` durante cada stall se comprueba en `test_e2e_with_stalls`.*
+*Figura 3. Ejecución 2 con `stall_inject`: incremento del contador 7 del histograma (`0x3001c`), entre 852 030 y 852 390 ns. Mientras `dmem_ready = 0`, el CPU permanece en `MEM_READ` o `MEM_WRITE` y mantiene la dirección, el dato y `dmem_we`. Los cursores marcan 852 050, 852 110, 852 330 y 852 370 ns.*
 
 Qué observar:
 
-- 706 290 ns: `busy` sube, `done` baja y el `PC` vuelve a 0.
-- `stall_inject` pulsa 2 de cada 7 ciclos y la duración de los `FETCH` se vuelve irregular.
-- Los dos primeros pulsos de `dmem_valid` tienen `dmem_we = 0` (lectura de la configuración) y los dos siguientes `dmem_we = 1` con `dmem_wdata = 0` (limpieza del histograma).
-- La columna de valores corresponde al cursor de 1 523 930 ns y no a la ventana visible.
+- 852 050 ns: sube `stall_inject` durante la lectura (`lw`, `IR = 0007a803`) y `dmem_ready` sigue en 0.
+- 852 110 ns: sube `dmem_ready`; la FSM pasa a `MEM_WB` a los 852 130 ns.
+- 852 190 a 852 290 ns: se ejecuta `addi` (`IR = 00180813`); al capturarse el `sw` (`IR = 0107a023`), `dmem_wdata` pasa a 1.
+- 852 330 a 852 370 ns: en `MEM_WRITE`, con `stall_inject = 1`, `dmem_addr = 0x3001c`, `dmem_wdata = 1` y `dmem_we = 1` se mantienen hasta que sube `dmem_ready`.
+- En ambos accesos el host también compite por el bus (`manager_activo` pasa por `MGR_VJTAG` antes de `MGR_DATA`), de modo que la espera no se debe solo al stall.
+- La columna de valores corresponde al cursor de 852 370 ns.
 
 ![Colisión entre el host y el CPU: lock del árbitro](assets/ondas/sistema_colision_lock.png)
 
-*Figura 4. Arbitraje entre el host y el CPU al arrancar la ejecución 1 (aproximadamente 10 655 a 10 890 ns). Mientras el host mantiene transacciones activas con `vjtag_valid`, el árbitro concede el bus de instrucciones (`manager_activo = MGR_FETCH`) con `lock = 1` y `vjtag_ready` permanece en 0; al terminar esa transacción, el manager vuelve a `MGR_VJTAG` y `vjtag_ready` sube.*
+*Figura 4. Arbitraje entre el host y el CPU al arrancar la ejecución 1 (aproximadamente 10 655 a 10 890 ns). En un ciclo en que el host libera el bus, el árbitro concede el bus de instrucciones (`manager_activo = MGR_FETCH`) y activa `lock`. Aunque el host vuelve a pedir el bus, `vjtag_ready` permanece en 0 hasta que termina el fetch; entonces el manager vuelve a `MGR_VJTAG` y `vjtag_ready` sube.*
 
 Qué observar:
 
@@ -424,7 +426,7 @@ El valor final `016383` coincide con el último índice de píxel y confirma la 
 
 ### 9.4 Validación con SignalTap (AC 12)
 
-`sprint4/quartus/top_level.stp` captura a 50 MHz (`CLOCK_50`) `current_state`, `pc_reg`, `ir_reg`, `imem_valid`/`imem_ready`, `dmem_valid`/`dmem_ready`, `cpu_run`, `done_flag`, la salida del paso a paso (`advance`), el pulso del detector de flancos de `KEY[1]`, la petición de fetch que llega al árbitro (`fetch_valid`), la marca de transacción completada del adaptador de fetch (`done_q`) y `vjtag_valid`/`vjtag_ready`. Son 81 bits con un búfer de 2 048 muestras. Los estados se leen con la codificación de `cpu_pkg` (`0h` FETCH, `1h` DECODE, `2h` MEM_ADR, `3h` MEM_READ, `4h` MEM_WB, `5h` MEM_WRITE, `6h` EXECUTE, `7h` ALU_WB, `8h` BRANCH, `9h` JUMP, `Ah` LUI).
+`sprint4/quartus/top_level.stp` captura a 50 MHz (`CLOCK_50`) `current_state`, `pc_reg`, `ir_reg`, `imem_valid`/`imem_ready`, `dmem_valid`/`dmem_ready`, `cpu_run`, `done_flag`, la salida del paso a paso (`advance`), el pulso del detector de flancos de `KEY[1]`, la petición de fetch que llega al árbitro (`fetch_valid`), la marca de transacción completada del adaptador de fetch (`done_q`) y `vjtag_valid`/`vjtag_ready`. Son 80 señales de un bit con un búfer de 2 048 muestras. Los estados se leen con la codificación de `cpu_pkg` (`0h` FETCH, `1h` DECODE, `2h` MEM_ADR, `3h` MEM_READ, `4h` MEM_WB, `5h` MEM_WRITE, `6h` EXECUTE, `7h` ALU_WB, `8h` BRANCH, `9h` JUMP, `Ah` LUI).
 
 ![Captura de SignalTap del arranque](assets/signaltap/captura1_arranque.png)
 
@@ -444,7 +446,7 @@ Qué observar:
 Qué observar:
 
 - Muestra 0: el `IR` toma `01042483` (`PC = 0x14`).
-- Estados `1h`, `2h`, `3h`, `4h` en las muestras 0 a 4.
+- Estados `1h`, `2h`, `3h`, `4h` en las muestras 0 a 3.
 - Muestra 2 (`3h`): `dmem_valid` y `dmem_ready` en alto.
 - Muestra 4: vuelve a `0h` con `PC = 0x18`; la siguiente instrucción (`00C42503`) repite el patrón.
 
@@ -466,7 +468,7 @@ Qué observar:
 Qué observar:
 
 - `advance` se ve en bajo en las muestras guardadas: el CPU está en paso a paso.
-- En cada `0h`, `fetch_valid` aparece primero y después suben `imem_ready` y `done_q`.
+- En los `0h` que empiezan en las muestras 4, 8 y 12, `fetch_valid` aparece primero y después suben `imem_ready` y `done_q`.
 - Con la respuesta retenida, `fetch_valid` baja aunque `imem_valid` siga en alto: el adaptador libera el bus.
 
 ![Captura de SignalTap de una pulsación de KEY[1]](assets/signaltap/captura3b_pulso.png)

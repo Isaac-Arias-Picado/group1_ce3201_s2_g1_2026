@@ -181,7 +181,7 @@ La elección depende del contexto:
 
 ### 2.7 Costo de la instrumentación con SignalTap
 
-La compilación con la instancia de SignalTap usada en la validación física (AC 12) permite medir el costo del instrumento de depuración. La instancia muestrea 81 señales a `CLOCK_50` con un búfer de 2 048 muestras.
+La compilación con la instancia de SignalTap usada en la validación física (AC 12) permite medir el costo del instrumento de depuración. La instancia muestrea 80 señales a `CLOCK_50` con un búfer de 2 048 muestras.
 
 | Recurso | Sin SignalTap | Con SignalTap | Costo de SignalTap |
 |---|---|---|---|
@@ -192,7 +192,7 @@ La compilación con la instancia de SignalTap usada en la validación física (A
 | Fmax `CLOCK_50` (lento 85 °C) | 60,41 MHz | 58,56 MHz | −1,85 MHz |
 | Holgura de setup `CLOCK_50` (lento 85 °C) | +3,447 ns | +2,924 ns | −0,523 ns |
 
-Los 165 888 bits del búfer equivalen exactamente a 81 señales × 2 048 muestras, y ocupan 17 bloques M10K. La instrumentación agrega un tercio de la lógica y casi el doble de los registros del diseño, y reduce la Fmax un 3 %, lo que justifica tomar las métricas del sistema sin ella. La reducción de holgura se debe a que la instancia cambia la ubicación de la lógica en el dispositivo.
+Los 165 888 bits del búfer equivalen a 81 bits × 2 048 muestras (las 80 señales y la marca de discontinuidad del calificador de almacenamiento) y ocupan 17 bloques M10K. La instrumentación agrega un tercio de la lógica y casi el doble de los registros del diseño, y reduce la Fmax un 3 %, lo que justifica tomar las métricas del sistema sin ella. La reducción de holgura se debe a que la instancia cambia la ubicación de la lógica en el dispositivo.
 
 ### 2.8 Limitaciones de la comparación
 
