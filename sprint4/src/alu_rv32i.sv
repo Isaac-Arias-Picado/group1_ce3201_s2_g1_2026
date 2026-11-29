@@ -15,13 +15,16 @@ module alu_rv32i
     logic [WIDTH-1:0] base_result;
     flags_t           base_flags;
     logic             less;
+    alu_op_t          base_op;
+
+    assign base_op = alu_op_t'(op[2:0]);
 
     alu #(
         .WIDTH(WIDTH)
     ) u_alu (
         .src_a (src_a),
         .src_b (src_b),
-        .op    (alu_op_t'(op[2:0])),
+        .op    (base_op),
         .result(base_result),
         .flags (base_flags)
     );
