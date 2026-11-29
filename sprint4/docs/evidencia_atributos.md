@@ -45,14 +45,14 @@ Ambos sistemas comparten la infraestructura de comunicación: `vjtag_interface`,
 
 | Recurso | Reporte | Sprint 3 | Proyecto final | Diferencia |
 |---|---|---|---|---|
-| ALMs | `.fit.rpt` | 1 022 (2 %) | 1 835 (4 %) | +813 (+80 %) |
-| ALUTs combinacionales | `.map.rpt` | 1 210 | 2 210 | +1 000 (+83 %) |
-| Registros | `.fit.rpt` | 1 801 | 2 096 | +295 (+16 %) |
+| ALMs | `.fit.rpt` | 1 022 (2 %) | 1 847 (4 %) | +825 (+81 %) |
+| ALUTs combinacionales | `.map.rpt` | 1 210 | 2 250 | +1 040 (+86 %) |
+| Registros | `.fit.rpt` | 1 801 | 2 038 | +237 (+13 %) |
 | Registros | `.map.rpt` | 1 752 | 1 788 | +36 (+2 %) |
 | Bloques DSP | `.fit.rpt` | 0 | 1 | +1 |
 | Pines | `.fit.rpt` | 67 | 67 | — |
 
-**Lógica combinacional (+80 % en ALMs, +83 % en ALUTs).** El crecimiento viene del procesador. La FSM del Sprint 3 ejecutaba una sola operación fija por píxel; el RV32I necesita:
+**Lógica combinacional (+81 % en ALMs, +86 % en ALUTs).** El crecimiento viene del procesador. La FSM del Sprint 3 ejecutaba una sola operación fija por píxel; el RV32I necesita:
 
 - el decodificador de la unidad de control para 28 instrucciones,
 - los generadores de inmediatos de cinco formatos (I, S, B, U, J),
@@ -60,11 +60,11 @@ Ambos sistemas comparten la infraestructura de comunicación: `vjtag_interface`,
 - la ALU completa, incluido un desplazador de 32 bits (SLL, SRL, SRA),
 - la lógica de decisión de saltos y el cálculo del siguiente PC.
 
-Varios módulos del proyecto final no son parte del procesamiento y también suman lógica: `hex_display` y `hex_view` (conversión a decimal del índice y vista del estado y el PC con `SW[1]`), `step_clock` (modo paso a paso, AC 4) y las dos instancias de `cpu_step_adapter`, que permiten detener solo el CPU mientras el bus sigue a 50 MHz. El reporte de ajuste por entidad les atribuye 94,0 ALMs a `hex_display`, 9,0 a `hex_view`, 2,0 a `step_clock` y 15,1 a los dos `cpu_step_adapter`.
+Varios módulos del proyecto final no son parte del procesamiento y también suman lógica: `hex_display` y `hex_view` (conversión a decimal del índice y vista del estado y el PC con `SW[1]`), `step_clock` (modo paso a paso, AC 4) y las dos instancias de `cpu_step_adapter`, que permiten detener solo el CPU mientras el bus sigue a 50 MHz. El reporte de ajuste por entidad les atribuye 92,7 ALMs a `hex_display`, 9,5 a `hex_view`, 2,3 a `step_clock` y 14,8 a los dos `cpu_step_adapter`.
 
 **Bloque DSP.** El único DSP lo infiere Quartus en `hex_view`, que arma el número `estado × 10 000 + PC` para mostrar el estado de la FSM y el PC en los displays durante el paso a paso (`SW[1] = 1`). El CPU no usa DSP: la ALU no multiplica (RV32I base no incluye la extensión M).
 
-**Registros (+16 % en el ajuste, +2 % en la síntesis).** La cantidad casi no cambia porque el banco de 32 registros (992 bits) ya existía en el Sprint 3 como subordinado del bus; en el proyecto final pasó al interior del CPU. Lo nuevo es el PC, el IR, el registro del dato leído (96 bits) y los dos `cpu_step_adapter` (respuesta guardada de 32 bits más un bit de estado cada uno, 66 bits). La diferencia entre síntesis y ajuste se debe a registros duplicados por el Fitter para reducir el fanout.
+**Registros (+13 % en el ajuste, +2 % en la síntesis).** La cantidad casi no cambia porque el banco de 32 registros (992 bits) ya existía en el Sprint 3 como subordinado del bus; en el proyecto final pasó al interior del CPU. Lo nuevo es el PC, el IR, el registro del dato leído (96 bits) y los dos `cpu_step_adapter` (respuesta guardada de 32 bits más un bit de estado cada uno, 66 bits). La diferencia entre síntesis y ajuste se debe a registros duplicados por el Fitter para reducir el fanout.
 
 ### 2.3 Memoria
 
@@ -93,51 +93,50 @@ Los búferes de imagen ocupan casi toda la memoria en los dos diseños (1 048 57
 
 | Métrica (`CLOCK_50`) | Sprint 3 | Proyecto final |
 |---|---|---|
-| Fmax, modelo lento 85 °C | 83,67 MHz | 60,41 MHz |
-| Fmax, modelo lento 0 °C | 85,18 MHz | 62,11 MHz |
-| Holgura de setup, lento 85 °C | +8,048 ns | +3,447 ns |
-| Holgura de hold, lento 85 °C | +0,325 ns | +0,383 ns |
-| Margen sobre 50 MHz | 67 % | 21 % |
+| Fmax, modelo lento 85 °C | 83,67 MHz | 58,80 MHz |
+| Fmax, modelo lento 0 °C | 85,18 MHz | 59,76 MHz |
+| Holgura de setup, lento 85 °C | +8,048 ns | +2,994 ns |
+| Holgura de hold, lento 85 °C | +0,325 ns | +0,374 ns |
+| Margen sobre 50 MHz | 67 % | 18 % |
 
-Los dos diseños cumplen la restricción de 50 MHz sin holguras negativas, pero el RV32I pierde un 28 % de Fmax.
+Los dos diseños cumplen la restricción de 50 MHz sin holguras negativas, pero el RV32I pierde un 30 % de Fmax.
 
-**Camino crítico del proyecto final.** Se extrajo de la compilación de los reportes, con la restricción de `top_level.sdc` cargada (modelo lento a 85 °C, holgura de +3,447 ns):
+**Camino crítico del proyecto final.** Se extrajo de la compilación de los reportes, con la restricción de `top_level.sdc` cargada (modelo lento a 85 °C, holgura de +2,994 ns):
 
 ```tcl
-report_timing -setup -npaths 1 -detail full_path -to_clock CLOCK_50 -file camino_critico.txt
+report_timing -setup -npaths 1 -detail full_path -to_clock [get_clocks {CLOCK_50}] -file ../docs/assets/timing/camino_critico.txt
 ```
 
 El reporte completo está en [`assets/timing/camino_critico.txt`](assets/timing/camino_critico.txt).
 
 | Propiedad | Valor |
 |---|---|
-| Origen | `rv32i_cpu\|datapath\|ir_reg[23]` (copia duplicada por el Fitter) |
-| Destino | `ram_m10k:u_img_in\|...\|ram_block1a7~porta_we_reg` (habilitación de escritura de la M10K) |
-| Retardo de datos | 16,691 ns |
+| Origen | `regfile_32\|register_nb:g_reg[2].u_reg\|q[0]` (bit 0 del registro `x2`) |
+| Destino | `ram_m10k:u_img_out\|...\|ram_block1a13~porta_we_reg` (habilitación de escritura de la M10K) |
+| Retardo de datos | 17,138 ns |
 | Niveles lógicos | 12 |
-| Interconexión / celdas | 10,870 ns (65 %) / 5,821 ns (35 %) |
-| Skew de reloj | +0,308 ns |
+| Interconexión / celdas | 11,097 ns (65 %) / 6,041 ns (35 %) |
+| Skew de reloj | +0,302 ns |
 
 | # | Tramo | Nodos del reporte | Tiempo acumulado | Retardo del tramo |
 |---|---|---|---|---|
-| 0 | Salida del registro de origen | `ir_reg[23]~DUPLICATE` (fanout 51) | 3,780 ns | — |
-| 1 | Banco de registros: puerto de lectura | `u_regfile\|Mux36~2`, `Mux36~4` | 7,664 ns | 3,884 ns |
-| 2 | Datapath: selección de operando | `Mux27~0` (fanout 38) | 8,315 ns | 0,651 ns |
-| 3 | ALU: suma y selección del resultado | `u_alu\|Selector17~2`, `Selector28~6`, `Selector28~9` | 12,369 ns | 4,054 ns |
-| 4 | Árbitro: multiplexor de dirección del bus | `u_arb\|Selector28~4` (fanout 280) | 13,412 ns | 1,043 ns |
-| 5 | Router: decodificación y `valid` del subordinado | `u_router\|Equal5~*`, `Selector0~5` (fanout 48) | 16,014 ns | 2,602 ns |
-| 6 | M10K: decodificador interno de bloques | `u_img_in\|...\|decode2\|eq_node[0]~1` (fanout 32) | 17,140 ns | 1,126 ns |
-| 7 | Habilitación de escritura de la M10K | `ram_block1a7\|portawe` | 20,471 ns | 3,331 ns |
+| 0 | Salida del registro de origen | `g_reg[2].u_reg\|q[0]` (fanout 2) | 3,784 ns | — |
+| 1 | Banco de registros: puerto de lectura | `u_regfile\|Mux64~6`, `Mux64~9` | 6,865 ns | 3,081 ns |
+| 2 | Datapath: selección de operando | `Mux31~0` (fanout 68) | 8,090 ns | 1,225 ns |
+| 3 | ALU: desplazador y selección del resultado | `u_alu\|ShiftLeft0~20`, `Selector5~0` a `Selector5~4` | 13,457 ns | 5,367 ns |
+| 4 | Router: decodificación y `valid` del subordinado | `u_router\|Equal0~0`, `target.T_CTRL~0`, `Selector0~6` (fanout 51) | 16,732 ns | 3,275 ns |
+| 5 | M10K: decodificador interno de bloques | `u_img_out\|...\|decode2\|eq_node[0]~1` (fanout 32) | 17,749 ns | 1,017 ns |
+| 6 | Habilitación de escritura de la M10K | `ram_block1a13\|portawe` | 20,922 ns | 3,173 ns |
 
 **Interpretación.**
 
-1. **Qué recorre el camino.** `ir_reg[23]` pertenece al campo `rs2` de la instrucción (bits 24:20) y selecciona el registro que entrega el segundo puerto de lectura del banco. Ese valor pasa por el multiplexor del operando B, entra a la ALU y su resultado sale sin registrar como dirección de datos (`dmem_addr = alu_result`). El árbitro coloca la dirección en el bus, el router la decodifica y activa el `valid` del subordinado, y dentro de la memoria un decodificador elige cuál de los 64 bloques M10K que forman la imagen recibe la escritura. Todo ocurre en un solo ciclo.
+1. **Qué recorre el camino.** Parte del bit 0 del registro `x2` del banco. El valor pasa por el multiplexor de lectura del banco (`Mux64`) y por el multiplexor de operando del datapath (`Mux31~0`, fanout 68), y entra al desplazador de la ALU (`ShiftLeft0`). El multiplexor de resultado (`Selector5`) lo entrega como `alu_result`, que sale sin registrar como dirección de datos (`dmem_addr = alu_result`). El router decodifica la dirección y activa el `valid` del subordinado. Dentro de la memoria de salida, un decodificador elige cuál de los 64 bloques M10K recibe la escritura. En el reporte no aparece un nodo propio del árbitro: la síntesis combinó su multiplexor de dirección con la lógica de decodificación del router. Todo ocurre en un solo ciclo.
 
-2. **Es un camino estructural, pero su versión funcional es casi igual de larga.** Ninguna instrucción recorre el camino completo: en un acceso a memoria el operando B de la ALU es el inmediato, no `rs2`, y `rs2` solo pasa por la ALU en las instrucciones tipo R y en los saltos, que no acceden a memoria. Además, el destino reportado (`u_img_in`) es una región que el CPU no puede escribir por los permisos del router. El análisis estático no conoce la FSM ni los permisos y cuenta el camino de todos modos. Sin embargo, un `sw` real (dirección `rs1 + inmediato` hacia la imagen de salida o el histograma) recorre los mismos tramos 3 a 7, que suman unos 12 ns de los 16,7 ns del camino. La frecuencia funcional del diseño, por lo tanto, no sería mucho mayor que la reportada.
+2. **Es un camino estructural, pero un acceso a memoria real recorre casi lo mismo.** Ninguna instrucción usa el resultado de un desplazamiento como dirección: `lw` y `sw` calculan la dirección con la suma `rs1 + inmediato`, y las instrucciones de desplazamiento no acceden a memoria. El análisis estático no conoce la FSM y cuenta el camino de todos modos. Sin embargo, un `sw` real hacia la imagen de salida recorre la lectura del banco, el multiplexor de resultado de la ALU (con el sumador en lugar del desplazador), el router y el decodificador de la M10K. Solo los tramos 4 a 6 suman 7,465 ns de los 17,138 ns del camino. La frecuencia funcional del diseño, por lo tanto, no sería mucho mayor que la reportada.
 
-3. **La causa de fondo es que la dirección de datos no está registrada.** La salida de la ALU va directo al bus, de modo que el cálculo de la dirección, el arbitraje, la decodificación del router y la selección del bloque de memoria quedan encadenados en un mismo ciclo. A esto se suma un costo propio de las memorias grandes: una imagen de 16 384 palabras se reparte en 64 bloques M10K, y Quartus agrega un decodificador para elegir el bloque (tramos 6 y 7, 4,457 ns), que las memorias más pequeñas no necesitan.
+3. **La causa de fondo es que la dirección de datos no está registrada.** La salida de la ALU va directo al bus, de modo que el cálculo de la dirección, el arbitraje, la decodificación del router y la selección del bloque de memoria quedan encadenados en un mismo ciclo. A esto se suma un costo propio de las memorias grandes: una imagen de 16 384 palabras se reparte en 64 bloques M10K, y Quartus agrega un decodificador para elegir el bloque (tramos 5 y 6, 4,190 ns), que las memorias más pequeñas no necesitan.
 
-4. **El enrutamiento domina el retardo.** El 65 % del retardo es interconexión, y el camino pasa por nodos de fanout alto: 280 en el multiplexor del árbitro, 51 en el bit del IR (que el Fitter duplicó para repartir la carga) y 48 en el router. Optimizar la lógica por sí sola mejoraría poco; la ganancia está en cortar el camino con registros.
+4. **El enrutamiento domina el retardo.** El 65 % del retardo es interconexión, y el camino pasa por nodos de fanout alto: 68 en el multiplexor de operando, 51 en el router y 32 en el decodificador de la M10K. Optimizar la lógica por sí sola mejoraría poco; la ganancia está en cortar el camino con registros.
 
 ### 2.5 Desempeño
 
@@ -161,7 +160,7 @@ Para la misma tarea (binarizar), el RV32I es **unas 7 veces más lento** que la 
 |---|---|
 | Lógica | ≈1,8 veces más ALMs |
 | Memoria | +7 M10K para instrucciones y +1 para el histograma (+6 % de bloques) |
-| Frecuencia | −28 % de Fmax (ambos cumplen 50 MHz) |
+| Frecuencia | −30 % de Fmax (ambos cumplen 50 MHz) |
 | Desempeño | ≈7 veces más ciclos para la binarización |
 | Flexibilidad | El histograma se agregó escribiendo firmware, sin cambiar el hardware |
 
@@ -176,8 +175,8 @@ La elección depende del contexto:
 
 | Mejora | Qué corta | Costo |
 |---|---|---|
-| Registrar la salida de la ALU (registro *ALUOut* del multiciclo de Harris & Harris) | Separa el cálculo de la dirección (tramos 1 a 3) del bus y la memoria (tramos 4 a 7) | 32 registros; los accesos `lw`/`sw` toman un ciclo más |
-| Registrar la dirección y el `valid` a la salida del router | Separa el arbitraje y la decodificación (tramos 4 y 5) de la memoria (tramos 6 y 7) | Un ciclo más de latencia en todos los accesos al bus, incluido el fetch |
+| Registrar la salida de la ALU (registro *ALUOut* del multiciclo de Harris & Harris) | Separa el cálculo de la dirección (tramos 1 a 3) del router y la memoria (tramos 4 a 6) | 32 registros; los accesos `lw`/`sw` toman un ciclo más |
+| Registrar la dirección y el `valid` a la salida del router | Separa el arbitraje y la decodificación (tramo 4) de la memoria (tramos 5 y 6) | Un ciclo más de latencia en todos los accesos al bus, incluido el fetch |
 
 ### 2.7 Costo de la instrumentación con SignalTap
 
@@ -185,21 +184,21 @@ La compilación con la instancia de SignalTap usada en la validación física (A
 
 | Recurso | Sin SignalTap | Con SignalTap | Costo de SignalTap |
 |---|---|---|---|
-| ALMs | 1 835 | 2 445 | +610 (+33 %) |
-| Registros | 2 096 | 3 747 | +1 651 (+79 %) |
+| ALMs | 1 847 | 2 353 | +506 (+27 %) |
+| Registros | 2 038 | 3 669 | +1 631 (+80 %) |
 | Bits de memoria de bloque | 1 122 304 | 1 288 192 | +165 888 |
 | Bloques M10K | 136 | 153 | +17 |
-| Fmax `CLOCK_50` (lento 85 °C) | 60,41 MHz | 58,56 MHz | −1,85 MHz |
-| Holgura de setup `CLOCK_50` (lento 85 °C) | +3,447 ns | +2,924 ns | −0,523 ns |
+| Fmax `CLOCK_50` (lento 85 °C) | 58,80 MHz | 61,55 MHz | +2,75 MHz |
+| Holgura de setup `CLOCK_50` (lento 85 °C) | +2,994 ns | +3,752 ns | +0,758 ns |
 
-Los 165 888 bits del búfer equivalen a 81 bits × 2 048 muestras (las 80 señales y la marca de discontinuidad del calificador de almacenamiento) y ocupan 17 bloques M10K. La instrumentación agrega un tercio de la lógica y casi el doble de los registros del diseño, y reduce la Fmax un 3 %, lo que justifica tomar las métricas del sistema sin ella. La reducción de holgura se debe a que la instancia cambia la ubicación de la lógica en el dispositivo.
+Los 165 888 bits del búfer equivalen a 81 bits × 2 048 muestras (las 80 señales y la marca de discontinuidad del calificador de almacenamiento) y ocupan 17 bloques M10K. La instrumentación agrega cerca de una cuarta parte de la lógica y un 80 % más de registros. En esta compilación la Fmax no bajó, sino que subió 2,75 MHz (+4,7 %). La instancia no está en el camino crítico; al agregarla, el Fitter vuelve a ubicar todo el diseño, y esta vez la nueva ubicación acortó el camino de la CPU. En una compilación anterior del mismo instrumento el efecto fue el contrario (−1,85 MHz). Por eso el cambio de Fmax se atribuye a la variación del *place & route*, no a SignalTap. El costo real del instrumento está en la lógica, los registros y la memoria, y eso justifica tomar las métricas del sistema sin él.
 
 ### 2.8 Limitaciones de la comparación
 
 - **Versiones distintas de Quartus** (20.1 en el Sprint 3, 25.1 en el proyecto final). Los algoritmos de síntesis y ajuste cambian entre versiones, por lo que las diferencias pequeñas no son concluyentes.
 - **Los diseños no hacen la misma tarea.** El Sprint 3 no calcula el histograma; la comparación de desempeño se normalizó a la binarización.
 - **Módulos ajenos al procesamiento.** `hex_display`, `hex_view`, `step_clock` y `cpu_step_adapter` existen solo en el proyecto final y aumentan su área.
-- **Desglose por módulo.** El reporte por entidad atribuye 1 244,1 de los ALMs del proyecto final a `rv32i_cpu`, incluido su banco de registros, que en el Sprint 3 estaba fuera del procesamiento; por eso la diferencia total no equivale al costo exclusivo del CPU.
+- **Desglose por módulo.** El reporte por entidad atribuye 1 232,2 de los ALMs del proyecto final a `rv32i_cpu`, incluido su banco de registros, que en el Sprint 3 estaba fuera del procesamiento; por eso la diferencia total no equivale al costo exclusivo del CPU.
 
 ---
 
@@ -229,7 +228,7 @@ Ninguna herramienta cubre todo. La evidencia de que el flujo funciona es que cad
 | El router no decodificaba IMG_SIZE (`0x50010`) y el firmware no detectaba `done` | Prueba E2E con cocotb | Las pruebas unitarias del router usaban el mapa original |
 | Colisiones entre el host y el CPU en el bus | Questa (`results.md` §5.2) | Requiere el sistema completo con el puente vJTAG y formas de onda de cuatro estados |
 | Fetch abortado de un ciclo tras `done` (petición en `0x94` que llega al árbitro sin recibir `ready`), por la latencia de un ciclo del registro `cpu_run`; persiste tras el rediseño del paso a paso | SignalTap (`results.md` §9.4) | Ninguna prueba de simulación verificaba los ciclos posteriores a `done` |
-| Camino crítico estructural a través del árbitro y el router | Timing Analyzer (sección 2.4) | Es una propiedad física del circuito, invisible en simulación funcional |
+| Camino crítico estructural a través de la ALU y el router | Timing Analyzer (sección 2.4) | Es una propiedad física del circuito, invisible en simulación funcional |
 | En el paso a paso original, el reloj compuerteado detenía también el bus y el puente vJTAG: el START necesitaba pulsaciones para llegar y las lecturas del host devolvían el valor anterior | Ejecución en placa con SignalTap y el estado del puente (`jtag_fpga.py status`) | El testbench E2E no ejercita el modo paso a paso junto con el host; el efecto solo aparece al combinar el reloj compuerteado con transacciones JTAG reales. Motivó el rediseño con `cpu_step_adapter` (sección 2.2) |
 
 **Validación de las pruebas.** Además de pasar, las pruebas deben poder fallar. La prueba por mutación (`results.md` §5.3) introduce defectos deliberados en el RTL y comprueba que el conjunto de pruebas los detecta. En la infraestructura de bus se aplicó la misma idea de forma puntual: al desactivar el lock del árbitro, las pruebas de bloqueo fallan.
@@ -245,9 +244,9 @@ Ninguna herramienta cubre todo. La evidencia de que el flujo funciona es que cad
 
 ## 4. Conclusiones
 
-- **DI.** Frente a la FSM dedicada del Sprint 3, el RV32I usa ≈1,8 veces más lógica (1 835 frente a 1 022 ALMs), 7 bloques M10K más para la memoria de instrucciones y 1 para el histograma, y tiene un 28 % menos de Fmax (60,4 frente a 83,7 MHz, ambos sobre los 50 MHz requeridos). Para la misma tarea, binarizar, necesita ≈7 veces más ciclos. A cambio, ejecuta un algoritmo definido por software: el histograma se agregó sin modificar el hardware, y el mismo diseño puede ejecutar otros algoritmos.
-- **Camino crítico.** El camino reportado (16,691 ns, 65 % de interconexión) va desde un puerto de lectura del banco de registros, a través de la ALU, el árbitro y el router, hasta la habilitación de escritura de una M10K. Es estructural, porque ninguna instrucción lo recorre completo, pero un `sw` real comparte unos 12 ns de ese retardo, de modo que la frecuencia funcional no sería mucho mayor. La causa es que la dirección de datos sale sin registrar de la ALU; registrar esa salida (*ALUOut*) es la mejora más directa, a costa de un ciclo más por acceso a memoria.
-- **Instrumentación.** SignalTap agrega un tercio de la lógica y reduce la Fmax un 3 %, por lo que las métricas del sistema se tomaron sin él.
+- **DI.** Frente a la FSM dedicada del Sprint 3, el RV32I usa ≈1,8 veces más lógica (1 847 frente a 1 022 ALMs), 7 bloques M10K más para la memoria de instrucciones y 1 para el histograma, y tiene un 30 % menos de Fmax (58,8 frente a 83,7 MHz, ambos sobre los 50 MHz requeridos). Para la misma tarea, binarizar, necesita ≈7 veces más ciclos. A cambio, ejecuta un algoritmo definido por software: el histograma se agregó sin modificar el hardware, y el mismo diseño puede ejecutar otros algoritmos.
+- **Camino crítico.** El camino reportado (17,138 ns, 65 % de interconexión) va desde un registro del banco, a través del desplazador de la ALU y el router, hasta la habilitación de escritura de una M10K de la imagen de salida. Es estructural, porque ninguna instrucción usa un desplazamiento como dirección, pero un `sw` real comparte casi todos sus tramos, de modo que la frecuencia funcional no sería mucho mayor. La causa es que la dirección de datos sale sin registrar de la ALU; registrar esa salida (*ALUOut*) es la mejora más directa, a costa de un ciclo más por acceso a memoria.
+- **Instrumentación.** SignalTap agrega cerca de una cuarta parte de la lógica y un 80 % más de registros; su efecto sobre la Fmax queda dentro de la variación del *place & route* (−3 % en una compilación, +5 % en otra), por lo que las métricas del sistema se tomaron sin él.
 - **HI.** El flujo combina simulación rápida en CI (cocotb + Verilator), simulación de cuatro estados (Questa), análisis estático (Timing Analyzer) y validación en hardware (SignalTap). Cada nivel detectó defectos que los demás no podían ver; en particular, la ejecución en placa reveló el problema del paso a paso original, que motivó el rediseño con `cpu_step_adapter`. La prueba por mutación confirma que las pruebas son capaces de fallar.
 
 ---
