@@ -42,7 +42,7 @@ HELP = """Comandos:
   exit                  salir
 <dir> puede ser un número (decimal o 0x...) o un nombre:"""
 
-STUCK_HINT = ("El puente vJTAG no responde. Presiona KEY[0] y vuelve a escribir "
+STUCK_HINT = ("El puente vJTAG no responde. Presione KEY[0] y vuelva a escribir "
               "threshold e img_size.")
 
 
@@ -68,7 +68,7 @@ def parse_address(text):
 def bridge_status(conn):
     status = jtag_fpga.read_bridge_status(conn)
     if status is None:
-        raise IOError("no se pudo leer el estado del puente; revisa el servidor Tcl")
+        raise IOError("no se pudo leer el estado del puente; revise el servidor Tcl")
     return status
 
 
@@ -126,7 +126,7 @@ def select_firmware(conn, name, state):
         print(f"Firmware no cargado: {exc}")
         return
     state["firmware"] = name
-    print(f"Firmware '{name}' cargado. Usa 'start' o 'image' para ejecutarlo.")
+    print(f"Firmware '{name}' cargado. Use 'start' o 'image' para ejecutarlo.")
 
 
 def run_image(path, threshold, host, port, firmware):
@@ -177,7 +177,7 @@ def execute(conn, command, args, host, port, state):
     elif command == "help" and not args:
         print_help()
     else:
-        print("Comando no reconocido o argumentos incorrectos. Escribe 'help'.")
+        print("Comando no reconocido o argumentos incorrectos. Escriba 'help'.")
     return conn
 
 
@@ -192,7 +192,7 @@ def main(argv=None):
 
     conn = jtag_fpga.open_connection(options.host, options.port)
     if conn is None:
-        print("No se pudo conectar. Verifica que el servidor Tcl esté abierto.")
+        print("No se pudo conectar. Verifique que el servidor Tcl esté abierto.")
         return 1
 
     print_help()

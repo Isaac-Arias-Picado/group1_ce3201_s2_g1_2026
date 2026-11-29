@@ -1,4 +1,6 @@
 import json
+from pathlib import Path
+
 import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import RisingEdge, ClockCycles, Timer
@@ -142,8 +144,6 @@ async def verify_results(dut, expected):
 
     assert errors == 0, f"{errors} discrepancias contra el ground truth"
 
-
-from pathlib import Path
 
 def load_expected():
     here = Path(__file__).parent

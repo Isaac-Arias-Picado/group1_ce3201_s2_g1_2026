@@ -9,7 +9,7 @@ CE 3201 — Taller de Diseño Digital · Tarjeta DE10-Standard · Reloj base 50 
 
 ## 1. Diagrama de bloques general
 
-La Figura 1 del enunciado es conceptual; este diagrama refleja la implementación. Los anchos de bus se indican entre corchetes.
+La Figura 1 del enunciado es conceptual; este diagrama refleja la implementación. Los anchos de bus se indican entre corchetes. No incluye `step_clock` (sección 11) ni la ruta de los displays, `hex_view` y `hex_display` (secciones 11 y 12).
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'stepBefore'}}}%%
@@ -327,11 +327,9 @@ Asignación real de `sprint4/firmware/firmware.s`:
 
 Las bases MMIO se cargan con `lui` (AC 2): las pseudoinstrucciones `li` del código fuente se ensamblan como un único `lui` porque los 12 bits bajos son 0.
 
----
-
 ### 4.1 Firmware sin histograma
 
-`firmware_sin_hist.s` es una variante de 21 instrucciones sin las etapas A y B: carga las bases y los registros de configuración y, por cada píxel, escribe HEX, lee la entrada, binariza y escribe la salida. No toca la región del histograma. Usa los mismos registros que `firmware.s`, excepto x7, y x15 solo guarda el valor de salida. El hardware no cambia; el host elige qué programa carga en la IMEM.
+`firmware_sin_hist.s` es una variante de 21 instrucciones sin las etapas A y B: carga las bases y los registros de configuración y, por cada píxel, escribe HEX, lee la entrada, binariza y escribe la salida. No toca la región del histograma. Usa los registros de `firmware.s` excepto x7; x15 solo guarda el valor de salida y x16 solo el valor de `STATUS`. El hardware no cambia; el host elige qué programa carga en la IMEM.
 
 Sirve para observar el procesamiento de píxeles en paso a paso: la primera lectura de un píxel ocurre en la pulsación 41 y su escritura en la 61 (57 si el píxel es menor que el umbral). Con `firmware.s` la etapa A, que limpia 256 contadores, se ejecuta antes del primer píxel.
 
@@ -410,13 +408,13 @@ El reset del CPU proviene de un registro (`cpu_rst_q`), no de lógica combinacio
 
 ### 5.4 Presupuesto de memoria
 
-| Instancia | DEPTH | Bits de índice | M10K aprox. |
+| Instancia | DEPTH | Bits de índice | M10K |
 |---|---|---|---|
-| Instrucciones | 2048 | 11 | 8 |
+| Instrucciones | 2048 | 11 | 7 |
 | Imagen entrada | 16384 | 14 | 64 |
 | Imagen salida | 16384 | 14 | 64 |
 | Histograma | 256 | 8 | 1 |
-| **Total** | | | **≈137 de 553** |
+| **Total** | | | **136 de 553** |
 
 La síntesis del sistema integrado (Quartus Prime Lite 25.1) reporta 136 de 553 bloques M10K y 1 122 304 bits, que coincide con la suma de las cuatro memorias (`results.md`, sección 9.1).
 
@@ -424,7 +422,7 @@ La síntesis del sistema integrado (Quartus Prime Lite 25.1) reporta 136 de 553 
 
 ## 6. Topología del bus y árbitro
 
-Bus compartido con tres managers y siete subordinates. El árbitro elige un manager por ciclo; el router decodifica la dirección y aplica los permisos.
+Bus compartido con tres managers y siete subordinates (LEDR y HEX se decodifican por separado). El árbitro elige un manager por ciclo; el router decodifica la dirección y aplica los permisos.
 
 ### 6.1 Prioridad fija: `vJTAG > datos > fetch`
 
@@ -492,16 +490,16 @@ stateDiagram-v2
 
 | Estado | Acción | Salidas de control |
 |--------|--------|---------------------|
-| FETCH | PC en `imem_addr`; espera `i_ready` | `ir_write=1` (el IR carga con `imem_ready`); `alu_op=ADD`, `pc_src=PC+4` |
+| FETCH | PC en `imem_addr`; espera `i_ready` | `ir_write=1` (el IR carga con `imem_ready`); `alu_src_a=PC`, `alu_src_b=4`, `alu_op=ADD`, `pc_src=PC+4` |
 | DECODE | Decodifica `opcode`/`funct3`/`funct7` | `alu_src_a=PC`, `alu_src_b=Imm` |
 | MEM_ADR | Calcula `rs1 + imm` para `lw`/`sw` | `alu_src_a=rs1`, `alu_src_b=Imm`, `alu_op=ADD` |
 | MEM_READ | Espera `d_ready` (stall); el dato se registra en `dmem_rdata_lat` | ALU en `rs1 + imm` (dirección estable durante el stall) |
 | MEM_WB | Escribe el dato leído en `rd` | `reg_write=1`, `wb_src=Mem`, `pc_write=1` |
-| MEM_WRITE | Espera `d_ready`; `dmem_we=1` | `mem_write=1`, `pc_write=1` (el PC avanza con `dmem_ready`) |
+| MEM_WRITE | Espera `d_ready`; `dmem_we=1` | `mem_write=1`, `pc_write=1` (el PC avanza con `dmem_ready`); ALU en `rs1 + imm` |
 | EXECUTE | Configura la ALU según `funct3`/`funct7_bit5` | `alu_src_a=rs1`, `alu_src_b=rs2/Imm` |
 | ALU_WB | Escribe `alu_result` en `rd`; mantiene la ALU configurada | `reg_write=1`, `wb_src=ALU`, `pc_write=1` |
 | BRANCH | ALU en SUB (`beq`/`bne`) o SLT (`blt`/`bge`); el datapath decide `branch_taken` | `pc_write=1`, `alu_op` según `funct3` |
-| JUMP | `JAL` → PC + inmediato J; `JALR` → (rs1 + inmediato I) con el bit 0 en 0 | `pc_write=1`, `reg_write=1`, `wb_src=PC+4` |
+| JUMP | `JAL` → PC + inmediato J; `JALR` → (rs1 + inmediato I) con el bit 0 en 0 | `pc_write=1`, `reg_write=1`, `wb_src=PC+4`, `pc_src` según el opcode |
 | LUI | Escribe el inmediato U en `rd` | `pc_write=1`, `reg_write=1`, `wb_src=Imm` |
 
 **Sin lazos combinacionales:**
@@ -637,7 +635,7 @@ Con `SW[0] = 1` y `SW[1] = 1`, cada pulsación de `KEY[1]` avanza un estado y se
 
 ## 12. Índice en los displays HEX (AC 8)
 
-En la etapa B, el firmware escribe en HEX (0x40004) el desplazamiento en bytes del píxel que está leyendo: `0x0000` a `0xFFFC` para 16384 píxeles. `top_level` conecta el registro a `hex_display`, que muestra el índice de lectura del píxel en decimal, de `000000` a `016383`, en HEX5 (más significativo) a HEX0.
+En la etapa B, el firmware escribe en HEX (0x40004) el desplazamiento en bytes del píxel que está leyendo: `0x0000` a `0xFFFC` para 16384 píxeles (`firmware_sin_hist.s` lo escribe durante la binarización). `top_level` conecta el registro a `hex_display`, que muestra el índice de lectura del píxel en decimal, de `000000` a `016383`, en HEX5 (más significativo) a HEX0.
 
 **Justificación:** el desplazamiento en bytes ya está en un registro (x11) porque es lo que se suma a la base para el `lw`. Escribirlo directamente cuesta un solo `sw` por píxel. Calcular el índice de píxel en el firmware exigiría un `srli` extra por iteración (16384 instrucciones adicionales), así que la conversión se hace en hardware.
 
@@ -653,7 +651,7 @@ Los planes y resultados de verificación están en `testplan.md` y `results.md`.
 
 ## 14. Referencias
 
-- Patterson & Hennessy, *Computer Organization and Design: RISC-V Edition*, 2nd ed., 2020.
-- Harris & Harris, *Digital Design and Computer Architecture: RISC-V Edition*, 2022.
+- Patterson & Hennessy, *Computer Organization and Design: RISC-V Edition*, 2017.
+- Harris & Harris, *Digital Design and Computer Architecture: RISC-V Edition*, 2021.
 - RISC-V International, *The RISC-V Instruction Set Manual, Volume I: Unprivileged ISA*.
 - Intel, *Clock Control Block (ALTCLKCTRL) IP Core User Guide*.

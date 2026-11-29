@@ -60,7 +60,7 @@ Ambos sistemas comparten la infraestructura de comunicación: `vjtag_interface`,
 - la ALU completa, incluido un desplazador de 32 bits (SLL, SRL, SRA),
 - la lógica de decisión de saltos y el cálculo del siguiente PC.
 
-Varios módulos del proyecto final no son parte del procesamiento y también suman lógica: `hex_display` y `hex_view` (conversión a decimal del índice y vista del estado y el PC con `SW[1]`), `step_clock` (modo paso a paso, AC 4) y las dos instancias de `cpu_step_adapter`, que permiten detener solo el CPU mientras el bus sigue a 50 MHz. Los reportes no desglosan los ALMs por módulo, de modo que su contribución no se separó.
+Varios módulos del proyecto final no son parte del procesamiento y también suman lógica: `hex_display` y `hex_view` (conversión a decimal del índice y vista del estado y el PC con `SW[1]`), `step_clock` (modo paso a paso, AC 4) y las dos instancias de `cpu_step_adapter`, que permiten detener solo el CPU mientras el bus sigue a 50 MHz. El reporte de ajuste por entidad les atribuye 94,0 ALMs a `hex_display`, 9,0 a `hex_view`, 2,0 a `step_clock` y 15,1 a los dos `cpu_step_adapter`.
 
 **Bloque DSP.** El único DSP lo infiere Quartus en `hex_view`, que arma el número `estado × 10 000 + PC` para mostrar el estado de la FSM y el PC en los displays durante el paso a paso (`SW[1] = 1`). El CPU no usa DSP: la ALU no multiplica (RV32I base no incluye la extensión M).
 
@@ -86,8 +86,8 @@ El total coincide exactamente con el reporte: las cuatro memorias se infirieron 
 
 Los búferes de imagen ocupan casi toda la memoria en los dos diseños (1 048 576 bits). La diferencia de 73 728 bits tiene dos componentes:
 
-- **65 536 bits (8 M10K): el costo de la programabilidad.** Es la memoria de instrucciones, que la FSM no necesitaba porque su algoritmo estaba fijo en hardware.
-- **8 192 bits: funcionalidad nueva.** Es el arreglo del histograma, que el Sprint 3 no calculaba.
+- **65 536 bits (7 M10K): el costo de la programabilidad.** Es la memoria de instrucciones, que la FSM no necesitaba porque su algoritmo estaba fijo en hardware.
+- **8 192 bits (1 M10K): funcionalidad nueva.** Es el arreglo del histograma, que el Sprint 3 no calculaba.
 
 ### 2.4 Frecuencia máxima y camino crítico
 
@@ -101,7 +101,7 @@ Los búferes de imagen ocupan casi toda la memoria en los dos diseños (1 048 57
 
 Los dos diseños cumplen la restricción de 50 MHz sin holguras negativas, pero el RV32I pierde un 28 % de Fmax.
 
-**Camino crítico del proyecto final.** Se extrajo con:
+**Camino crítico del proyecto final.** Se extrajo de la compilación de los reportes, con la restricción de `top_level.sdc` cargada (modelo lento a 85 °C, holgura de +3,447 ns):
 
 ```tcl
 report_timing -setup -npaths 1 -detail full_path -to_clock CLOCK_50 -file camino_critico.txt
@@ -111,8 +111,8 @@ El reporte completo está en [`assets/timing/camino_critico.txt`](assets/timing/
 
 | Propiedad | Valor |
 |---|---|
-| Origen | `rv32i_cpu|datapath|ir_reg[23]` (copia duplicada por el Fitter) |
-| Destino | `ram_m10k:u_img_in|...|ram_block1a7~porta_we_reg` (habilitación de escritura de la M10K) |
+| Origen | `rv32i_cpu\|datapath\|ir_reg[23]` (copia duplicada por el Fitter) |
+| Destino | `ram_m10k:u_img_in\|...\|ram_block1a7~porta_we_reg` (habilitación de escritura de la M10K) |
 | Retardo de datos | 16,691 ns |
 | Niveles lógicos | 12 |
 | Interconexión / celdas | 10,870 ns (65 %) / 5,821 ns (35 %) |
@@ -121,19 +121,19 @@ El reporte completo está en [`assets/timing/camino_critico.txt`](assets/timing/
 | # | Tramo | Nodos del reporte | Tiempo acumulado | Retardo del tramo |
 |---|---|---|---|---|
 | 0 | Salida del registro de origen | `ir_reg[23]~DUPLICATE` (fanout 51) | 3,780 ns | — |
-| 1 | Banco de registros: puerto de lectura | `u_regfile|Mux36~2`, `Mux36~4` | 7,664 ns | 3,884 ns |
+| 1 | Banco de registros: puerto de lectura | `u_regfile\|Mux36~2`, `Mux36~4` | 7,664 ns | 3,884 ns |
 | 2 | Datapath: selección de operando | `Mux27~0` (fanout 38) | 8,315 ns | 0,651 ns |
-| 3 | ALU: suma y selección del resultado | `u_alu|Selector17~2`, `Selector28~6`, `Selector28~9` | 12,369 ns | 4,054 ns |
-| 4 | Árbitro: multiplexor de dirección del bus | `u_arb|Selector28~4` (fanout 280) | 13,412 ns | 1,043 ns |
-| 5 | Router: decodificación y `valid` del subordinado | `u_router|Equal5~*`, `Selector0~5` (fanout 48) | 16,014 ns | 2,602 ns |
-| 6 | M10K: decodificador interno de bloques | `u_img_in|...|decode2|eq_node[0]~1` (fanout 32) | 17,140 ns | 1,126 ns |
-| 7 | Habilitación de escritura de la M10K | `ram_block1a7|portawe` | 20,471 ns | 3,331 ns |
+| 3 | ALU: suma y selección del resultado | `u_alu\|Selector17~2`, `Selector28~6`, `Selector28~9` | 12,369 ns | 4,054 ns |
+| 4 | Árbitro: multiplexor de dirección del bus | `u_arb\|Selector28~4` (fanout 280) | 13,412 ns | 1,043 ns |
+| 5 | Router: decodificación y `valid` del subordinado | `u_router\|Equal5~*`, `Selector0~5` (fanout 48) | 16,014 ns | 2,602 ns |
+| 6 | M10K: decodificador interno de bloques | `u_img_in\|...\|decode2\|eq_node[0]~1` (fanout 32) | 17,140 ns | 1,126 ns |
+| 7 | Habilitación de escritura de la M10K | `ram_block1a7\|portawe` | 20,471 ns | 3,331 ns |
 
 **Interpretación.**
 
 1. **Qué recorre el camino.** `ir_reg[23]` pertenece al campo `rs2` de la instrucción (bits 24:20) y selecciona el registro que entrega el segundo puerto de lectura del banco. Ese valor pasa por el multiplexor del operando B, entra a la ALU y su resultado sale sin registrar como dirección de datos (`dmem_addr = alu_result`). El árbitro coloca la dirección en el bus, el router la decodifica y activa el `valid` del subordinado, y dentro de la memoria un decodificador elige cuál de los 64 bloques M10K que forman la imagen recibe la escritura. Todo ocurre en un solo ciclo.
 
-2. **Es un camino estructural, pero su versión funcional es casi igual de larga.** Ninguna instrucción recorre el camino completo: en un acceso a memoria el operando B de la ALU es el inmediato, no `rs2`, y `rs2` solo pasa por la ALU en las instrucciones tipo R, que no acceden a memoria. Además, el destino reportado (`u_img_in`) es una región que el CPU no puede escribir por los permisos del router. El análisis estático no conoce la FSM ni los permisos y cuenta el camino de todos modos. Sin embargo, un `sw` real (dirección `rs1 + inmediato` hacia la imagen de salida o el histograma) recorre los mismos tramos 3 a 7, que suman unos 12 ns de los 16,7 ns del camino. La frecuencia funcional del diseño, por lo tanto, no sería mucho mayor que la reportada.
+2. **Es un camino estructural, pero su versión funcional es casi igual de larga.** Ninguna instrucción recorre el camino completo: en un acceso a memoria el operando B de la ALU es el inmediato, no `rs2`, y `rs2` solo pasa por la ALU en las instrucciones tipo R y en los saltos, que no acceden a memoria. Además, el destino reportado (`u_img_in`) es una región que el CPU no puede escribir por los permisos del router. El análisis estático no conoce la FSM ni los permisos y cuenta el camino de todos modos. Sin embargo, un `sw` real (dirección `rs1 + inmediato` hacia la imagen de salida o el histograma) recorre los mismos tramos 3 a 7, que suman unos 12 ns de los 16,7 ns del camino. La frecuencia funcional del diseño, por lo tanto, no sería mucho mayor que la reportada.
 
 3. **La causa de fondo es que la dirección de datos no está registrada.** La salida de la ALU va directo al bus, de modo que el cálculo de la dirección, el arbitraje, la decodificación del router y la selección del bloque de memoria quedan encadenados en un mismo ciclo. A esto se suma un costo propio de las memorias grandes: una imagen de 16 384 palabras se reparte en 64 bloques M10K, y Quartus agrega un decodificador para elegir el bloque (tramos 6 y 7, 4,457 ns), que las memorias más pequeñas no necesitan.
 
@@ -160,7 +160,7 @@ Para la misma tarea (binarizar), el RV32I es **unas 7 veces más lento** que la 
 | Eje | Resultado del RV32I frente a la FSM |
 |---|---|
 | Lógica | ≈1,8 veces más ALMs |
-| Memoria | +8 M10K para instrucciones (+6 % de bloques) |
+| Memoria | +7 M10K para instrucciones y +1 para el histograma (+6 % de bloques) |
 | Frecuencia | −28 % de Fmax (ambos cumplen 50 MHz) |
 | Desempeño | ≈7 veces más ciclos para la binarización |
 | Flexibilidad | El histograma se agregó escribiendo firmware, sin cambiar el hardware |
@@ -199,7 +199,7 @@ Los 165 888 bits del búfer equivalen exactamente a 81 señales × 2 048 muestra
 - **Versiones distintas de Quartus** (20.1 en el Sprint 3, 25.1 en el proyecto final). Los algoritmos de síntesis y ajuste cambian entre versiones, por lo que las diferencias pequeñas no son concluyentes.
 - **Los diseños no hacen la misma tarea.** El Sprint 3 no calcula el histograma; la comparación de desempeño se normalizó a la binarización.
 - **Módulos ajenos al procesamiento.** `hex_display`, `hex_view`, `step_clock` y `cpu_step_adapter` existen solo en el proyecto final y aumentan su área.
-- **Sin desglose por módulo.** Los reportes no separan los ALMs por jerarquía, por lo que la atribución del crecimiento al CPU se basa en el análisis del RTL y no en una medición directa.
+- **Desglose por módulo.** El reporte por entidad atribuye 1 244,1 de los ALMs del proyecto final a `rv32i_cpu`, incluido su banco de registros, que en el Sprint 3 estaba fuera del procesamiento; por eso la diferencia total no equivale al costo exclusivo del CPU.
 
 ---
 
@@ -212,8 +212,8 @@ Los 165 888 bits del búfer equivalen exactamente a 81 señales × 2 048 muestra
 | **cocotb + Verilator** | Pruebas unitarias por módulo, testbench del docente (28 instrucciones), pruebas E2E y CI | Verilator compila el RTL a C++ y es el simulador abierto más rápido; corre en el devcontainer y en GitHub Actions. cocotb permite escribir los modelos de referencia en Python (NumPy) | Simulador de dos estados: no modela `X` ni `Z`, por lo que no detecta lógica sin inicializar |
 | **Questa** | Simulación del sistema con colisiones host/CPU, formas de onda `.wlf` y scripts `.do` | Simulador de cuatro estados exigido por el curso; propaga `X` y revela registros sin inicializar y lecturas fuera de tiempo | Requiere licencia y Windows; no forma parte del CI |
 | **Verible + `check_line_style.py`** | Lint de estilo y de `case` sin `default` en cada PR | Detecta inferencia de latches y violaciones de estilo antes de sintetizar | Solo verifica reglas de estilo, no funcionalidad |
-| **GitHub Actions + devcontainer (Docker)** | Gatekeeper de cada PR: lint, pruebas cocotb, testbench del docente y validación de artefactos | El CI ejecuta el mismo entorno que las máquinas locales; ningún cambio entra a `dev` sin pasar las pruebas | Solo herramientas abiertas; Quartus y Questa quedan fuera |
-| **Toolchain GNU RISC-V** | Ensamblado de `firmware.s` a `firmware.hex` | Ensamblador estándar: traduce las pseudoinstrucciones (`li`, `j`, `ble`…) a las 28 instrucciones nativas | Requiere convertir el formato de `objcopy` al de `$readmemh` |
+| **GitHub Actions + devcontainer (Docker)** | Gatekeeper de cada PR: lint, pruebas cocotb, testbench del docente y validación de artefactos | El CI ejecuta el contenedor del repositorio (Verilator 5.051), el mismo del devcontainer; las corridas fuera de él usaron Verilator 5.036; ningún cambio entra a `dev` sin pasar las pruebas | Solo herramientas abiertas; Quartus y Questa quedan fuera |
+| **Toolchain GNU RISC-V** | Ensamblado de `firmware.s` y `firmware_sin_hist.s` a sus `.hex` | Ensamblador estándar: traduce las pseudoinstrucciones (`li`, `j`, `ble`…) a las 28 instrucciones nativas | Requiere convertir el formato de `objcopy` al de `$readmemh` |
 | **Quartus Prime (síntesis y Timing Analyzer)** | Área, Fmax, holguras y camino crítico | Herramienta obligatoria para la DE10-Standard; su análisis estático es la única forma de garantizar la temporización | Análisis estructural: incluye caminos que la FSM nunca activa (sección 2.4) |
 | **SignalTap** | Validación en hardware a 50 MHz (AC 12) | Observa el comportamiento real del circuito en la FPGA, que ningún simulador garantiza | Búfer limitado (2K muestras); consume recursos (sección 2.7); agregar señales exige recompilar |
 | **Python host + servidor TCL simulado** | Carga del firmware y de la imagen, validación contra NumPy; pruebas del host sin la placa | Separa los errores del host de los del hardware y permite probar casos límite (timeout, CPU sin respuesta) sin la tarjeta | El servidor simulado modela el algoritmo, no ejecuta el firmware |
@@ -245,7 +245,7 @@ Ninguna herramienta cubre todo. La evidencia de que el flujo funciona es que cad
 
 ## 4. Conclusiones
 
-- **DI.** Frente a la FSM dedicada del Sprint 3, el RV32I usa ≈1,8 veces más lógica (1 835 frente a 1 022 ALMs), 8 bloques M10K más para la memoria de instrucciones y tiene un 28 % menos de Fmax (60,4 frente a 83,7 MHz, ambos sobre los 50 MHz requeridos). Para la misma tarea, binarizar, necesita ≈7 veces más ciclos. A cambio, ejecuta un algoritmo definido por software: el histograma se agregó sin modificar el hardware, y el mismo diseño puede ejecutar otros algoritmos.
+- **DI.** Frente a la FSM dedicada del Sprint 3, el RV32I usa ≈1,8 veces más lógica (1 835 frente a 1 022 ALMs), 7 bloques M10K más para la memoria de instrucciones y 1 para el histograma, y tiene un 28 % menos de Fmax (60,4 frente a 83,7 MHz, ambos sobre los 50 MHz requeridos). Para la misma tarea, binarizar, necesita ≈7 veces más ciclos. A cambio, ejecuta un algoritmo definido por software: el histograma se agregó sin modificar el hardware, y el mismo diseño puede ejecutar otros algoritmos.
 - **Camino crítico.** El camino reportado (16,691 ns, 65 % de interconexión) va desde un puerto de lectura del banco de registros, a través de la ALU, el árbitro y el router, hasta la habilitación de escritura de una M10K. Es estructural, porque ninguna instrucción lo recorre completo, pero un `sw` real comparte unos 12 ns de ese retardo, de modo que la frecuencia funcional no sería mucho mayor. La causa es que la dirección de datos sale sin registrar de la ALU; registrar esa salida (*ALUOut*) es la mejora más directa, a costa de un ciclo más por acceso a memoria.
 - **Instrumentación.** SignalTap agrega un tercio de la lógica y reduce la Fmax un 3 %, por lo que las métricas del sistema se tomaron sin él.
 - **HI.** El flujo combina simulación rápida en CI (cocotb + Verilator), simulación de cuatro estados (Questa), análisis estático (Timing Analyzer) y validación en hardware (SignalTap). Cada nivel detectó defectos que los demás no podían ver; en particular, la ejecución en placa reveló el problema del paso a paso original, que motivó el rediseño con `cpu_step_adapter`. La prueba por mutación confirma que las pruebas son capaces de fallar.

@@ -1,4 +1,4 @@
-# Makefile — Firmware RV32I (CE-3201, Avance 2)
+# Makefile — Firmware RV32I (CE-3201)
 # Uso:
 #   make           → compila firmware y firmware_sin_hist (.hex y _pure.hex)
 #   make pure      → solo los _pure.hex (formato $readmemh)

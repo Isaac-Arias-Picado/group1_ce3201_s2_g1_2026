@@ -50,7 +50,7 @@ El host (Python sobre vJTAG) carga el firmware y la imagen, inicia la ejecución
 
 | ID | Requisito | Criterio de aceptación verificable | Verificación | Issue |
 |---|---|---|---|---|
-| F-10 | Testbench del docente | Se usa y se adapta el testbench proporcionado. `testplan.md` y `results.md` documentan los resultados. | CI y documentos | #127 |
+| F-10 | Testbench del docente | Se usa el testbench proporcionado sin modificar sus archivos; la adaptación consiste en pasarle las fuentes del equipo con `VERILOG_SOURCES`. `testplan.md` y `results.md` documentan los resultados. | CI y documentos | #127 |
 | F-11 | Prueba end-to-end | Sistema completo (CPU, árbitro, M10K) ejecuta `firmware.hex` con imagen reducida. Verifica retención de instrucciones bajo stall y exactitud de histograma e imagen de salida. | Cocotb y Questa | #128 |
 | F-12 | Validación con SignalTap | Captura a 50 MHz de: estados de la FSM, bus PC, instrucción, `valid/ready` y `done`. Archivo `.stp` versionado. | Captura en placa | #129 |
 | F-13 | Atributos DI y HI | `evidencia_atributos.md` con ALMs, registros, M10K y Fmax de `.map.rpt` y `.sta.rpt`, contraste con el acelerador del Sprint 3 y justificación de las herramientas. | Revisión documental | #130 |
@@ -119,6 +119,8 @@ La clasificación se hizo contra el contenido de cada módulo (puertos, parámet
 | `top_level.sv` | `sprint3/src/` | Reemplazar | El top del proyecto integra CPU, árbitro, memorias, vJTAG y periféricos. |
 | `hex_display.sv`, `hex_view.sv`, `step_clock.sv` | `sprint4/src/` | Nuevo | Displays en decimal, selección entre índice y estado del CPU, y habilitación del reloj del CPU en paso a paso. |
 | `cpu_step_adapter.sv` | `sprint4/src/` | Nuevo | Retiene la respuesta del bus mientras el CPU está detenido. |
+| `rv32i_cpu.sv`, `control_unit.sv`, `datapath.sv`, `cpu_pkg.sv` | `sprint4/src/` | Nuevo | CPU multiciclo Harvard: unidad de control, ruta de datos y definiciones. |
+| `system_top.sv` | `sprint4/src/` | Nuevo | Sistema completo sin pines. |
 
 ### 5.3 Selector de modo, reset y otros
 

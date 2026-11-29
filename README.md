@@ -1,7 +1,7 @@
 # Integrantes
 
 * Isaac Andres Arias Picado 2025083674
-* Josue Adrian Perez Prez 2025078641
+* Josue Adrian Perez Perez 2025078641
 
 # CE-3201 Taller de Diseño Digital
 
@@ -19,6 +19,7 @@ Los resultados de las pruebas dependen de la versión de las herramientas. Las d
 | cocotb | 2.0.1 | `Dockerfile` |
 | pytest / pytest-html | 9.1.1 / 4.2.0 | `Dockerfile` |
 | numpy | 2.5.4 | `Dockerfile` |
+| Icarus Verilog | paquete de Ubuntu 24.04 (`sprint4` no lo usa) | `Dockerfile` |
 | edalize | 0.6.8 | `Dockerfile` |
 | Quartus Prime Lite | 25.1 | Windows (síntesis y programación) |
 | ModelSim-Intel FPGA Starter Edition | 2020.1 (incluido con Quartus Prime Lite 20.1) | Windows (`tests/sv/`) |
@@ -54,10 +55,10 @@ El resumen de Questa (`questa_test_summary.log`) registra la versión del simula
     * `tests/cocotb/`: Pruebas unitarias por módulo en cocotb.
     * `tests/sv/`: Testbenches de integración en Questa.
 * `sprint4/`: Directorio del Proyecto Final (Microcontrolador RV32I para histograma y binarización):
-    * `docs/`: `features.md`, `architecture.md`, `testplan.md`, `results.md` y `evidencia_atributos.md` (esta última se entrega con el cierre del proyecto). `docs/assets/` guarda las figuras de `results.md`: `host/` (capturas del script con el servidor simulado), `ondas/` (formas de onda de Questa), `placa/` (ejecución en la DE10-Standard) y `signaltap/` (capturas del analizador).
-    * `src/`: CPU RV32I multiciclo Harvard (`rv32i_cpu.sv`, `control_unit.sv`, `datapath.sv`, `regfile_32.sv`, `alu.sv`, `alu_types_pkg.sv`, `cpu_pkg.sv`), sistema (`system_top.sv`, `bus_arbiter.sv`, `mmio_router.sv`, `ram_m10k.sv`, `control_regs.sv`, `bus_pkg.sv`), interfaz con el host (`vjtag_interface.sv`, `vjtag_bus_bridge.sv`), paso a paso (`step_clock.sv`, `sync_double_flop.sv`, `edge_detector.sv`, `reset_bridge.sv`), displays (`hex_display.sv`, `hex_view.sv`) y el top de la placa (`top_level.sv`). Reutiliza `register_nb.sv` desde `sprint3/src/` por referencia.
-    * `firmware/`: `firmware.s`, linker script y Makefile que genera `firmware.hex` y `firmware_pure.hex`.
-    * `scripts/`: host en Python. `run_system.py` carga firmware e imagen, da `start`, descarga histograma e imagen de salida y los valida; `jtag_fpga.py` es el cliente del servidor TCL (`jtag_server.tcl`) y `mock_jtag_server.py` lo reemplaza en pruebas locales sin placa. Requiere `numpy`, `Pillow` y `matplotlib`.
+    * `docs/`: `features.md`, `architecture.md`, `testplan.md`, `results.md` y `evidencia_atributos.md`. `docs/assets/` guarda las figuras de `results.md`: `host/` (capturas del script con el servidor simulado), `ondas/` (formas de onda de Questa), `placa/` (ejecución en la DE10-Standard), `signaltap/` (capturas del analizador) y `timing/` (reporte del camino crítico).
+    * `src/`: CPU RV32I multiciclo Harvard (`rv32i_cpu.sv`, `control_unit.sv`, `datapath.sv`, `regfile_32.sv`, `alu.sv`, `alu_types_pkg.sv`, `cpu_pkg.sv`), sistema (`system_top.sv`, `bus_arbiter.sv`, `mmio_router.sv`, `ram_m10k.sv`, `control_regs.sv`, `bus_pkg.sv`), interfaz con el host (`vjtag_interface.sv`, `vjtag_bus_bridge.sv`), paso a paso (`step_clock.sv`, `cpu_step_adapter.sv`, `sync_double_flop.sv`, `edge_detector.sv`, `reset_bridge.sv`), displays (`hex_display.sv`, `hex_view.sv`) y el top de la placa (`top_level.sv`). Reutiliza `register_nb.sv` desde `sprint3/src/` por referencia.
+    * `firmware/`: `firmware.s`, `firmware_sin_hist.s` (solo binarización), linker script y Makefile que genera sus `.hex` y `_pure.hex`.
+    * `scripts/`: host en Python. `run_system.py` carga firmware e imagen, da `start`, descarga histograma e imagen de salida y los valida; `jtag_fpga.py` es el cliente del servidor TCL (`jtag_server.tcl`) y `mock_jtag_server.py` lo reemplaza en pruebas locales sin placa; `consola.py` es la consola interactiva. Requiere `numpy`, `Pillow` y `matplotlib`, y en Windows `pyreadline3`.
     * `tests/cocotb/`: lint de Verilator, pruebas por módulo (`alu`, `bus_arbiter`, `control_unit`, `mmio_router`, `ram_m10k`, `rv32i_cpu`, `step_clock`, `hex_display`, `hex_view`), testbench del docente (`rv32i_prof`) y prueba de sistema E2E. `make -C sprint4/tests/cocotb` corre todo.
     * `tests/mutation/`: `mutate_check.py`, validación de las pruebas por inyección de defectos (`make -C sprint4/tests/cocotb mutation`, no forma parte de la ejecución completa).
     * `tests/rv32i_prof/`: testbench oficial del docente (28 instrucciones), sin modificar.
@@ -65,13 +66,13 @@ El resumen de Questa (`questa_test_summary.log`) registra la versión del simula
     * `quartus/`: proyecto de Quartus (`top_level.qsf`, `top_level.sdc`), IP del Virtual JTAG (`vjtag.qsys` y `vjtag/`) y el analizador `top_level.stp`.
     * `output_files/`: reportes de síntesis de Quartus Prime 25.1.
 * `Dockerfile`: Imagen de contenedor para la ejecución estandarizada en la nube.
-* `Makefile`: Orquestrador global de tareas para el repositorio.
+* `Makefile`: Orquestador global de tareas para el repositorio.
 * `README.md`: Documentación principal del repositorio.
 
 ## Entorno de Ejecución
 
 * **Simulación open-source (Verilator, Cocotb):** corre dentro del `.devcontainer/` (Docker), tanto localmente (Docker Desktop + WSL2 en Windows, o Docker nativo en Linux) como en CI, donde GitHub Actions levanta el mismo devcontainer sobre `ubuntu-latest`. No hace falta instalar estas herramientas fuera del contenedor.
-* **Questa / ModelSim (obligatorio para los testbenches SystemVerilog, `tests/sv/`):** las instrucciones del curso exigen Questa para esta parte. Corre en Windows nativo, **fuera** del devcontainer; en este repo se usa ModelSim-Intel FPGA Starter Edition (instalado junto con Quartus Prime Lite, típicamente en `C:\intelFPGA_lite\<version>\modelsim_ase\win64`). Verificá que `vsim` esté en el `PATH` (`Get-Command vsim` en PowerShell) antes de correr `make simulate_questa`.
+* **Questa / ModelSim (obligatorio para los testbenches SystemVerilog, `tests/sv/`):** las instrucciones del curso exigen Questa para esta parte. Corre en Windows nativo, **fuera** del devcontainer; en este repo se usa ModelSim-Intel FPGA Starter Edition (instalado junto con Quartus Prime Lite, típicamente en `C:\intelFPGA_lite\<version>\modelsim_ase\win64`). Verifique que `vsim` esté en el `PATH` (`Get-Command vsim` en PowerShell) antes de correr `make simulate_questa`.
 * **Síntesis y programación de la FPGA (Quartus Prime, DE10-Standard vía USB-Blaster):** requiere Windows nativo (o Linux nativo con los drivers correspondientes); no corre dentro del devcontainer. A partir del Sprint 3 también se necesita `quartus_stp` en el `PATH` para levantar el servidor JTAG (`jtag_server.tcl`).
 
 ## Flujo de Trabajo General
@@ -83,7 +84,7 @@ El resumen de Questa (`questa_test_summary.log`) registra la versión del simula
 
 ### 2. Síntesis Local
 * Compile los diseños utilizando Quartus Prime Lite en el entorno local.
-* El script `post_flow.tcl` extrae automáticamente los reportes de temporización y Place & Route hacia la carpeta `output_files/` del sprint respectivo.
+* En `sprint0`, el script `post_flow.tcl` extrae automáticamente los reportes de temporización y Place & Route hacia su carpeta `output_files/`.
 
 ### 3. Integración Continua (Gatekeeper)
 Al abrir un *Pull Request*, el workflow `.github/workflows/gatekeeper.yml` ("Verification Gatekeeper") corre automáticamente y bloquea el PR si algún job falla:
@@ -110,10 +111,11 @@ python parse_logs.py transcript.log   # genera questa_test_summary.log real
 make -C sprintN/tests/cocotb/<modulo>
 ```
 
-En el Sprint 3 el Makefile de `tests/cocotb/` corre todos los módulos de una vez:
+En los Sprints 3 y 4 el Makefile de `tests/cocotb/` corre todos los módulos de una vez:
 
 ```bash
 make -C sprint3/tests/cocotb
+make -C sprint4/tests/cocotb
 ```
 
 **Testbench oficial del docente sobre nuestro CPU (sprint4, dentro del devcontainer)** —
@@ -150,7 +152,7 @@ Notas:
   módulos, este testbench y el E2E. Es el mismo comando que ejecuta el CI.
 
 `make simulate_questa` (dentro de `tests/sv/`) automatiza los dos primeros
-pasos de Questa si tenés `make` disponible en esa terminal.
+pasos de Questa si dispone de `make` en esa terminal.
 
 ## Referencias
 

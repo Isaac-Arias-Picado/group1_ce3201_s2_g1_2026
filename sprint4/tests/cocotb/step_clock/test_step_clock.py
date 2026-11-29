@@ -8,6 +8,18 @@ from cocotb.triggers import ClockCycles, FallingEdge, RisingEdge, Timer
 PERIODO_NS = 20
 ESPERA_MAXIMA_HOST = 8
 
+IMG_IN = 0x10000
+IMG_OUT = 0x20000
+HIST = 0x30000
+HEX = 0x40004
+STATUS = 0x50004
+THRESHOLD = 0x5000C
+IMG_SIZE = 0x50010
+CTRL = 0x50000
+CTRL_START = 1
+CTRL_SOFT_RESET = 2
+HIST_BINS = 256
+
 
 async def iniciar(dut, modo_step=0):
     cocotb.start_soon(Clock(dut.clk_50, PERIODO_NS, unit="ns").start())
@@ -88,7 +100,7 @@ async def esperar_done(dut, max_ciclos):
 
 async def leer_histograma(dut):
     valores = []
-    for i in range(256):
+    for i in range(HIST_BINS):
         dut.hist_rd_addr.value = i
         await Timer(1, unit="ns")
         valores.append(int(dut.hist_rd_data.value))
@@ -175,9 +187,9 @@ async def test_ancho_del_pulso_y_latencia_del_sincronizador(dut):
 async def test_cpu_congelado_y_avanza_con_pulsaciones(dut):
     expected = cargar_esperado()
     await iniciar(dut, modo_step=0)
-    await escribir_host(dut, 0x50010, expected["num_pixels"])
-    await escribir_host(dut, 0x5000C, expected["threshold"])
-    await escribir_host(dut, 0x50000, 1)
+    await escribir_host(dut, IMG_SIZE, expected["num_pixels"])
+    await escribir_host(dut, THRESHOLD, expected["threshold"])
+    await escribir_host(dut, CTRL, CTRL_START)
     await ClockCycles(dut.clk_50, 40)
 
     dut.mode_step.value = 1
@@ -210,8 +222,8 @@ async def test_cpu_congelado_y_avanza_con_pulsaciones(dut):
 async def test_sin_start_el_pc_no_se_mueve_con_pulsaciones(dut):
     expected = cargar_esperado()
     await iniciar(dut, modo_step=0)
-    await escribir_host(dut, 0x50010, 4)
-    await escribir_host(dut, 0x5000C, expected["threshold"])
+    await escribir_host(dut, IMG_SIZE, 4)
+    await escribir_host(dut, THRESHOLD, expected["threshold"])
     dut.mode_step.value = 1
     await ClockCycles(dut.clk_50, 6)
     await FallingEdge(dut.clk_50)
@@ -232,9 +244,9 @@ ESTADO_MAXIMO = 10
 async def test_dbg_pc_y_estado_siguen_al_cpu_con_cada_pulsacion(dut):
     expected = cargar_esperado()
     await iniciar(dut, modo_step=0)
-    await escribir_host(dut, 0x50010, 4)
-    await escribir_host(dut, 0x5000C, expected["threshold"])
-    await escribir_host(dut, 0x50000, 1)
+    await escribir_host(dut, IMG_SIZE, 4)
+    await escribir_host(dut, THRESHOLD, expected["threshold"])
+    await escribir_host(dut, CTRL, CTRL_START)
     dut.mode_step.value = 1
     await ClockCycles(dut.clk_50, 6)
 
@@ -252,13 +264,6 @@ async def test_dbg_pc_y_estado_siguen_al_cpu_con_cada_pulsacion(dut):
     assert len(pcs) > 1, "dbg_pc no avanzo con 40 pulsaciones"
 
 
-IMG_IN = 0x10000
-HIST = 0x30000
-HEX = 0x40004
-STATUS = 0x50004
-THRESHOLD = 0x5000C
-IMG_SIZE = 0x50010
-CTRL = 0x50000
 ESTADO_MEM_READ = 3
 ESTADO_MEM_WRITE = 5
 PULSOS_MAXIMOS = 600
@@ -269,7 +274,7 @@ async def arrancar_en_paso_a_paso(dut, pixeles):
     await iniciar(dut, modo_step=1)
     await escribir_host(dut, IMG_SIZE, pixeles)
     await escribir_host(dut, THRESHOLD, expected["threshold"])
-    await escribir_host(dut, CTRL, 1)
+    await escribir_host(dut, CTRL, CTRL_START)
     await ClockCycles(dut.clk_50, 6)
     return expected
 
@@ -324,7 +329,7 @@ async def test_programa_completo_en_paso_a_paso(dut):
     pixel = int(dut.u_sys.u_img_in.mem[0].value)
     assert await leer_host(dut, HIST + 4 * pixel) == 1
     salida = 255 if pixel >= expected["threshold"] else 0
-    assert await leer_host(dut, 0x20000) == salida
+    assert await leer_host(dut, IMG_OUT) == salida
 
 
 @cocotb.test()
@@ -333,7 +338,7 @@ async def test_cambio_de_modo_en_cualquier_ciclo(dut):
     await iniciar(dut, modo_step=0)
     await escribir_host(dut, IMG_SIZE, expected["num_pixels"])
     await escribir_host(dut, THRESHOLD, expected["threshold"])
-    await escribir_host(dut, CTRL, 1)
+    await escribir_host(dut, CTRL, CTRL_START)
     for espera in range(1, 40):
         dut.mode_step.value = 1
         await ClockCycles(dut.clk_50, espera % 7 + 1)
@@ -351,11 +356,11 @@ async def test_soft_reset_y_start_con_el_cpu_pausado(dut):
     for _ in range(25):
         await pulsar(dut, ciclos_presionado=1, ciclos_libre=6)
     assert int(dut.dbg_pc.value) != 0
-    await escribir_host(dut, CTRL, 2)
+    await escribir_host(dut, CTRL, CTRL_SOFT_RESET)
     await ClockCycles(dut.clk_50, 6)
     assert await leer_host(dut, STATUS) == 0
     assert int(dut.dbg_pc.value) == 0 and int(dut.dbg_state.value) == ESTADO_FETCH
-    await escribir_host(dut, CTRL, 1)
+    await escribir_host(dut, CTRL, CTRL_START)
     await ClockCycles(dut.clk_50, 6)
     assert await leer_host(dut, STATUS) == 1
     await pulsar(dut, ciclos_presionado=1, ciclos_libre=6)

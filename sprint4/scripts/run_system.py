@@ -39,7 +39,7 @@ def load_firmware(path):
         if not line:
             continue
         if line.startswith("@"):
-            raise ValueError(f"{path}:{n}: tiene direcciones '@'; usá firmware_pure.hex")
+            raise ValueError(f"{path}:{n}: tiene direcciones '@'; use firmware_pure.hex")
         value = int(line, 16)
         if value > 0xFFFF_FFFF:
             raise ValueError(f"{path}:{n}: '{line}' no cabe en 32 bits")
@@ -227,7 +227,7 @@ def main(argv=None):
         result, elapsed = wait_finish(conn, args.poll, args.max_wait)
         print(f"  resultado: {result} ({elapsed:.2f} s)")
         if result == "hang":
-            print("  El CPU no terminó: revisá el firmware y el bit busy con SignalTap")
+            print("  El CPU no terminó: revise el firmware y el bit busy con SignalTap")
             return 1
 
         print("[5/6] Descargando resultados")

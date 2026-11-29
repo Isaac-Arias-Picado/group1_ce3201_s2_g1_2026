@@ -8,14 +8,14 @@
 
 ## 1. Alcance
 
-Este plan describe cómo se verifica cada criterio de aceptación del proyecto (AC 1 a AC 12) y qué escenarios se resuelven con Cocotb y cuáles con Questa (AC 10). Los resultados se reportan en `results.md`.
+Este plan describe cómo se verifica cada criterio de aceptación del proyecto (AC 1 a AC 13) y qué escenarios se resuelven con Cocotb y cuáles con Questa (AC 10). Los resultados se reportan en `results.md`.
 
 | Componente | Verificación |
 |---|---|
 | Las 28 instrucciones del CPU | Testbench del docente |
 | Módulos del RTL (ALU, árbitro, unidad de control, enrutador, RAM, CPU, selector de reloj, displays HEX) | Cocotb por módulo |
 | Sistema completo (CPU, árbitro, enrutador, 4 RAM M10K, registros de control) | E2E en Cocotb y `tb_system_top.sv` en Questa |
-| Firmware de tres etapas | E2E con imagen reducida |
+| Firmware de tres etapas y variante sin histograma | E2E con imagen reducida |
 | Scripts del host (`run_system.py`, `consola.py`) | Servidor simulado (`mock_jtag_server.py`) y placa |
 | Síntesis, temporización, ejecución en placa y SignalTap | Quartus Prime Lite 25.1 y DE10-Standard |
 
@@ -33,6 +33,8 @@ Este plan describe cómo se verifica cada criterio de aceptación del proyecto (
 | pytest 9.1.1 y pytest-html 4.2.0 | Tablero de cobertura del testbench del docente |
 | ModelSim-Intel FPGA Starter 2020.1 | Testbench de sistema en `tests/sv/` y formas de onda (trazas VCD convertidas con `vcd2wlf`) |
 | `riscv64-unknown-elf-gcc` | Ensamblado del firmware |
+| Quartus Prime Lite 25.1 | Síntesis, temporización y programación de la DE10-Standard |
+| SignalTap | Captura de señales en placa |
 
 Las versiones del contenedor están en el `Dockerfile` y en el `README.md`.
 
@@ -61,7 +63,7 @@ Cada módulo tiene su directorio en `sprint4/tests/cocotb/<módulo>/`.
 | `hex_display` | 5 | Valor 0, patrón de cada dígito, los 16384 índices de la imagen, bits bajos ignorados y límite de 18 bits |
 | `hex_view` | 4 | Sección 9 |
 
-**Criterio de aprobación:** todas las pruebas del módulo terminan sin `$error` ni `$fatal`.
+**Criterio de aprobación:** todas las pruebas del módulo terminan sin aserciones fallidas.
 
 ---
 
@@ -87,7 +89,7 @@ Se aplica reset, se escriben `IMG_SIZE` y `THRESHOLD`, se da `start` y se espera
 
 ### 4.3 `test_e2e_with_stalls` (retención de instrucciones)
 
-Igual que la anterior, con `stall_inject` en alto 2 ciclos cada 5 (periodo de 7). El stall fuerza `ready = 0` cuando el bus lo tiene el CPU, en el bus de instrucciones y en el de datos; el host nunca recibe stall. Si se perdiera o repitiera una instrucción, el histograma o la binarización no serían exactos.
+Igual que la anterior, con `stall_inject` en alto 2 de cada 7 ciclos (5 en bajo y 2 en alto). El stall fuerza `ready = 0` cuando el bus lo tiene el CPU, en el bus de instrucciones y en el de datos; el host nunca recibe stall. Si se perdiera o repitiera una instrucción, el histograma o la binarización no serían exactos.
 
 **Criterio:** 0 discrepancias, `done_flag = 1` y menos de 400 000 ciclos.
 
@@ -162,7 +164,7 @@ vsim -view system_top.wlf -do wave_system_top.do  # formas de onda para capturas
 
 `wave_system_top.do` colorea las señales por grupo (reloj y control, CPU, bus de instrucciones, bus de datos, árbitro y host) y coloca cursores en el fin del reset y en el `start` y el `done` de cada ejecución. `parse_logs.py` escribe `questa_test_summary.log` con la versión del simulador, el commit y un hash (`SOURCES_SHA256`) del RTL, el testbench y el firmware; el CI lo recalcula y falla si alguna fuente cambió sin volver a correr Questa.
 
-**Lint.** `make -C sprint4/tests/cocotb lint` corre `verilator --lint-only -Wall` sobre el RTL del sistema (incluido `cpu_step_adapter`), `hex_display` y `hex_view`. Es el primer objetivo de `make all`: cualquier advertencia detiene la regresión y el CI.
+**Lint.** `make -C sprint4/tests/cocotb lint` corre `verilator --lint-only -Wall` sobre el RTL del sistema (incluido `cpu_step_adapter`), `hex_display`, `hex_view`, `sync_double_flop`, `edge_detector`, `reset_bridge`, `vjtag_interface`, `vjtag_bus_bridge` y `step_clock`. Este último se revisa con el modelo de simulación de ALTCLKCTRL, con los avisos de nombre de archivo y de elementos sin uso desactivados por causa del modelo. `top_level` queda fuera porque depende del IP vJTAG. Es el primer objetivo de `make all`: cualquier advertencia detiene la regresión y el CI.
 
 ---
 
@@ -187,6 +189,8 @@ make -C sprint4/tests/cocotb mutation     # no forma parte de make all
 | M12 | el PC avanza con una escritura pendiente | `e2e` |
 | M13 | el adaptador no retiene la respuesta del bus con el CPU detenido | `step_clock` |
 
+La numeración no incluye un M04.
+
 **Criterio:** 12 de 12 mutaciones detectadas y las suites sin mutar aprobadas antes de empezar. Dos mutaciones equivalentes (quitar `imem_ready` del IR o `dmem_ready` del latch de lectura) se descartan porque la FSM mantiene la señal hasta `ready`. La limitación del modelo de stall (una escritura perdida en `MEM_WRITE` no se detecta) está en `results.md`, sección 5.3.
 
 ---
@@ -207,13 +211,14 @@ sequenceDiagram
     alt busy = 1
         H->>S: WRITE CTRL = 2 (soft reset)
     end
-    loop 38 instrucciones
+    loop cada instrucción (38, o 21 sin histograma)
         H->>S: WRITE 0x00000 + 4i ← firmware[i]
     end
     H->>S: READ muestras (verificación)
     loop 16384 píxeles
         H->>S: WRITE 0x10000 + 4i ← pixel[i]
     end
+    H->>S: READ estado del puente (overrun)
     H->>S: WRITE IMG_SIZE, THRESHOLD
     H->>S: READ (verificación de configuración)
     H->>S: WRITE CTRL = 1 (START)
@@ -221,9 +226,13 @@ sequenceDiagram
     loop cada 100 ms
         H->>S: READ STATUS
     end
-    H->>S: READ 256 × HIST (0x30000)
+    opt sin --sin-histograma
+        H->>S: READ 256 × HIST (0x30000)
+    end
     H->>S: READ 16384 × IMG_OUT (0x20000)
-    H->>H: validar contra NumPy y graficar
+    H->>H: validar contra NumPy
+    H->>S: WRITE LEDR (PASS o FAIL)
+    H->>H: graficar
 ```
 
 Protocolo del servidor (una línea por comando, direcciones y datos en binario de 32 bits): `WRITE <addr> <data>` no responde; `READ <addr>` responde 8 dígitos hexadecimales y `\n`.
@@ -273,7 +282,7 @@ La validación compara contra NumPy: `np.bincount(pixeles, minlength=256)` con `
 | `step_clock` (15) | Sin pulsos no hay flancos de `cpu_clk`; una pulsación, corta o sostenida, produce un flanco; N pulsaciones producen N flancos, también consecutivas; ancho del pulso y latencia del sincronizador; modo automático a 50 MHz; el CPU se congela, avanza con pulsaciones y termina correctamente al volver al modo automático; sin `start` el PC no se mueve; `dbg_pc` y `dbg_state` siguen al CPU; el host lee y escribe con el CPU detenido sin hacerlo avanzar; cada pulsación cambia el estado de la FSM; un programa completo termina solo con pulsaciones; cambios de modo durante la ejecución; soft reset y `start` en paso a paso |
 | `hex_view` (4) | Con `SW[1] = 0` pasa el registro HEX intacto; con `SW[1] = 1` muestra `estado * 10000 + PC` en decimal; ignora los bits altos del PC; el mayor valor cabe en los seis dígitos |
 | `hex_display` (5) | Conversión de binario a decimal y a siete segmentos |
-| SignalTap en placa | Capturas a 50 MHz del arranque, un acceso a datos, el fin por `done` y el avance por pulsación (`results.md`, sección 9.4) |
+| SignalTap en placa | Capturas a 50 MHz del arranque, un acceso a datos, el fin por `done`, el avance por pulsación y un acceso del host con el CPU detenido (`results.md`, sección 9.4) |
 | Paso a paso en placa | Lecturas del host con el CPU detenido y escritura del primer píxel en la pulsación prevista (`results.md`, sección 9.5) |
 
 ---

@@ -1,7 +1,7 @@
 # run_sim.ps1
 $env:PATH = "C:\intelFPGA_lite\20.1\quartus\bin64;C:\intelFPGA_lite\20.1\questa_fse\win64;" + $env:PATH
 
-Set-Location -Path "C:\group1_ce3201_s2_g1_2026\sprint0"
+Set-Location -Path (Join-Path $PSScriptRoot "sprint0")
 
 Write-Host "Limpiando simulacion anterior..." -ForegroundColor Cyan
 if (Test-Path work) { Remove-Item -Recurse -Force work }
