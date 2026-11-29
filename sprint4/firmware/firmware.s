@@ -1,4 +1,4 @@
-# firmware.s — RV32I · CE-3201 Proyecto Final · Avance 2
+# firmware.s — RV32I · CE-3201 Proyecto Final
 # Etapa A: limpiar 256 contadores del histograma
 # Etapa B: recorrer img_size píxeles y contar por intensidad
 # Etapa C: binarizar con THRESHOLD y escribir en IMG_OUT

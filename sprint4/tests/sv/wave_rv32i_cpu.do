@@ -1,4 +1,4 @@
-# Formas de onda del testbench del docente (29 instrucciones) sobre rv32i_cpu.
+# Formas de onda del testbench del docente (29 pruebas: 28 instrucciones y decodificacion ilegal) sobre rv32i_cpu.
 # Uso (desde sprint4/tests/sv): make view_rv32i_prof
 # La traza se genera con: make -C ../cocotb rv32i_prof VERILATOR_TRACE=1
 onerror {resume}
@@ -70,7 +70,7 @@ configure wave -timelineunits ns
 configure wave -namecolwidth 190
 configure wave -valuecolwidth 90
 
-# Cursores: fin del primer reset y fin de la primera instruccion (PC 0x0 -> 0x4)
+# Cursores 5 ns despues del fin del primer reset y de la primera instruccion (PC 0x0 -> 0x4)
 wave cursor add -time 30ns
 wave cursor add -time 100ns
 

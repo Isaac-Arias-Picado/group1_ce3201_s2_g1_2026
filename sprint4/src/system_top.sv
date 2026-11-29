@@ -10,6 +10,11 @@ module system_top #(
     input  logic              clk,
     input  logic              rst_n,
 
+    // Reloj del CPU. cpu_ce = 1 si cpu_clk tiene flanco en el flanco actual de clk.
+    // Sin paso a paso: cpu_clk = clk y cpu_ce = 1.
+    input  logic              cpu_clk,
+    input  logic              cpu_ce,
+
     // Host (vJTAG). En prod: IP real. En E2E: TB.
     input  logic [ADDR_W-1:0] vjtag_addr,
     input  logic [DATA_W-1:0] vjtag_wdata,
@@ -44,6 +49,11 @@ module system_top #(
     logic [31:0] cpu_dmem_addr, cpu_dmem_wdata, cpu_dmem_rdata;
     logic        cpu_dmem_we;
 
+    // Peticiones y respuestas de cada bus del CPU del lado del arbitro
+    logic        arb_fetch_valid, arb_fetch_ready;
+    logic        arb_data_valid, arb_data_ready;
+    logic [31:0] arb_fetch_rdata, arb_data_rdata;
+
     logic        cpu_run;
     logic        start_pulse, soft_reset_pulse;
     logic        done_sticky;
@@ -59,7 +69,7 @@ module system_top #(
     assign cpu_reset = ~rst_n | cpu_rst_q;
 
     rv32i_cpu u_cpu (
-        .clk(clk), .reset(cpu_reset),
+        .clk(cpu_clk), .reset(cpu_reset),
         .imem_valid(cpu_imem_valid_raw), .imem_ready(cpu_imem_ready),
         .imem_addr(cpu_imem_addr), .imem_rdata(cpu_imem_rdata),
         .dmem_valid(cpu_dmem_valid_raw), .dmem_ready(cpu_dmem_ready),
@@ -75,6 +85,23 @@ module system_top #(
     assign cpu_imem_valid = cpu_imem_valid_raw & cpu_run;
     assign cpu_dmem_valid = cpu_dmem_valid_raw & cpu_run;
 
+    // ---------------- Adaptadores para el paso a paso ----------------
+    cpu_step_adapter u_fetch_step (
+        .clk(clk), .cpu_reset(cpu_reset), .cpu_ce(cpu_ce),
+        .cpu_valid(cpu_imem_valid), .cpu_ready(cpu_imem_ready),
+        .cpu_rdata(cpu_imem_rdata),
+        .bus_valid(arb_fetch_valid), .bus_ready(arb_fetch_ready),
+        .bus_rdata(arb_fetch_rdata)
+    );
+
+    cpu_step_adapter u_data_step (
+        .clk(clk), .cpu_reset(cpu_reset), .cpu_ce(cpu_ce),
+        .cpu_valid(cpu_dmem_valid), .cpu_ready(cpu_dmem_ready),
+        .cpu_rdata(cpu_dmem_rdata),
+        .bus_valid(arb_data_valid), .bus_ready(arb_data_ready),
+        .bus_rdata(arb_data_rdata)
+    );
+
     // ---------------- Árbitro ----------------
     logic [31:0] bus_addr, bus_wdata, bus_rdata;
     logic        bus_we, bus_valid, bus_ready, bus_ready_gated;
@@ -89,10 +116,10 @@ module system_top #(
         .vjtag_we(vjtag_we), .vjtag_valid(vjtag_valid),
         .vjtag_ready(vjtag_ready), .vjtag_rdata(vjtag_rdata),
         .data_addr(cpu_dmem_addr), .data_wdata(cpu_dmem_wdata),
-        .data_we(cpu_dmem_we), .data_valid(cpu_dmem_valid),
-        .data_ready(cpu_dmem_ready), .data_rdata(cpu_dmem_rdata),
-        .fetch_addr(cpu_imem_addr), .fetch_valid(cpu_imem_valid),
-        .fetch_ready(cpu_imem_ready), .fetch_rdata(cpu_imem_rdata),
+        .data_we(cpu_dmem_we), .data_valid(arb_data_valid),
+        .data_ready(arb_data_ready), .data_rdata(arb_data_rdata),
+        .fetch_addr(cpu_imem_addr), .fetch_valid(arb_fetch_valid),
+        .fetch_ready(arb_fetch_ready), .fetch_rdata(arb_fetch_rdata),
         .bus_addr(bus_addr), .bus_wdata(bus_wdata), .bus_we(bus_we),
         .bus_valid(bus_valid), .bus_mgr_id(bus_mgr_id),
         .bus_ready(bus_ready_gated), .bus_rdata(bus_rdata)

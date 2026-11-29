@@ -1,7 +1,7 @@
-# Makefile — Firmware RV32I (CE-3201, Avance 2)
+# Makefile — Firmware RV32I (CE-3201)
 # Uso:
-#   make           → compila firmware.hex + firmware_pure.hex
-#   make pure      → solo firmware_pure.hex (formato $readmemh)
+#   make           → compila firmware y firmware_sin_hist (.hex y _pure.hex)
+#   make pure      → solo los _pure.hex (formato $readmemh)
 #   make dump      → muestra el desensamblado (verificación)
 #   make clean
 #
@@ -14,37 +14,39 @@ CC      := $(CROSS)-gcc
 OBJCOPY := $(CROSS)-objcopy
 OBJDUMP := $(CROSS)-objdump
 
-SRC     := firmware.s
+# firmware: programa completo. firmware_sin_hist: solo binarizacion (paso a paso)
+NAMES   := firmware firmware_sin_hist
 LDS     := firmware.ld
-ELF     := firmware.elf
-HEX     := firmware.hex
-PURE    := firmware_pure.hex
-DUMP    := firmware.dump
+HEX     := $(NAMES:%=%.hex)
+PURE    := $(NAMES:%=%_pure.hex)
+DUMP    := $(NAMES:%=%.dump)
+ELF     := $(NAMES:%=%.elf)
 
 CFLAGS  := -march=rv32i -mabi=ilp32 -nostdlib -nostartfiles \
            -ffreestanding -fno-builtin -O2 -Wall
 LDFLAGS := -T $(LDS)
 
 .PHONY: all clean dump pure
+.SECONDARY: $(ELF)
 
 all: $(HEX) $(PURE)
 
-$(ELF): $(SRC) $(LDS)
-	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $(SRC)
+%.elf: %.s $(LDS)
+	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $<
 
-$(HEX): $(ELF)
+%.hex: %.elf
 	$(OBJCOPY) -O verilog --verilog-data-width=4 $< $@
-	@echo "$(HEX) generado ($(shell wc -l < $(HEX)) líneas)"
+	@echo "$@ generado ($$(wc -l < $@) líneas)"
 
-$(PURE): $(HEX) convert_hex.py
-	python3 convert_hex.py $(HEX) $(PURE)
-	@echo "$(PURE) generado ($(shell wc -l < $(PURE)) palabras)"
+%_pure.hex: %.hex convert_hex.py
+	python3 convert_hex.py $< $@
+	@echo "$@ generado ($$(wc -l < $@) palabras)"
 
 pure: $(PURE)
 
-$(DUMP): $(ELF)
+%.dump: %.elf
 	$(OBJDUMP) -d $< > $@
-	@echo "Desensamblado en $(DUMP)"
+	@echo "Desensamblado en $@"
 
 dump: $(DUMP)
 	@cat $(DUMP)

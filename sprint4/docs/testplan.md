@@ -8,15 +8,15 @@
 
 ## 1. Alcance
 
-Este plan describe cómo se verifica cada criterio de aceptación del proyecto (AC 1 a AC 12) y qué escenarios se resuelven con Cocotb y cuáles con Questa (AC 10). Los resultados se reportan en `results.md`.
+Este plan describe cómo se verifica cada criterio de aceptación del proyecto (AC 1 a AC 13) y qué escenarios se resuelven con Cocotb y cuáles con Questa (AC 10). Los resultados se reportan en `results.md`.
 
 | Componente | Verificación |
 |---|---|
 | Las 28 instrucciones del CPU | Testbench del docente |
 | Módulos del RTL (ALU, árbitro, unidad de control, enrutador, RAM, CPU, selector de reloj, displays HEX) | Cocotb por módulo |
 | Sistema completo (CPU, árbitro, enrutador, 4 RAM M10K, registros de control) | E2E en Cocotb y `tb_system_top.sv` en Questa |
-| Firmware de tres etapas | E2E con imagen reducida |
-| Script del host (`run_system.py`) | Servidor simulado (`mock_jtag_server.py`) y placa |
+| Firmware de tres etapas y variante sin histograma | E2E con imagen reducida |
+| Scripts del host (`run_system.py`, `consola.py`) | Servidor simulado (`mock_jtag_server.py`) y placa |
 | Síntesis, temporización, ejecución en placa y SignalTap | Quartus Prime Lite 25.1 y DE10-Standard |
 
 ---
@@ -33,6 +33,8 @@ Este plan describe cómo se verifica cada criterio de aceptación del proyecto (
 | pytest 9.1.1 y pytest-html 4.2.0 | Tablero de cobertura del testbench del docente |
 | ModelSim-Intel FPGA Starter 2020.1 | Testbench de sistema en `tests/sv/` y formas de onda (trazas VCD convertidas con `vcd2wlf`) |
 | `riscv64-unknown-elf-gcc` | Ensamblado del firmware |
+| Quartus Prime Lite 25.1 | Síntesis, temporización y programación de la DE10-Standard |
+| SignalTap | Captura de señales en placa |
 
 Las versiones del contenedor están en el `Dockerfile` y en el `README.md`.
 
@@ -57,11 +59,11 @@ Cada módulo tiene su directorio en `sprint4/tests/cocotb/<módulo>/`.
 | `mmio_router` | 3 | Decodificación de las 7 regiones, permisos por manager, WI y RAZ (incluye IMEM leída por el bus de datos y los huecos `0x50008` y `0x50014`) |
 | `ram_m10k` | 6 | Protocolo de lectura y escritura, latencia de `ready`, `$readmemh` |
 | `rv32i_cpu` | 2 | CPU aislado: `addi` más `sw`, y stall en el bus de instrucciones |
-| `step_clock` | 10 | Sección 9 |
+| `step_clock` | 15 | Sección 9 |
 | `hex_display` | 5 | Valor 0, patrón de cada dígito, los 16384 índices de la imagen, bits bajos ignorados y límite de 18 bits |
 | `hex_view` | 4 | Sección 9 |
 
-**Criterio de aprobación:** todas las pruebas del módulo terminan sin `$error` ni `$fatal`.
+**Criterio de aprobación:** todas las pruebas del módulo terminan sin aserciones fallidas.
 
 ---
 
@@ -72,7 +74,7 @@ Cada módulo tiene su directorio en `sprint4/tests/cocotb/<módulo>/`.
 ```
 tests/cocotb/e2e/
 ├── tb_top.sv          # instancia system_top y accesos a las memorias
-├── test_e2e.py        # 4 pruebas: basic, stalls, restart, cycle_model
+├── test_e2e.py        # 5 pruebas: basic, stalls, restart, sin_histograma, cycle_model
 ├── img_gen.py         # genera img_reduced.hex e img_expected.json
 └── Makefile
 ```
@@ -87,7 +89,7 @@ Se aplica reset, se escriben `IMG_SIZE` y `THRESHOLD`, se da `start` y se espera
 
 ### 4.3 `test_e2e_with_stalls` (retención de instrucciones)
 
-Igual que la anterior, con `stall_inject` en alto 2 ciclos cada 5 (periodo de 7). El stall fuerza `ready = 0` cuando el bus lo tiene el CPU, en el bus de instrucciones y en el de datos; el host nunca recibe stall. Si se perdiera o repitiera una instrucción, el histograma o la binarización no serían exactos.
+Igual que la anterior, con `stall_inject` en alto 2 de cada 7 ciclos (5 en bajo y 2 en alto). El stall fuerza `ready = 0` cuando el bus lo tiene el CPU, en el bus de instrucciones y en el de datos; el host nunca recibe stall. Si se perdiera o repitiera una instrucción, el histograma o la binarización no serían exactos.
 
 **Criterio:** 0 discrepancias, `done_flag = 1` y menos de 400 000 ciclos.
 
@@ -100,6 +102,12 @@ Igual que la anterior, con `stall_inject` en alto 2 ciclos cada 5 (periodo de 7)
 Se verifica que `start` reinicia el PC en `0x0000_0000` (sin ello el CPU seguiría en el bucle final), que limpia `STATUS.done` y que con `busy = 1` se ignora.
 
 **Criterio:** resultados exactos con el nuevo umbral y segunda ejecución con menos de 100 ciclos más que la primera.
+
+### 4.3.2 `test_e2e_sin_histograma`
+
+El host carga `firmware_sin_hist_pure.hex`, pone el histograma en cero y da `start`.
+
+**Criterio:** `done_flag = 1`, HEX termina en el desplazamiento del último píxel, la binarización es exacta y los 256 contadores siguen en cero. Al final la prueba restaura `firmware_pure.hex`, porque la IMEM conserva su contenido entre pruebas.
 
 ### 4.4 `test_e2e_cycle_model`
 
@@ -156,7 +164,7 @@ vsim -view system_top.wlf -do wave_system_top.do  # formas de onda para capturas
 
 `wave_system_top.do` colorea las señales por grupo (reloj y control, CPU, bus de instrucciones, bus de datos, árbitro y host) y coloca cursores en el fin del reset y en el `start` y el `done` de cada ejecución. `parse_logs.py` escribe `questa_test_summary.log` con la versión del simulador, el commit y un hash (`SOURCES_SHA256`) del RTL, el testbench y el firmware; el CI lo recalcula y falla si alguna fuente cambió sin volver a correr Questa.
 
-**Lint.** `make -C sprint4/tests/cocotb lint` corre `verilator --lint-only -Wall` sobre el RTL del sistema, `hex_display` y `hex_view`. Es el primer objetivo de `make all`: cualquier advertencia detiene la regresión y el CI.
+**Lint.** `make -C sprint4/tests/cocotb lint` corre `verilator --lint-only -Wall` sobre el RTL del sistema (incluido `cpu_step_adapter`), `hex_display`, `hex_view`, `sync_double_flop`, `edge_detector`, `reset_bridge`, `vjtag_interface`, `vjtag_bus_bridge` y `step_clock`. Este último se revisa con el modelo de simulación de ALTCLKCTRL, con los avisos de nombre de archivo y de elementos sin uso desactivados por causa del modelo. `top_level` queda fuera porque depende del IP vJTAG. Es el primer objetivo de `make all`: cualquier advertencia detiene la regresión y el CI.
 
 ---
 
@@ -179,8 +187,11 @@ make -C sprint4/tests/cocotb mutation     # no forma parte de make all
 | M09 | `start` aceptado con `busy = 1` | `e2e` |
 | M10, M11 | `slt` sin signo, `sra` sin conservar el signo | `alu` |
 | M12 | el PC avanza con una escritura pendiente | `e2e` |
+| M13 | el adaptador no retiene la respuesta del bus con el CPU detenido | `step_clock` |
 
-**Criterio:** 11 de 11 mutaciones detectadas y las suites sin mutar aprobadas antes de empezar. Dos mutaciones equivalentes (quitar `imem_ready` del IR o `dmem_ready` del latch de lectura) se descartan porque la FSM mantiene la señal hasta `ready`. La limitación del modelo de stall (una escritura perdida en `MEM_WRITE` no se detecta) está en `results.md`, sección 5.3.
+La numeración no incluye un M04.
+
+**Criterio:** 12 de 12 mutaciones detectadas y las suites sin mutar aprobadas antes de empezar. Dos mutaciones equivalentes (quitar `imem_ready` del IR o `dmem_ready` del latch de lectura) se descartan porque la FSM mantiene la señal hasta `ready`. La limitación del modelo de stall (una escritura perdida en `MEM_WRITE` no se detecta) está en `results.md`, sección 5.3.
 
 ---
 
@@ -200,13 +211,14 @@ sequenceDiagram
     alt busy = 1
         H->>S: WRITE CTRL = 2 (soft reset)
     end
-    loop 38 instrucciones
+    loop cada instrucción (38, o 21 sin histograma)
         H->>S: WRITE 0x00000 + 4i ← firmware[i]
     end
     H->>S: READ muestras (verificación)
     loop 16384 píxeles
         H->>S: WRITE 0x10000 + 4i ← pixel[i]
     end
+    H->>S: READ estado del puente (overrun)
     H->>S: WRITE IMG_SIZE, THRESHOLD
     H->>S: READ (verificación de configuración)
     H->>S: WRITE CTRL = 1 (START)
@@ -214,9 +226,13 @@ sequenceDiagram
     loop cada 100 ms
         H->>S: READ STATUS
     end
-    H->>S: READ 256 × HIST (0x30000)
+    opt sin --sin-histograma
+        H->>S: READ 256 × HIST (0x30000)
+    end
     H->>S: READ 16384 × IMG_OUT (0x20000)
-    H->>H: validar contra NumPy y graficar
+    H->>H: validar contra NumPy
+    H->>S: WRITE LEDR (PASS o FAIL)
+    H->>H: graficar
 ```
 
 Protocolo del servidor (una línea por comando, direcciones y datos en binario de 32 bits): `WRITE <addr> <data>` no responde; `READ <addr>` responde 8 dígitos hexadecimales y `\n`.
@@ -255,6 +271,7 @@ La validación compara contra NumPy: `np.bincount(pixeles, minlength=256)` con `
 | H2 | `mock --run-time 60`, `--max-wait 5` | `resultado: hang`, código 1 |
 | H3 | `TH = 0` y `TH = 255` | `PASS` en ambos extremos; con `TH = 255` solo los píxeles de valor 255 quedan blancos |
 | H4 | `--firmware firmware.hex` (formato con `@`) | Error de validación antes de conectarse |
+| H5 | `consola.py`: `image test.jpeg` con `firmware normal` y con `firmware sin_hist` | `Imagen CORRECTA` en ambos; con `sin_hist` solo se valida la imagen de salida (`--sin-histograma`) |
 
 ---
 
@@ -262,10 +279,11 @@ La validación compara contra NumPy: `np.bincount(pixeles, minlength=256)` con `
 
 | Prueba | Qué comprueba |
 |---|---|
-| `step_clock` (10) | Sin pulsos no hay flancos de `sys_clk`; una pulsación, corta o sostenida, produce un flanco; N pulsaciones producen N flancos, también consecutivas; ancho del pulso y latencia del sincronizador; modo automático a 50 MHz; el CPU se congela, avanza con pulsaciones y termina correctamente al volver al modo automático; sin `start` el PC no se mueve; `dbg_pc` y `dbg_state` siguen al CPU en cada pulsación |
+| `step_clock` (15) | Sin pulsos no hay flancos de `cpu_clk`; una pulsación, corta o sostenida, produce un flanco; N pulsaciones producen N flancos, también consecutivas; ancho del pulso y latencia del sincronizador; modo automático a 50 MHz; el CPU se congela, avanza con pulsaciones y termina correctamente al volver al modo automático; sin `start` el PC no se mueve; `dbg_pc` y `dbg_state` siguen al CPU; el host lee y escribe con el CPU detenido sin hacerlo avanzar; cada pulsación cambia el estado de la FSM; un programa completo termina solo con pulsaciones; cambios de modo durante la ejecución; soft reset y `start` en paso a paso |
 | `hex_view` (4) | Con `SW[1] = 0` pasa el registro HEX intacto; con `SW[1] = 1` muestra `estado * 10000 + PC` en decimal; ignora los bits altos del PC; el mayor valor cabe en los seis dígitos |
 | `hex_display` (5) | Conversión de binario a decimal y a siete segmentos |
-| SignalTap en placa | Capturas a 50 MHz del arranque, un acceso a datos, el fin por `done` y el avance por pulsación (`results.md`, sección 9.4) |
+| SignalTap en placa | Capturas a 50 MHz del arranque, un acceso a datos, el fin por `done`, el avance por pulsación y un acceso del host con el CPU detenido (`results.md`, sección 9.4) |
+| Paso a paso en placa | Lecturas del host con el CPU detenido y escritura del primer píxel en la pulsación prevista (`results.md`, sección 9.5) |
 
 ---
 
@@ -276,14 +294,14 @@ La validación compara contra NumPy: `np.bincount(pixeles, minlength=256)` con `
 | AC 1 | 28 instrucciones RV32I | `rv32i_prof` (29/29) |
 | AC 2 | `lui` para direcciones base | `rv32i_cpu` y E2E (el firmware carga las bases con `lui`) |
 | AC 3 | Multiciclo Harvard con `ready/valid` | `bus_arbiter`, `control_unit` y E2E con stalls |
-| AC 4 | Paso a paso | `step_clock`, `hex_view` y SignalTap |
+| AC 4 | Paso a paso | `step_clock`, `hex_view`, SignalTap y prueba en placa |
 | AC 5 | IMEM de solo lectura para el CPU | `mmio_router` (escritura WI, lectura por datos RAZ, fetch permitido) |
 | AC 6 | Partición de memoria | `mmio_router` (7 regiones) |
 | AC 7 | CTRL, STATUS y THRESHOLD | `test_e2e_restart` |
 | AC 8 | Firmware de tres etapas y HEX | `firmware.s`, E2E y `hex_display` |
-| AC 9 | Script Python | `run_system.py` con el mock (H1 a H4) y en placa |
+| AC 9 | Script Python | `run_system.py` con el mock (H1 a H4) y en placa; `consola.py` (H5) |
 | AC 10 | Plan de pruebas y escenarios Questa y Cocotb | Este documento |
-| AC 11 | E2E con imagen reducida | E2E en Cocotb (4 pruebas) y `tb_system_top` en Questa |
+| AC 11 | E2E con imagen reducida | E2E en Cocotb (5 pruebas) y `tb_system_top` en Questa |
 | AC 12 | SignalTap | `sprint4/quartus/top_level.stp` y capturas (`results.md`, sección 9.4) |
 | AC 13 | Atributos DI y HI | `evidencia_atributos.md` y `timing/camino_critico.txt` |
 
@@ -307,7 +325,7 @@ make -C sprint4/tests/cocotb rv32i_prof VERILATOR_TRACE=1
 # Validación por mutación (opcional)
 make -C sprint4/tests/cocotb mutation
 
-# Firmware (regenera firmware.hex y firmware_pure.hex)
+# Firmware (regenera los .hex de firmware y firmware_sin_hist)
 make -C sprint4/firmware
 ```
 

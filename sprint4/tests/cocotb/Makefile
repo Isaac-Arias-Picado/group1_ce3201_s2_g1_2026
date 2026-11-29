@@ -21,6 +21,7 @@ SYSTEM_SOURCES := \
     $(SRC_DIR)/mmio_router.sv \
     $(SRC_DIR)/ram_m10k.sv \
     $(SRC_DIR)/control_regs.sv \
+    $(SRC_DIR)/cpu_step_adapter.sv \
     $(SRC_DIR)/system_top.sv
 
 all: lint alu bus_arbiter control_unit mmio_router ram_m10k rv32i_cpu rv32i_prof e2e step_clock hex_display hex_view
@@ -30,6 +31,14 @@ lint:
 	verilator --lint-only -Wall --top-module system_top $(SYSTEM_SOURCES)
 	verilator --lint-only -Wall --top-module hex_display $(SRC_DIR)/hex_display.sv
 	verilator --lint-only -Wall --top-module hex_view $(SRC_DIR)/hex_view.sv
+	verilator --lint-only -Wall --top-module sync_double_flop $(SRC_DIR)/sync_double_flop.sv
+	verilator --lint-only -Wall --top-module edge_detector $(SRC_DIR)/edge_detector.sv
+	verilator --lint-only -Wall --top-module reset_bridge $(SRC_DIR)/reset_bridge.sv
+	verilator --lint-only -Wall --top-module vjtag_interface $(SRC_DIR)/vjtag_interface.sv
+	verilator --lint-only -Wall --top-module vjtag_bus_bridge $(SRC_DIR)/vjtag_bus_bridge.sv
+	verilator --lint-only -Wall --timing -Wno-DECLFILENAME -Wno-UNUSEDPARAM -Wno-UNUSEDSIGNAL \
+	    --top-module step_clock $(SRC_DIR)/sync_double_flop.sv $(SRC_DIR)/edge_detector.sv \
+	    step_clock/altclkctrl_model.sv $(SRC_DIR)/step_clock.sv
 
 alu:
 	$(MAKE) -C alu

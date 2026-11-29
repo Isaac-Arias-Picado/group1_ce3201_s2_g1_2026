@@ -47,6 +47,7 @@ module tb_system_top;
         .IMEM_INIT(FW_FILE)
     ) dut (
         .clk(clk), .rst_n(rst_n),
+        .cpu_clk(clk), .cpu_ce(1'b1),
         .vjtag_addr(vjtag_addr), .vjtag_wdata(vjtag_wdata),
         .vjtag_we(vjtag_we), .vjtag_valid(vjtag_valid),
         .vjtag_ready(vjtag_ready), .vjtag_rdata(vjtag_rdata),
