@@ -249,3 +249,29 @@ Ninguna herramienta cubre todo. La evidencia de que el flujo funciona es que cad
 - **Camino crítico.** El camino reportado (16,691 ns, 65 % de interconexión) va desde un puerto de lectura del banco de registros, a través de la ALU, el árbitro y el router, hasta la habilitación de escritura de una M10K. Es estructural, porque ninguna instrucción lo recorre completo, pero un `sw` real comparte unos 12 ns de ese retardo, de modo que la frecuencia funcional no sería mucho mayor. La causa es que la dirección de datos sale sin registrar de la ALU; registrar esa salida (*ALUOut*) es la mejora más directa, a costa de un ciclo más por acceso a memoria.
 - **Instrumentación.** SignalTap agrega un tercio de la lógica y reduce la Fmax un 3 %, por lo que las métricas del sistema se tomaron sin él.
 - **HI.** El flujo combina simulación rápida en CI (cocotb + Verilator), simulación de cuatro estados (Questa), análisis estático (Timing Analyzer) y validación en hardware (SignalTap). Cada nivel detectó defectos que los demás no podían ver; en particular, la ejecución en placa reveló el problema del paso a paso original, que motivó el rediseño con `cpu_step_adapter`. La prueba por mutación confirma que las pruebas son capaces de fallar.
+
+---
+
+## 5. Declaración de uso de herramientas de IA
+
+Los dos integrantes del equipo utilizaron Claude (Anthropic), con los modelos Claude Opus 5.5 y Claude Sonnet 5.5, mediante Claude Code, como asistente sobre el repositorio. Se empleó para proponer diseños, modificar código, pruebas y documentos, ejecutar verificaciones y contrastar cifras y figuras con los reportes.
+
+### 5.1 Reglas dadas a la herramienta
+
+Entre las reglas dadas a la herramienta, las relativas al control de los cambios fueron:
+
+- No modificar código sin presentar antes el diseño completo y recibir aprobación explícita.
+- No hacer commits ni push: los realiza el equipo. La herramienta puede proponer los comandos y los mensajes.
+
+### 5.2 Prompts relacionados con commits y resultados
+
+| Prompt | Resultado |
+|---|---|
+| "empieza a contrastar" | Comparación de las cifras documentadas con los reportes de Quartus, los conteos de pruebas y el resumen de Questa |
+| "sugiere mensages de commit para los cambios hechos hasta el momento" | Propuesta de los comandos y del mensaje de commit, ejecutados por el equipo |
+
+### 5.3 Salidas rechazadas o corregidas
+
+1. **Ventana de la figura 3.** La herramienta propuso capturar de 707 080 a 707 320 ns afirmando que la ventana contenía las primeras lecturas de datos de la ejecución con stalls, sin comprobar qué mostraba. Al capturar no aparecían cursores y la revisión de la traza mostró que `stall_inject` no coincidía con esas lecturas. Se sustituyó por la ventana de 852 000 a 852 420 ns, verificada en la traza.
+2. **Números mágicos.** La herramienta señaló como riesgo los literales de `top_level.sv` y de las pruebas de la ALU. El equipo cuestionó la observación; al revisar los archivos se concluyó que estaban justificados y se retiró.
+3. **Limpieza del repositorio.** La herramienta recomendó borrar archivos sobrantes en `sprint0` y `sprint2`. El equipo lo rechazó por el riesgo de ejecutar el CI de sprints antiguos cerca de la entrega y solo eliminó el script suelto de la raíz.
