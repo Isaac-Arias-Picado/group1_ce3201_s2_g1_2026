@@ -5,3 +5,6 @@
 lint_off -rule EOFNEWLINE -file "*sprint3/src/regfile_32.sv"
 lint_off -rule UNUSEDSIGNAL -file "*sprint3/src/regfile_32.sv" -match "Bits of signal are not used: 'mmio_addr'[1:0]*"
 lint_off -rule UNUSEDSIGNAL -file "*sprint3/src/regfile_32.sv" -match "Bits of signal are not used: 'reg_we'[0]*"
+
+// Aviso de alu_types_pkg, que se compila sin modificar desde el Sprint 1
+lint_off -rule EOFNEWLINE -file "*sprint1/src/alu_types_pkg.sv"

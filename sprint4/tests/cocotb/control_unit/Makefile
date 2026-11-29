@@ -2,7 +2,7 @@ SIM ?= verilator
 TOPLEVEL_LANG ?= verilog
 
 # Compilar el paquete primero
-VERILOG_SOURCES += $(CURDIR)/../../../src/alu_types_pkg.sv 
+VERILOG_SOURCES += $(CURDIR)/../../../../sprint1/src/alu_types_pkg.sv 
 VERILOG_SOURCES += $(CURDIR)/../../../src/cpu_pkg.sv
 VERILOG_SOURCES += $(CURDIR)/../../../src/control_unit.sv
 

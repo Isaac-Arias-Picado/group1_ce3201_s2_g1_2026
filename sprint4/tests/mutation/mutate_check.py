@@ -74,11 +74,11 @@ MUTATIONS = [
      "wdata[CTRL_START_BIT] && !busy;",
      "wdata[CTRL_START_BIT];",
      "e2e", "start se acepta con busy = 1"),
-    ("M10", "sprint4/src/alu.sv",
+    ("M10", "sprint4/src/alu_rv32i.sv",
      "($signed(src_a) < $signed(src_b))",
      "(src_a < src_b)",
      "alu", "SLT compara sin signo"),
-    ("M11", "sprint4/src/alu.sv",
+    ("M11", "sprint1/src/alu.sv",
      "result = $signed(src_a) >>> src_b[$clog2(WIDTH)-1:0];",
      "result = src_a >> src_b[$clog2(WIDTH)-1:0];",
      "alu", "SRA no conserva el signo"),
@@ -93,7 +93,7 @@ def copy_project(destination):
     def ignore(_directory, names):
         return [n for n in names if n in IGNORED_NAMES or n.endswith(IGNORED_SUFFIXES)]
 
-    for folder in ("sprint2", "sprint3", "sprint4"):
+    for folder in ("sprint1", "sprint2", "sprint3", "sprint4"):
         shutil.copytree(REPO_ROOT / folder, destination / folder, ignore=ignore)
 
 

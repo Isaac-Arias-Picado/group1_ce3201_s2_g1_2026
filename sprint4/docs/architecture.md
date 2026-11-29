@@ -292,7 +292,8 @@ El PC solo se actualiza cuando `pc_write = 1` y, en las escrituras a memoria, cu
 
 | Módulo | Origen | Función |
 |---|---|---|
-| `alu` | Sprint 1, adaptada | ALU de 32 bits con 10 operaciones y banderas `{Z, N, C, V}` |
+| `alu` | Sprint 1, por referencia | ALU con `WIDTH` = 32, 8 operaciones y banderas `{Z, N, C, V}` |
+| `alu_rv32i` | Nuevo | Adaptador de la ALU: código de 4 bits; resuelve `SLT` y `SLTU` y delega el resto en `alu` |
 | `regfile_32` | Sprint 3, por referencia | Dos lecturas combinacionales y una escritura por el puerto de la FSM, con el puerto MMIO inactivo; x0 cableado a 0 y x1 a x31 como 31 instancias de `register_nb` |
 | `register_nb` | Sprint 3, por referencia | Registro de `WIDTH` bits con habilitación de escritura |
 | `ram_m10k` | Nuevo | Memoria con lectura síncrona (`DEPTH`, `INIT_FILE`); se instancia cuatro veces |
@@ -553,11 +554,12 @@ top_level.sv
 ├── hex_display.sv            (decimal en HEX0 a HEX5)
 └── system_top.sv
     ├── rv32i_cpu.sv
-    │   ├── control_unit.sv   (cpu_pkg.sv, alu_types_pkg.sv)
+    │   ├── control_unit.sv   (cpu_pkg.sv)
     │   └── datapath.sv
     │       ├── regfile_32.sv (Sprint 3, por referencia; puerto MMIO inactivo)
     │       │   └── register_nb.sv × 31 (Sprint 3, por referencia)
-    │       ├── alu.sv        (adaptado Sprint 1)
+    │       ├── alu_rv32i.sv  (adaptador: SLT y SLTU)
+    │       │   └── alu.sv    (Sprint 1, por referencia; alu_types_pkg.sv)
     │       └── PC, IR, muxes, lógica de branch
     ├── cpu_step_adapter.sv × 2 (bus de instrucciones y bus de datos)
     ├── bus_arbiter.sv        (adaptado Sprint 3: 3 managers + lock; bus_pkg.sv)

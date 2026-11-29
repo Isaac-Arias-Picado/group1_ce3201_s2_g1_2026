@@ -98,8 +98,8 @@ module datapath
         endcase
     end
 
-    alu #(.WIDTH(32)) u_alu (
-        .src_a(alu_src_a), .src_b(alu_src_b), .op(alu_op_t'(ctrl.alu_op)),
+    alu_rv32i #(.WIDTH(32)) u_alu (
+        .src_a(alu_src_a), .src_b(alu_src_b), .op(ctrl.alu_op),
         .result(alu_result), .flags(alu_flags)
     );
 

@@ -1,17 +1,19 @@
 .PHONY: all lint alu bus_arbiter control_unit mmio_router ram_m10k rv32i_cpu rv32i_prof e2e step_clock hex_display hex_view mutation clean
 
 SRC_DIR     := $(CURDIR)/../../src
+SPRINT1_SRC := $(CURDIR)/../../../sprint1/src
 SPRINT2_SRC := $(CURDIR)/../../../sprint2/src
 SPRINT3_SRC := $(CURDIR)/../../../sprint3/src
 VJTAG_DIR   := $(CURDIR)/../../../sprint3/blocks/vjtag_interface
 PROF_DIR    := $(CURDIR)/../rv32i_prof
 
 CPU_SOURCES := \
-    $(SRC_DIR)/alu_types_pkg.sv \
+    $(SPRINT1_SRC)/alu_types_pkg.sv \
     $(SRC_DIR)/cpu_pkg.sv \
     $(SPRINT3_SRC)/register_nb.sv \
     $(SPRINT3_SRC)/regfile_32.sv \
-    $(SRC_DIR)/alu.sv \
+    $(SPRINT1_SRC)/alu.sv \
+    $(SRC_DIR)/alu_rv32i.sv \
     $(SRC_DIR)/control_unit.sv \
     $(SRC_DIR)/datapath.sv \
     $(SRC_DIR)/rv32i_cpu.sv

@@ -229,12 +229,13 @@ set_global_assignment -name SDC_FILE top_level.sdc
 set_global_assignment -name SYSTEMVERILOG_FILE ../../sprint3/src/register_nb.sv
 
 # Paquetes
-set_global_assignment -name SYSTEMVERILOG_FILE ../src/alu_types_pkg.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../sprint1/src/alu_types_pkg.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../src/bus_pkg.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../src/cpu_pkg.sv
 
 # RTL
-set_global_assignment -name SYSTEMVERILOG_FILE ../src/alu.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../sprint1/src/alu.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../src/alu_rv32i.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../src/bus_arbiter.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../src/control_regs.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../src/control_unit.sv

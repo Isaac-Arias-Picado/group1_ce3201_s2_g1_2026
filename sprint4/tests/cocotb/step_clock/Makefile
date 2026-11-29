@@ -3,15 +3,17 @@ TOPLEVEL_LANG ?= verilog
 
 SPRINT4_ROOT := $(CURDIR)/../../..
 SPRINT2_ROOT := $(SPRINT4_ROOT)/../sprint2
+SPRINT1_ROOT := $(SPRINT4_ROOT)/../sprint1
 SPRINT3_ROOT := $(SPRINT4_ROOT)/../sprint3
 
 VERILOG_SOURCES = \
     $(SPRINT4_ROOT)/src/bus_pkg.sv \
-    $(SPRINT4_ROOT)/src/alu_types_pkg.sv \
+    $(SPRINT1_ROOT)/src/alu_types_pkg.sv \
     $(SPRINT4_ROOT)/src/cpu_pkg.sv \
     $(SPRINT3_ROOT)/src/register_nb.sv \
     $(SPRINT3_ROOT)/src/regfile_32.sv \
-    $(SPRINT4_ROOT)/src/alu.sv \
+    $(SPRINT1_ROOT)/src/alu.sv \
+    $(SPRINT4_ROOT)/src/alu_rv32i.sv \
     $(SPRINT4_ROOT)/src/control_unit.sv \
     $(SPRINT4_ROOT)/src/datapath.sv \
     $(SPRINT4_ROOT)/src/rv32i_cpu.sv \

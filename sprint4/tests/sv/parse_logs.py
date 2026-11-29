@@ -19,6 +19,8 @@ HERE = Path(__file__).resolve().parent
 # Archivos que determinan el resultado de la simulación (relativos a tests/sv)
 SOURCE_GLOBS = [
     "../../src/*.sv",
+    "../../../sprint1/src/alu.sv",
+    "../../../sprint1/src/alu_types_pkg.sv",
     "../../../sprint2/src/edge_detector.sv",
     "../../../sprint2/src/reset_bridge.sv",
     "../../../sprint2/src/sync_double_flop.sv",

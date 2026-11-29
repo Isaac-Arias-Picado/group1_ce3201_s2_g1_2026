@@ -96,7 +96,7 @@ La clasificación se hizo contra el contenido de cada módulo (puertos, parámet
 
 | Módulo | Ruta | Decisión | Notas |
 |---|---|---|---|
-| `alu.sv`, `alu_types_pkg.sv` | `sprint1/src/` | Adaptar | Copia en `sprint4/src/` con `WIDTH` de 8 a 32, `SLT` y `SLTU` nuevas y `alu_op_t` de 3 a 4 bits. |
+| `alu.sv`, `alu_types_pkg.sv` | `sprint1/src/` | Adaptar | Se compilan desde `sprint1/src/`, sin copia. `WIDTH` = 32 por parámetro y el adaptador `alu_rv32i.sv` (`sprint4/src/`) agrega `SLT` y `SLTU` con un código de operación de 4 bits. |
 | `regfile_32.sv` | `sprint3/src/` | Reutilizar | Se compila desde `sprint3/src/`, sin copia. `datapath` conecta la escritura del CPU al puerto de la FSM y deja inactivo el puerto MMIO (`mmio_valid = 0`), porque el mapa no expone los registros. Los avisos de lint del módulo original se exceptúan en `tests/cocotb/waivers.vlt`. |
 | `register_nb.sv` | `sprint3/src/` | Reutilizar | Se compila desde `sprint3/src/`, sin copia. |
 | `hw_timer.sv` | `sprint3/src/` | Descartar | Implementaba `TIMER_LIMIT`, que no está en la Tabla 2. |
