@@ -31,7 +31,7 @@ Este plan describe cómo se verifica cada criterio de aceptación del proyecto (
 | Cocotb 2.0.1 | Pruebas por módulo, E2E y testbench del docente |
 | numpy 2.5.4 | Referencia independiente del histograma y la binarización |
 | pytest 9.1.1 y pytest-html 4.2.0 | Tablero de cobertura del testbench del docente |
-| ModelSim-Intel FPGA Starter 2020.1 | Testbench de sistema en `tests/sv/` y formas de onda (trazas VCD convertidas con `vcd2wlf`) |
+| Questa Altera Starter FPGA Edition 2025.2 | Testbench de sistema en `tests/sv/` y formas de onda (trazas VCD convertidas con `vcd2wlf`) |
 | `riscv64-unknown-elf-gcc` | Ensamblado del firmware |
 | Quartus Prime Lite 25.1 | Síntesis, temporización y programación de la DE10-Standard |
 | SignalTap | Captura de señales en placa |

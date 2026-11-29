@@ -9,7 +9,7 @@ Repositorio base para los sprints del curso CE-3201 Taller de Diseño Digital. E
 
 ## Versiones de herramientas
 
-Los resultados de las pruebas dependen de la versión de las herramientas. Las del contenedor están fijadas en el `Dockerfile`; Quartus y ModelSim se usan localmente en Windows.
+Los resultados de las pruebas dependen de la versión de las herramientas. Las del contenedor están fijadas en el `Dockerfile`; Quartus y Questa o ModelSim se usan localmente en Windows.
 
 | Herramienta | Versión | Dónde |
 |---|---|---|
@@ -22,7 +22,8 @@ Los resultados de las pruebas dependen de la versión de las herramientas. Las d
 | Icarus Verilog | paquete de Ubuntu 24.04 (`sprint4` no lo usa) | `Dockerfile` |
 | edalize | 0.6.8 | `Dockerfile` |
 | Quartus Prime Lite | 25.1 | Windows (síntesis y programación) |
-| ModelSim-Intel FPGA Starter Edition | 2020.1 (incluido con Quartus Prime Lite 20.1) | Windows (`tests/sv/`) |
+| Questa Altera Starter FPGA Edition | 2025.2 | Windows (`sprint4/tests/sv/`) |
+| ModelSim-Intel FPGA Starter Edition | 2020.1 (incluido con Quartus Prime Lite 20.1) | Windows (`tests/sv/` de los sprints anteriores) |
 
 El resumen de Questa (`questa_test_summary.log`) registra la versión del simulador con que se generó.
 
@@ -72,7 +73,7 @@ El resumen de Questa (`questa_test_summary.log`) registra la versión del simula
 ## Entorno de Ejecución
 
 * **Simulación open-source (Verilator, Cocotb):** corre dentro del `.devcontainer/` (Docker), tanto localmente (Docker Desktop + WSL2 en Windows, o Docker nativo en Linux) como en CI, donde GitHub Actions levanta el mismo devcontainer sobre `ubuntu-latest`. No hace falta instalar estas herramientas fuera del contenedor.
-* **Questa / ModelSim (obligatorio para los testbenches SystemVerilog, `tests/sv/`):** las instrucciones del curso exigen Questa para esta parte. Corre en Windows nativo, **fuera** del devcontainer; en este repo se usa ModelSim-Intel FPGA Starter Edition (instalado junto con Quartus Prime Lite, típicamente en `C:\intelFPGA_lite\<version>\modelsim_ase\win64`). Verifique que `vsim` esté en el `PATH` (`Get-Command vsim` en PowerShell) antes de correr `make simulate_questa`.
+* **Questa / ModelSim (obligatorio para los testbenches SystemVerilog, `tests/sv/`):** las instrucciones del curso exigen Questa para esta parte. Corre en Windows nativo, **fuera** del devcontainer; la evidencia del Sprint 4 se generó con Questa Altera Starter FPGA Edition 2025.2 y la de los sprints anteriores con ModelSim-Intel FPGA Starter Edition 2020.1 (instalado junto con Quartus Prime Lite, típicamente en `C:\intelFPGA_lite\<version>\modelsim_ase\win64`). Verifique que `vsim` esté en el `PATH` (`Get-Command vsim` en PowerShell) antes de correr `make simulate_questa`.
 * **Síntesis y programación de la FPGA (Quartus Prime, DE10-Standard vía USB-Blaster):** requiere Windows nativo (o Linux nativo con los drivers correspondientes); no corre dentro del devcontainer. A partir del Sprint 3 también se necesita `quartus_stp` en el `PATH` para levantar el servidor JTAG (`jtag_server.tcl`).
 
 ## Flujo de Trabajo General

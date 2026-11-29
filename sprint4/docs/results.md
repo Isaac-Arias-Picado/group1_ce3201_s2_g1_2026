@@ -48,7 +48,7 @@ Un solo comando ejecuta las suites Cocotb y el lint, el mismo que corre el CI (`
 make -C sprint4/tests/cocotb
 ```
 
-En la corrida del 28 de noviembre de 2026 (Verilator 5.036 local) el `make` terminó con código 0: 88 de 88 pruebas, lint sin advertencias, 17 de 17 en Questa con el resumen consistente con las fuentes (`parse_logs.py --verify`) y 12 de 12 mutaciones detectadas.
+En las corridas del 29 de noviembre de 2026, `make` (Verilator 5.036 local) terminó con código 0, con 88 de 88 pruebas y el lint sin advertencias, y se detectaron las 12 mutaciones. Ese mismo día Questa Altera Starter FPGA Edition 2025.2 aprobó 17 de 17, con el resumen consistente con las fuentes (`parse_logs.py --verify`).
 
 ---
 
@@ -122,18 +122,22 @@ La primera línea es el resumen de Cocotb (29 pruebas). La segunda es el de pyte
 
 ### 4.1 Revisión por formas de onda
 
-Para no depender solo de los mensajes del testbench, se generó la traza VCD de la suite (`make -C sprint4/tests/cocotb rv32i_prof VERILATOR_TRACE=1`), se convirtió a WLF con `vcd2wlf` y se visualizó en Questa con `wave_rv32i_cpu.do`. Este archivo asigna un color por grupo de señales (reloj y reset, FSM y PC, bus de instrucciones, bus de datos, ALU), muestra los estados y los opcodes por nombre y coloca cursores en el fin del reset y en el fin de la primera instrucción.
+Para no depender solo de los mensajes del testbench, se generó la traza VCD de la suite (`make -C sprint4/tests/cocotb rv32i_prof VERILATOR_TRACE=1`), se convirtió a WLF con `vcd2wlf` y se visualizó en Questa con `wave_rv32i_cpu.do`. Este archivo asigna un color por grupo de señales (reloj y reset, FSM y PC, bus de instrucciones, bus de datos, ALU), y muestra los estados y los opcodes por nombre. Las capturas de esta sección y de la 5.2 se tomaron en Questa Altera Starter FPGA Edition 2025.2 con los scripts `wave_marcas_*.do`, que cargan el script base y colocan cursores con nombre en los eventos de cada figura. La figura 1 usa `wave_marcas_instruccion.do`.
 
 ![Primera prueba de la suite del docente: reset, FETCH, DECODE, EXECUTE y ALU_WB](assets/ondas/prof_primera_instruccion.png)
 
-*Figura 1. Primera prueba de la suite (0 a 300 ns). Los cursores en 30 y 100 ns quedan 5 ns después del fin del reset (25 ns) y del fin de la primera instrucción (95 ns).*
+*Figura 1. Primera prueba de la suite (0 a 300 ns): del fin del reset hasta la primera escritura en memoria.*
 
-Qué observar:
+| Cursor | Tiempo | Evento y valores |
+|---|---|---|
+| `fin reset` | 25 ns | `reset` baja; la FSM está en `FETCH` con `PC = 0` e `imem_valid = 1` |
+| `handshake fetch` | 60 ns | `imem_ready = 1` con `imem_rdata = f5300093` (`addi x1, x0, -173`) |
+| `a DECODE` | 65 ns | El `IR` captura `f5300093` y la FSM pasa a `DECODE` |
+| `PC avanza` | 95 ns | Termina la instrucción: `PC = 0x4` y la FSM vuelve a `FETCH` |
+| `espera escritura` | 265 ns | `MEM_WRITE` con `dmem_valid = dmem_we = 1`, `dmem_ready = 0`, `dmem_addr = 0x100` y `dmem_wdata = ffffff80` |
+| `ready datos` | 290 ns | `dmem_ready = 1`; la dirección y el dato se mantuvieron durante la espera |
 
-- 25 ns: `reset` baja y la FSM queda en `FETCH`, con `imem_valid = 1` y el `PC` fijo mientras `imem_ready = 0`.
-- 60 a 65 ns: llega `imem_ready` con `f5300093` (`addi x1, x0, -173`); a los 65 ns el `IR` la captura y la FSM pasa a `DECODE`.
-- 195 ns: la ALU suma `ffffff53 + 0000002d = ffffff80` (-173 + 45 = -128).
-- 265 a 295 ns: en `MEM_WRITE`, `dmem_valid = dmem_we = 1`, `dmem_addr = 0x100` y `dmem_wdata = ffffff80` se mantienen hasta `dmem_ready`.
+Entre los cursores, a los 195 ns, la ALU suma `ffffff53 + 0000002d = ffffff80` (-173 + 45 = -128), el valor que después se escribe en memoria.
 
 De la traza se obtiene:
 
@@ -165,7 +169,7 @@ En `test_e2e_restart` la segunda ejecución dura 11 119 ciclos frente a 11 067 d
 
 ### 5.2 Sistema en Questa: colisiones host/CPU
 
-Simulador: ModelSim - Intel FPGA Edition 2020.1 (Quartus Prime Lite 20.1). Imagen de 256 píxeles cargada por el host por el bus. El host consulta `STATUS` en un bucle durante toda la ejecución, de modo que compite con el CPU por el bus en cada lectura.
+Simulador: Questa Altera Starter FPGA Edition 2025.2. Imagen de 256 píxeles cargada por el host por el bus. El host consulta `STATUS` en un bucle durante toda la ejecución, de modo que compite con el CPU por el bus en cada lectura.
 
 | Verificación | Resultado |
 |---|---|
@@ -181,12 +185,12 @@ Simulador: ModelSim - Intel FPGA Edition 2020.1 (Quartus Prime Lite 20.1). Image
 Resumen versionado (`tests/sv/questa_test_summary.log`):
 
 ```
-Simulador: ModelSim - Intel FPGA Edition vlog 2020.1
+Simulador: Questa Altera Starter FPGA Edition-64 vlog 2025.2
 Compilacion/simulacion - Errores: 0
 Compilacion/simulacion - Warnings: 0
 Testbenches ejecutados: 1/1
 Tests totales: 17
-SOURCES_SHA256=69c5f508013a5270c8ad722706bf02a0bfe5e48035d23097000231a26ccf7200
+SOURCES_SHA256=8d995028347f265d67c5b1226f1547cad762792ae4adaddc764a81b89880552c
 ERRORS=0
 WARNINGS=0
 ALL_TESTS_PASSED
@@ -194,44 +198,58 @@ ALL_TESTS_PASSED
 
 El CI recalcula `SOURCES_SHA256` sobre el RTL, el testbench y el firmware: el resumen solo es válido mientras esas fuentes no cambien.
 
-`wave_system_top.do` agrupa y colorea las señales (reloj y control, CPU, bus de instrucciones, bus de datos, árbitro y host) y coloca cursores en cinco eventos: fin del reset (90 ns), `start` de la ejecución 1 (10 830 ns), `done` de la ejecución 1 (675 370 ns), `start` de la ejecución 2 (706 290 ns) y `done` de la ejecución 2 (1 523 930 ns).
+`wave_system_top.do` agrupa y colorea las señales (reloj y control, CPU, bus de instrucciones, bus de datos, árbitro y host). Las figuras 2 a 5 parten de ese script y cada una usa su `wave_marcas_*.do`.
 
 ![Inicio de la ejecución 1: start, busy y primeras transacciones](assets/ondas/sistema_inicio_ejecucion.png)
 
-*Figura 2. Sistema alrededor del `start` de la ejecución 1 (10 830 ns): `busy` sube en ese instante y el CPU recorre FETCH con PC = 0, 4, 8, c, 10, 14.*
+*Figura 2. Inicio de la ejecución 1 (10 790 a 11 470 ns): `start`, primer fetch y primer acceso a datos (`wave_marcas_inicio.do`).*
 
-Qué observar:
+| Cursor | Tiempo | Evento y valores |
+|---|---|---|
+| `start` | 10 830 ns | Sube `busy`; `PC = 0` e `IR = 0` |
+| `handshake fetch` | 10 850 ns | `imem_ready = 1` y `lock = 1`; el host tiene `vjtag_valid = 0` |
+| `a DECODE` | 10 870 ns | El `IR` captura `000102b7` y la FSM pasa a `DECODE` |
+| `handshake datos` | 11 410 ns | `lw` (`IR = 01042483`, `PC = 0x14`) lee `IMG_SIZE` (`dmem_addr = 0x50010`, `dmem_we = 0`) con `dmem_valid = dmem_ready = 1` |
+| `fin lw IMG_SIZE` | 11 450 ns | Baja `dmem_valid` y termina la lectura |
 
-- Antes de 10 830 ns: `busy = 0`, `PC = 0` e `IR = 0`.
-- 10 830 ns: sube `busy` y comienza la ejecución.
-- `PC` avanza de `0x0` a `0x14`; el `IR` muestra cinco `lui` que cargan las direcciones base.
-- Cerca de 11 410 ns: primer pulso de `dmem_valid`, del `lw` (`01042483`) que lee `IMG_SIZE`.
+Entre `a DECODE` y `handshake datos`, el `PC` avanza de `0x0` a `0x14` y el `IR` muestra los cinco `lui` que cargan las direcciones base. Entre 11 420 y 11 440 ns, `dmem_ready` baja mientras el host usa el bus.
 
 ![Ejecución 2 con stalls: stall_inject, ready y manager activo](assets/ondas/sistema_stalls.png)
 
-*Figura 3. Ejecución 2 con `stall_inject`: incremento del contador 7 del histograma (`0x3001c`), entre 852 030 y 852 390 ns. Mientras `dmem_ready = 0`, el CPU permanece en `MEM_READ` o `MEM_WRITE` y mantiene la dirección, el dato y `dmem_we`. Los cursores marcan 852 050, 852 110, 852 330 y 852 370 ns.*
+*Figura 3. Ejecución 2 con `stall_inject`: incremento del contador 7 del histograma (`0x3001c`), entre 852 000 y 852 420 ns (`wave_marcas_stall.do`).*
 
-Qué observar:
+| Cursor | Tiempo | Evento y valores |
+|---|---|---|
+| `stall en lectura` | 852 050 ns | `stall_inject = 1` en `MEM_READ` (`lw`, `IR = 0007a803`, `PC = 0x50`, `dmem_addr = 0x3001c`) con `dmem_ready = 0` |
+| `ready lectura` | 852 110 ns | `dmem_ready = 1`; la FSM pasa a `MEM_WB` a los 852 130 ns |
+| `espera escritura` | 852 330 ns | `MEM_WRITE` (`sw`, `IR = 0107a023`, `PC = 0x58`) con `stall_inject = 1`, `dmem_we = 1`, `dmem_wdata = 1` y `dmem_ready = 0` |
+| `ready escritura` | 852 370 ns | `dmem_ready = 1`; la dirección, el dato y `dmem_we` se mantuvieron durante la espera. A los 852 390 ns, `FETCH` con `PC = 0x5c` |
 
-- 852 050 ns: sube `stall_inject` durante la lectura (`lw`, `IR = 0007a803`) y `dmem_ready` sigue en 0.
-- 852 110 ns: sube `dmem_ready`; la FSM pasa a `MEM_WB` a los 852 130 ns.
-- 852 190 a 852 290 ns: se ejecuta `addi` (`IR = 00180813`); al capturarse el `sw` (`IR = 0107a023`), `dmem_wdata` pasa a 1.
-- 852 330 a 852 370 ns: en `MEM_WRITE`, con `stall_inject = 1`, `dmem_addr = 0x3001c`, `dmem_wdata = 1` y `dmem_we = 1` se mantienen hasta que sube `dmem_ready`.
-- En ambos accesos el host también compite por el bus (`manager_activo` pasa por `MGR_VJTAG` antes de `MGR_DATA`), de modo que la espera no se debe solo al stall.
-- La columna de valores corresponde al cursor de 852 370 ns.
+Entre los dos accesos se ejecuta `addi` (`IR = 00180813`), que incrementa el contador leído. El host también compite por el bus (`manager_activo` pasa por `MGR_VJTAG` antes de `MGR_DATA`), de modo que la espera no se debe solo al stall. La columna de valores corresponde al cursor de 852 370 ns.
 
 ![Colisión entre el host y el CPU: lock del árbitro](assets/ondas/sistema_colision_lock.png)
 
-*Figura 4. Arbitraje entre el host y el CPU al arrancar la ejecución 1 (aproximadamente 10 655 a 10 890 ns). En un ciclo en que el host libera el bus, el árbitro concede el bus de instrucciones (`manager_activo = MGR_FETCH`) y activa `lock`. Aunque el host vuelve a pedir el bus, `vjtag_ready` permanece en 0 hasta que termina el fetch; entonces el manager vuelve a `MGR_VJTAG` y `vjtag_ready` sube.*
+*Figura 4. Arbitraje entre el host y el CPU al arrancar la ejecución 1 (10 655 a 10 890 ns, `wave_marcas_lock.do`).*
 
-Qué observar:
+| Cursor | Tiempo | Evento y valores |
+|---|---|---|
+| `start` | 10 830 ns | Sube `busy` |
+| `grant fetch` | 10 840 ns | El host baja `vjtag_valid` y el árbitro concede `MGR_FETCH` |
+| `lock` | 10 850 ns | Sube `lock` y llega `imem_ready` |
+| `host espera` | 10 860 ns | El host vuelve a pedir el bus y `vjtag_ready` permanece en 0, pese a su mayor prioridad |
+| `fin fetch` | 10 870 ns | Termina el fetch (`IR = 000102b7`, `DECODE`), vuelve `MGR_VJTAG` y sube `vjtag_ready` |
 
-- 10 830 ns: sube `busy`.
-- 10 840 ns: el host baja `vjtag_valid` y el árbitro concede `MGR_FETCH`; `lock` sube a los 10 850 ns.
-- 10 860 ns: el host vuelve a pedir el bus y `vjtag_ready` permanece en 0, pese a su mayor prioridad.
-- 10 870 ns: termina el fetch (`IR = 000102b7`, `DECODE`), vuelve `MGR_VJTAG` y sube `vjtag_ready`.
+![Fin de la ejecución 1: escritura de STATUS, done y busy](assets/ondas/sistema_done.png)
 
-Nota sobre los cursores de las figuras 2 y 4: al tomar las capturas, algunos cursores de la tabla inferior se desplazaron por un clic dentro de la ventana de ondas. Los eventos válidos son los cinco indicados arriba (la tabla de las capturas incluye además un cursor en 0 ns, que no marca ningún evento); los valores de la tabla de cursores de esas dos imágenes (por ejemplo 10 618 y 10 739 ns en la figura 4) no corresponden a eventos del sistema.
+*Figura 5. Fin de la ejecución 1 (675 270 a 675 430 ns): el firmware escribe `STATUS` y el sistema pasa a `done` (`wave_marcas_done.do`).*
+
+| Cursor | Tiempo | Evento y valores |
+|---|---|---|
+| `sw STATUS` | 675 330 ns | `MEM_WRITE` (`IR = 01042223`, `PC = 0x90`, `dmem_addr = 0x50004`, `dmem_wdata = 2`) con `dmem_valid = dmem_ready = 1` |
+| `host toma el bus` | 675 340 ns | El árbitro pasa a `MGR_VJTAG` y baja `dmem_ready` |
+| `ready STATUS` | 675 360 ns | El árbitro vuelve a `MGR_DATA` y `dmem_ready = 1` |
+| `sube done` | 675 370 ns | Sube `done`; `PC = 0x94` con `imem_valid = 1` e `imem_ready = 0` |
+| `baja busy` | 675 390 ns | Baja `busy` y la ejecución termina |
 
 ### 5.3 Validación de las pruebas por mutación
 
@@ -338,27 +356,27 @@ El caso H5 del plan de pruebas (`consola.py`) no tiene captura; el uso de la con
 
 ![Salida de consola del caso H1](assets/host/casonormal.png)
 
-*Figura 5. Caso H1: salida de consola de `run_system.py` con `TH = 128`, que termina en `PASS`.*
+*Figura 6. Caso H1: salida de consola de `run_system.py` con `TH = 128`, que termina en `PASS`.*
 
 ![Gráfica del caso H1](assets/host/resultado_mock.png)
 
-*Figura 6. Caso H1: imagen de entrada, imagen binarizada e histograma con la línea del umbral.*
+*Figura 7. Caso H1: imagen de entrada, imagen binarizada e histograma con la línea del umbral.*
 
 ![Caso H2: CPU sin respuesta](assets/host/casohang.png)
 
-*Figura 7. Caso H2: con `--max-wait 5` el CPU no termina y el script informa `hang` a los 5 s. La captura muestra una redacción anterior del mensaje final.*
+*Figura 8. Caso H2: con `--max-wait 5` el CPU no termina y el script informa `hang` a los 5 s. La captura muestra una redacción anterior del mensaje final.*
 
 ![Caso H3 con TH = 0](assets/host/casoth0_mock.png)
 
-*Figura 8. Caso H3 con `TH = 0`: la salida binarizada es completamente blanca.*
+*Figura 9. Caso H3 con `TH = 0`: la salida binarizada es completamente blanca.*
 
 ![Caso H3 con TH = 255](assets/host/casoth255_mock.png)
 
-*Figura 9. Caso H3 con `TH = 255`: la salida binarizada es negra con un único píxel blanco.*
+*Figura 10. Caso H3 con `TH = 255`: la salida binarizada es negra con un único píxel blanco.*
 
 ![Caso H4: firmware con formato @](assets/host/casofirmware.png)
 
-*Figura 10. Caso H4: `run_system.py` rechaza `firmware.hex` (formato con direcciones `@`) antes de conectarse al servidor. La captura es de una versión anterior del script, que mostraba la traza de la excepción; la versión actual informa el mismo error como error de argumentos.*
+*Figura 11. Caso H4: `run_system.py` rechaza `firmware.hex` (formato con direcciones `@`) antes de conectarse al servidor. La captura es de una versión anterior del script, que mostraba la traza de la excepción; la versión actual informa el mismo error como error de argumentos.*
 
 Con `TH = 255` la salida es negra excepto un píxel blanco, que corresponde al bin 255 del histograma; con una comparación `>` ese píxel sería negro, así que el resultado es consistente con `>=`, como exige el enunciado. En H1 la línea del umbral sobre el histograma separa exactamente las regiones negras y blancas de la imagen binarizada. `--max-wait` evita que el script espere indefinidamente cuando el CPU no termina; en la ejecución siguiente, `ensure_idle` aplica `CTRL[1] = soft_reset` si `STATUS.busy = 1`.
 
@@ -372,8 +390,8 @@ Los reportes de `sprint4/output_files/` corresponden a la compilación completa 
 
 | Recurso | Uso | Disponible | Porcentaje |
 |---|---|---|---|
-| ALMs | 1 835 | 41 910 | 4 % |
-| Registros | 2 096 | n. a. | n. a. |
+| ALMs | 1 847 | 41 910 | 4 % |
+| Registros | 2 038 | n. a. | n. a. |
 | Bits de memoria de bloque | 1 122 304 | 5 662 720 | 20 % |
 | Bloques M10K | 136 | 553 | 25 % |
 | Bloques DSP | 1 | 112 | <1 % |
@@ -381,48 +399,48 @@ Los reportes de `sprint4/output_files/` corresponden a la compilación completa 
 | Pines | 67 | 499 | 13 % |
 
 - **Memoria.** Los 1 122 304 bits son exactamente la suma de las cuatro memorias: IMEM (2 048 × 32 = 65 536), IMG_IN y IMG_OUT (16 384 × 32 = 524 288 cada una) e HIST (256 × 32 = 8 192). Los bits de MLAB son cero: las cuatro se infirieron como M10K.
-- **Registros.** El banco de registros aporta 992 bits (31 registros de 32 bits) y el PC, el IR y `dmem_rdata_lat` otros 96. Los dos `cpu_step_adapter` suman 66 (el dato retenido y la marca de transacción completada de cada bus). `vjtag_interface` aporta 162 y `vjtag_bus_bridge` 266, en su mayoría registros de 32 bits para datos, direcciones, cruce de dominios y cola. Esos grupos suman 1 582 de los 1 788 registros que reporta la síntesis; el ajuste reporta 2 096.
-- **Lógica.** Con 1 835 ALMs el sistema ocupa el 4 % del dispositivo. El reporte de ajuste por entidad atribuye 1 244,1 a `rv32i_cpu` (de ellos 698,3 a `regfile_32` y 293,0 a `alu`), 202,0 a `mmio_router`, 94,0 a `hex_display`, 82,3 a `vjtag_bus_bridge` y 57,7 a `bus_arbiter`.
+- **Registros.** El banco de registros aporta 992 bits (31 registros de 32 bits) y el PC, el IR y `dmem_rdata_lat` otros 96. Los dos `cpu_step_adapter` suman 66 (el dato retenido y la marca de transacción completada de cada bus). `vjtag_interface` aporta 162 y `vjtag_bus_bridge` 266, en su mayoría registros de 32 bits para datos, direcciones, cruce de dominios y cola. Esos grupos suman 1 582 de los 1 788 registros que reporta la síntesis; el ajuste reporta 2 038.
+- **Lógica.** Con 1 847 ALMs el sistema ocupa el 4 % del dispositivo. El reporte de ajuste por entidad atribuye 1 232,2 a `rv32i_cpu` (de ellos 721,9 a `regfile_32` y 279,0 a `alu_rv32i`, que incluye 247,8 de `alu`), 231,7 a `mmio_router`, 92,7 a `hex_display`, 86,6 a `vjtag_bus_bridge` y 51,8 a `bus_arbiter`.
 - **DSP y PLL.** El único bloque DSP lo usa `hex_view` para calcular `estado * 10000 + PC`. La ALU no tiene multiplicador (RV32I base no incluye la extensión M). No se usan PLL: todo el sistema funciona con el reloj de 50 MHz de la placa.
 
 ### 9.2 Temporización
 
 | Modelo | Fmax `CLOCK_50` | Fmax `altera_reserved_tck` | Setup `CLOCK_50` | Hold `CLOCK_50` |
 |---|---|---|---|---|
-| Lento, 1100 mV, 85 C | 60,41 MHz | 63,23 MHz | +3,447 ns | +0,383 ns |
-| Lento, 1100 mV, 0 C | 62,11 MHz | 65,36 MHz | +3,899 ns | +0,392 ns |
+| Lento, 1100 mV, 85 C | 58,80 MHz | 66,43 MHz | +2,994 ns | +0,374 ns |
+| Lento, 1100 mV, 0 C | 59,76 MHz | 68,08 MHz | +3,267 ns | +0,389 ns |
 
-- **Peor caso de `CLOCK_50` entre los cuatro modelos:** setup +3,447 ns, hold +0,175 ns (modelo rápido), recovery +14,064 ns, removal +0,268 ns y ancho mínimo de pulso +8,428 ns. Ninguna holgura de `CLOCK_50` ni de `altera_reserved_tck` es negativa.
-- **Margen sobre 50 MHz.** Con un periodo de 20 ns y una holgura de 3,447 ns, el camino más largo del dominio `CLOCK_50` mide unos 16,6 ns, equivalente a 60,4 MHz (21 % sobre la frecuencia de trabajo).
+- **Peor caso de `CLOCK_50` entre los cuatro modelos:** setup +2,994 ns, hold +0,171 ns (modelo rápido), recovery +11,863 ns, removal +0,302 ns y ancho mínimo de pulso +8,427 ns. Ninguna holgura de `CLOCK_50` ni de `altera_reserved_tck` es negativa.
+- **Margen sobre 50 MHz.** Con un periodo de 20 ns y una holgura de 2,994 ns, el camino más largo del dominio `CLOCK_50` mide unos 17,0 ns, equivalente a 58,8 MHz (18 % sobre la frecuencia de trabajo).
 - **Reloj del JTAG.** Quartus crea `altera_reserved_tck` (30 MHz, 33,333 ns). Los cruces entre `altera_reserved_tck` y `CLOCK_50` se declararon asíncronos en el SDC y se resuelven con los toggles de `vjtag_bus_bridge`, por lo que no se cuentan como caminos temporizados entre relojes.
-- **Camino crítico.** Según `report_timing`, va de `ir_reg[23]` a la habilitación de escritura de la RAM de imagen de entrada, con 16,691 ns de retardo en 12 niveles lógicos. El desglose por tramos y su interpretación están en `evidencia_atributos.md`, sección 2.4.
+- **Camino crítico.** Según `report_timing`, va del bit 0 del registro `x2` del banco a la habilitación de escritura de la RAM de imagen de salida, con 17,138 ns de retardo en 12 niveles lógicos. El desglose por tramos y su interpretación están en `evidencia_atributos.md`, sección 2.4.
 
 ### 9.3 Ejecución en placa (AC 9)
 
-Se programó la DE10-Standard con el `.sof` compilado el 28 de noviembre, se aplicó reset con `KEY[0]` y se ejecutó `run_system.py` con `test.jpeg` (128 × 128) y `TH = 128`. La salida completa está en `assets/placa/salida_run_system.txt`.
+Se programó la DE10-Standard con el `.sof` compilado el 29 de noviembre, se aplicó reset con `KEY[0]` y se ejecutó `run_system.py` con `test.jpeg` (128 × 128) y `TH = 128`. La salida completa está en `assets/placa/salida_run_system.txt`.
 
 | Paso | Resultado |
 |---|---|
 | Verificación de CPU inactivo | correcta |
 | Carga de firmware | 38 de 38 instrucciones, verificación de muestra correcta |
-| Carga de imagen | 16 384 de 16 384 palabras en 5,6 s, verificación de muestra correcta |
-| Ejecución | `done` detectado a los 0,11 s |
+| Carga de imagen | 16 384 de 16 384 palabras en 5,7 s, verificación de muestra correcta |
+| Ejecución | `done` detectado a los 0,09 s |
 | Descarga | histograma 256 de 256 y salida 16 384 de 16 384 |
 | Validación | `PASS`: histograma e imagen de salida exactos |
 
 ![Entrada, salida binarizada e histograma obtenidos en placa](assets/placa/resultado_placa.png)
 
-*Figura 11. Entrada, binarización con `TH = 128` e histograma calculado por el RV32I, obtenidos en la placa. La línea punteada marca el umbral.*
+*Figura 12. Entrada, binarización con `TH = 128` e histograma calculado por el RV32I, obtenidos en la placa. La línea punteada marca el umbral.*
 
 ![Displays HEX con 016383 al terminar](assets/placa/prueba_final_imagen.jpg)
 
-*Figura 12. Al terminar, HEX0 a HEX5 muestran `016383` (último índice de píxel, 128 × 128 − 1) y los 10 LEDR están encendidos.*
+*Figura 13. Al terminar, HEX0 a HEX5 muestran `016383` (último índice de píxel, 128 × 128 − 1) y los 10 LEDR están encendidos.*
 
 ![Displays HEX en 000000 tras el reset](assets/placa/prueba_reset.jpg)
 
-*Figura 13. Después del reset con `KEY[0]`, los seis displays vuelven a `000000`.*
+*Figura 14. Después del reset con `KEY[0]`, los seis displays vuelven a `000000`.*
 
-El valor final `016383` coincide con el último índice de píxel y confirma la conversión a decimal de `hex_display` en hardware. La ejecución del CPU toma de 30,6 a 32,2 ms según la sección 5.4; el host mide 0,11 s porque sondea `STATUS` por JTAG con resolución de décimas de segundo, de modo que esa cifra es una cota superior y no una medición del CPU. La carga de la imagen (5,6 s) la domina el USB-Blaster.
+El valor final `016383` coincide con el último índice de píxel y confirma la conversión a decimal de `hex_display` en hardware. La ejecución del CPU toma de 30,6 a 32,2 ms según la sección 5.4; el host mide 0,09 s porque sondea `STATUS` por JTAG con resolución de décimas de segundo, de modo que esa cifra es una cota superior y no una medición del CPU. La carga de la imagen (5,7 s) la domina el USB-Blaster.
 
 ### 9.4 Validación con SignalTap (AC 12)
 
@@ -430,7 +448,7 @@ El valor final `016383` coincide con el último índice de píxel y confirma la 
 
 ![Captura de SignalTap del arranque](assets/signaltap/captura1_arranque.png)
 
-*Figura 14. Arranque en modo automático: la FSM recorre `0h`, `1h`, `Ah` para tres instrucciones `lui` completas y comienza la cuarta.*
+*Figura 15. Arranque en modo automático: la FSM recorre `0h`, `1h`, `Ah` para tres instrucciones `lui` completas y comienza la cuarta.*
 
 Qué observar:
 
@@ -441,7 +459,7 @@ Qué observar:
 
 ![Captura de SignalTap de un acceso a datos](assets/signaltap/captura1_lw.png)
 
-*Figura 15. Acceso a datos: para `lw x9, 0x10(x8)` (`01042483`, `PC = 0x14`) la FSM pasa por `2h`, `3h`, `4h`, y `dmem_valid` y `dmem_ready` se activan en el estado de lectura.*
+*Figura 16. Acceso a datos: para `lw x9, 0x10(x8)` (`01042483`, `PC = 0x14`) la FSM pasa por `2h`, `3h`, `4h`, y `dmem_valid` y `dmem_ready` se activan en el estado de lectura.*
 
 Qué observar:
 
@@ -452,7 +470,7 @@ Qué observar:
 
 ![Captura de SignalTap del fin de ejecución](assets/signaltap/captura2_done.png)
 
-*Figura 16. Fin de ejecución: en `5h` (`sw x16, 4(x8)`, `ir_reg = 01042223`, la escritura de `STATUS.done`) sube `done_flag`, `pc_reg` pasa de `0x90` a `0x94` y `cpu_run` baja un ciclo después.*
+*Figura 17. Fin de ejecución: en `5h` (`sw x16, 4(x8)`, `ir_reg = 01042223`, la escritura de `STATUS.done`) sube `done_flag`, `pc_reg` pasa de `0x90` a `0x94` y `cpu_run` baja un ciclo después.*
 
 Qué observar:
 
@@ -463,7 +481,7 @@ Qué observar:
 
 ![Captura de SignalTap en modo paso a paso](assets/signaltap/captura3_paso_a_paso.png)
 
-*Figura 17. Con `SW[0] = 1`: secuencia `0h`, `1h`, `Ah` para las instrucciones `lui` del arranque, con `PC` de `0x0` a `0xC`.*
+*Figura 18. Con `SW[0] = 1`: secuencia `0h`, `1h`, `Ah` para las instrucciones `lui` del arranque, con `PC` de `0x0` a `0xC`.*
 
 Qué observar:
 
@@ -473,41 +491,43 @@ Qué observar:
 
 ![Captura de SignalTap de una pulsación de KEY[1]](assets/signaltap/captura3b_pulso.png)
 
-*Figura 18. Con `SW[0] = 1`, una pulsación de `KEY[1]`: la FSM avanza exactamente un estado.*
+*Figura 19. Con `SW[0] = 1`, una pulsación de `KEY[1]`: la FSM avanza exactamente un estado.*
 
 Qué observar:
 
+- Antes de la pulsación, la FSM está en `0h` con `imem_ready` y `done_q` en alto y `fetch_valid` en bajo: la instrucción está retenida.
 - Muestra 0: `pulse_out` y `advance` suben durante exactamente un ciclo.
-- Muestra 1: la FSM pasa de `1h` (`DECODE`) a `6h` (`EXECUTE`) y permanece ahí.
-- `PC = 0x20` e `IR = 00000593` no cambian.
+- Muestra 1: la FSM pasa de `0h` (`FETCH`) a `1h` (`DECODE`) y permanece ahí; el `IR` captura `01042483`.
+- El `PC` se mantiene en `0x14`.
 
 ![Captura de SignalTap de diez pulsaciones](assets/signaltap/captura3_10_pulsaciones.png)
 
-*Figura 19. Con `SW[0] = 1`, diez cambios de estado consecutivos a lo largo de tres instrucciones de ALU, con `PC` de `0x20` a `0x2C`.*
+*Figura 20. Con `SW[0] = 1`, diez cambios de estado consecutivos a lo largo de dos instrucciones `lw`, con `PC` de `0x14` a `0x1C`.*
 
 Qué observar:
 
-- Secuencia `6h`, `7h`, `0h`, `1h`, repetida: cuatro estados por instrucción.
-- El `IR` muestra `00000593` (`addi x11, x0, 0`), `40000813` (`addi x16, x0, 1024`) y `00B386B3` (`add x13, x7, x11`).
-- El `PC` cambia al entrar en `0h`: `0x24`, `0x28` y `0x2C`.
+- Secuencia `1h`, `2h`, `3h`, `4h`, `0h`, repetida: cinco estados por `lw`.
+- El `IR` muestra `01042483` (`lw x9, 0x10(x8)`) y `00C42503` (`lw x10, 0xC(x8)`); al final captura `00249613` (`slli x12, x9, 2`).
+- El `PC` cambia al entrar en `0h`: `0x18` y `0x1C`.
+- `dmem_valid` y `dmem_ready` se activan en cada `3h`.
 
 ![Captura de SignalTap de un acceso del host con el CPU detenido](assets/signaltap/captura4_vjtag.png)
 
-*Figura 20. Con el CPU detenido en `FETCH`, el host completa una transacción por vJTAG.*
+*Figura 21. Con el CPU detenido en `FETCH`, el host completa una transacción por vJTAG.*
 
 Qué observar:
 
-- `advance = 0`, estado `0h`, `PC = 0x2C`: el CPU no avanza.
+- `advance = 0`, estado `0h`, `PC = 0x20`: el CPU no avanza.
 - `done_q`, `imem_valid` e `imem_ready` en alto y `fetch_valid` en bajo: el adaptador retiene la instrucción sin ocupar el bus.
 - Muestra 0: `vjtag_valid` y `vjtag_ready` en alto durante un ciclo; el host accede sin pulsaciones.
 
-Las figuras 17 y 19 se capturaron con el calificador de almacenamiento *Transitional*: solo se guardan muestras cuando cambian las señales, de modo que el eje numera muestras y no ciclos de reloj. Las demás muestran ciclos consecutivos de 20 ns.
+Las figuras 18 y 20 se capturaron con el calificador de almacenamiento *Transitional*: solo se guardan muestras cuando cambian las señales, de modo que el eje numera muestras y no ciclos de reloj. Las demás muestran ciclos consecutivos de 20 ns.
 
-`done_flag` sube cuando el firmware escribe `STATUS` y `cpu_run` baja un ciclo después, de modo que el CPU se detiene por `done`. En ese ciclo intermedio la figura 16 muestra que el CPU inicia un fetch (`imem_valid = 1`) que se aborta al bajar `cpu_run`, sin recibir `ready`. Las capturas cubren ventanas cortas de una ejecución de unos 1,5 millones de ciclos.
+`done_flag` sube cuando el firmware escribe `STATUS` y `cpu_run` baja un ciclo después, de modo que el CPU se detiene por `done`. En ese ciclo intermedio la figura 17 muestra que el CPU inicia un fetch (`imem_valid = 1`) que se aborta al bajar `cpu_run`, sin recibir `ready`. Las capturas cubren ventanas cortas de una ejecución de unos 1,5 millones de ciclos.
 
 ### 9.5 Paso a paso con acceso del host
 
-Prueba del 26 de noviembre de 2026 en la DE10-Standard, con el diseño actual compilado en Quartus Prime Lite 20.1.1 (setup de `CLOCK_50` en el peor modelo: +4,013 ns, con SignalTap). El host usó `consola.py` y `firmware_sin_hist` sobre `test.jpeg`.
+Prueba del 29 de noviembre de 2026 en la DE10-Standard, con el diseño actual compilado en Quartus Prime Lite 25.1 (setup de `CLOCK_50` en el modelo lento a 85 °C: +3,752 ns, con SignalTap). El host usó `consola.py` y `firmware_sin_hist` sobre `test.jpeg`.
 
 | Paso | Observación |
 |---|---|
@@ -527,7 +547,7 @@ El número de pulsación coincide con la simulación. Con `firmware.s` la primer
 - El CI no vuelve a correr Questa: audita el resumen local mediante el hash de las fuentes.
 - Varios commits del 15 de noviembre comparten la misma marca de tiempo: el trabajo se desarrolló en local y se dividió en commits temáticos que se publicaron en un solo push. El commit `9dd6a37` (2 de noviembre) registró una referencia al directorio de la suite del docente y sus archivos se versionaron en `03df0f9`; antes existían pruebas unitarias por módulo. Los bloques posteriores (`step_clock`, `hex_view`) entraron con sus pruebas en el mismo pull request.
 - En paso a paso, completar una imagen exige un número de pulsaciones impracticable: se observan las primeras instrucciones y se vuelve al modo automático para terminar.
-- En las capturas con calificador *Transitional* (figuras 17 y 19) el eje no representa tiempo; el pulso de `KEY[1]` se observa en la figura 18.
+- En las capturas con calificador *Transitional* (figuras 18 y 20) el eje no representa tiempo; el pulso de `KEY[1]` se observa en la figura 19.
 - La medición en placa de la sección 9.3 fue una sola corrida con una imagen y `TH = 128`; el tiempo de ejecución del CPU no se midió por separado.
 - Si el host aborta por `--max-wait`, no distingue píxeles no procesados de píxeles negros, porque la RAM de salida conserva ceros.
 
@@ -571,7 +591,7 @@ Artefactos generados y no versionados: `tests/rv32i_prof/results/dashboard_cpu.h
 - El sistema ejecuta el firmware y produce histograma y binarización exactos, con y sin stalls en ambos buses, y vuelve a ejecutar desde `PC = 0` con cada `start`.
 - El modelo de ciclos coincide exactamente con la simulación para `N` = 16, 32 y 64. Para la imagen completa da entre 1,53 y 1,61 millones de ciclos (30,6 a 32,2 ms a 50 MHz).
 - Las pruebas detectan los 12 defectos inyectados.
-- La síntesis en Quartus 25.1 usa 1 835 ALMs (4 %), 136 bloques M10K (20 % de los bits), un bloque DSP y ningún PLL, y cumple temporización a 50 MHz con holgura de setup de +3,447 ns y Fmax de 60,4 MHz en el peor modelo.
+- La síntesis en Quartus 25.1 usa 1 847 ALMs (4 %), 136 bloques M10K (20 % de los bits), un bloque DSP y ningún PLL, y cumple temporización a 50 MHz con holgura de setup de +2,994 ns y Fmax de 58,8 MHz en el peor modelo.
 - En la DE10-Standard, `run_system.py` cargó el firmware y la imagen por vJTAG, el CPU llegó a `done`, y el histograma y la imagen binarizada coinciden con la referencia; los displays muestran `016383` al terminar y `000000` tras el reset.
 - Las capturas de SignalTap confirman el arranque, un acceso a datos, el fin por `done`, el avance por cada pulsación de `KEY[1]` y un acceso del host con el CPU detenido (sección 9.4). El análisis de atributos (DI y HI) y el camino crítico están en `evidencia_atributos.md`.
 - En paso a paso solo se detiene el CPU: en la placa el host leyó MMIO sin pulsaciones y observó la escritura del primer píxel en la pulsación prevista.
