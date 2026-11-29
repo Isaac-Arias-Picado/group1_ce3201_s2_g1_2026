@@ -111,8 +111,8 @@ La clasificación se hizo contra el contenido de cada módulo (puertos, parámet
 | `bus_arbiter.sv` | `sprint3/src/` | Adaptar | Tres managers (vJTAG, datos, fetch) con prioridad fija y lock. |
 | `control_regs.sv` | `sprint3/src/` | Adaptar | CTRL (`start`, `soft_reset`), STATUS (`busy`, `done` escrito por el firmware), THRESHOLD e IMG_SIZE. |
 | `ram_128kb.sv` | `sprint3/src/` | Reemplazar | Cuatro instancias de `ram_m10k`, una por región. |
-| `vjtag_bus_bridge.sv` | `sprint3/src/` | Adaptar | Solo cambia un cast de estilo. |
-| `vjtag_interface.sv` | `sprint3/blocks/vjtag_interface/` | Adaptar | Se reescribe el bloque de DR2 por estilo. |
+| `vjtag_bus_bridge.sv` | `sprint3/src/` | Reutilizar | Se compila desde `sprint3/src/`, sin copia. |
+| `vjtag_interface.sv` | `sprint3/blocks/vjtag_interface/` | Reutilizar | Se compila desde su carpeta del Sprint 3, sin copia. |
 | `led_hex_driver.sv` | `sprint3/src/` | Descartar | LEDR y HEX son dos registros en `system_top`. |
 | `bcd2seven_seg_decoder.sv`, `bcd2seven_seg_pkg.sv` | `sprint3/blocks/bcd2seven/` | Descartar | Solo decodifican un dígito BCD; no convierten de binario a BCD. |
 | `bin_to_bcd.sv`, `seg7_decoder.sv` | `sprint1/src/` | Descartar | No se reutilizaron, aunque hacen funciones equivalentes y son parametrizables. `hex_display.sv` implementa por su cuenta la conversión de binario a BCD y la decodificación a siete segmentos. |

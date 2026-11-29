@@ -252,8 +252,8 @@ set_global_assignment -name SYSTEMVERILOG_FILE ../../sprint2/src/sync_double_flo
 set_global_assignment -name SYSTEMVERILOG_FILE ../src/system_top.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../src/cpu_step_adapter.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../src/top_level.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../src/vjtag_bus_bridge.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../src/vjtag_interface.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../sprint3/src/vjtag_bus_bridge.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../sprint3/blocks/vjtag_interface/vjtag_interface.sv
 set_global_assignment -name POWER_PRESET_COOLING_SOLUTION "23 MM HEAT SINK WITH 200 LFPM AIRFLOW"
 set_global_assignment -name POWER_BOARD_THERMAL_MODEL "NONE (CONSERVATIVE)"
 set_global_assignment -name POST_FLOW_SCRIPT_FILE "quartus_sh:fix_report.tcl"

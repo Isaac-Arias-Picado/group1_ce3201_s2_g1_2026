@@ -3,6 +3,7 @@
 SRC_DIR     := $(CURDIR)/../../src
 SPRINT2_SRC := $(CURDIR)/../../../sprint2/src
 SPRINT3_SRC := $(CURDIR)/../../../sprint3/src
+VJTAG_DIR   := $(CURDIR)/../../../sprint3/blocks/vjtag_interface
 PROF_DIR    := $(CURDIR)/../rv32i_prof
 
 CPU_SOURCES := \
@@ -35,8 +36,8 @@ lint:
 	verilator --lint-only -Wall --top-module sync_double_flop $(SPRINT2_SRC)/sync_double_flop.sv
 	verilator --lint-only -Wall --top-module edge_detector $(SPRINT2_SRC)/edge_detector.sv
 	verilator --lint-only -Wall --top-module reset_bridge $(SPRINT2_SRC)/reset_bridge.sv
-	verilator --lint-only -Wall --top-module vjtag_interface $(SRC_DIR)/vjtag_interface.sv
-	verilator --lint-only -Wall --top-module vjtag_bus_bridge $(SRC_DIR)/vjtag_bus_bridge.sv
+	verilator --lint-only -Wall --top-module vjtag_interface $(VJTAG_DIR)/vjtag_interface.sv
+	verilator --lint-only -Wall --top-module vjtag_bus_bridge $(SPRINT3_SRC)/vjtag_bus_bridge.sv
 	verilator --lint-only -Wall --timing -Wno-DECLFILENAME -Wno-UNUSEDPARAM -Wno-UNUSEDSIGNAL \
 	    --top-module step_clock $(SPRINT2_SRC)/sync_double_flop.sv $(SPRINT2_SRC)/edge_detector.sv \
 	    step_clock/altclkctrl_model.sv $(SRC_DIR)/step_clock.sv

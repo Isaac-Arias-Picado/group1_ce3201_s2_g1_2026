@@ -547,8 +547,8 @@ top_level.sv
 │   ├── sync_double_flop.sv × 2, edge_detector.sv   (Sprint 2)
 │   └── ALTCLKCTRL            (habilitación de cpu_clk)
 ├── vjtag (IP)                (Virtual JTAG, instancia 0)
-├── vjtag_interface.sv        (Sprint 3, ajustes menores de estilo)
-├── vjtag_bus_bridge.sv       (Sprint 3, ajustes menores de estilo)
+├── vjtag_interface.sv        (Sprint 3, por referencia)
+├── vjtag_bus_bridge.sv       (Sprint 3, por referencia)
 ├── hex_view.sv               (SW[1]: índice del firmware o estado y PC)
 ├── hex_display.sv            (decimal en HEX0 a HEX5)
 └── system_top.sv
