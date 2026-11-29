@@ -70,7 +70,7 @@ MUTATIONS = [
      "cpu_rst_q <= start_pulse | soft_reset_pulse;",
      "cpu_rst_q <= soft_reset_pulse;",
      "e2e", "start no reinicia el PC del CPU"),
-    ("M09", "sprint4/src/control_regs.sv",
+    ("M09", "sprint4/src/control_regs_rv32i.sv",
      "wdata[CTRL_START_BIT] && !busy;",
      "wdata[CTRL_START_BIT];",
      "e2e", "start se acepta con busy = 1"),

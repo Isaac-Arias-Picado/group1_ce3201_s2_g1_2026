@@ -237,7 +237,8 @@ set_global_assignment -name SYSTEMVERILOG_FILE ../src/cpu_pkg.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../../sprint1/src/alu.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../src/alu_rv32i.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../src/bus_arbiter.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../src/control_regs.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../sprint3/src/control_regs.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../src/control_regs_rv32i.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../src/control_unit.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../src/datapath.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../../sprint2/src/edge_detector.sv

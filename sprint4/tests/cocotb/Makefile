@@ -24,7 +24,8 @@ SYSTEM_SOURCES := \
     $(SRC_DIR)/bus_arbiter.sv \
     $(SRC_DIR)/mmio_router.sv \
     $(SRC_DIR)/ram_m10k.sv \
-    $(SRC_DIR)/control_regs.sv \
+    $(SPRINT3_SRC)/control_regs.sv \
+    $(SRC_DIR)/control_regs_rv32i.sv \
     $(SRC_DIR)/cpu_step_adapter.sv \
     $(SRC_DIR)/system_top.sv
 

@@ -287,7 +287,7 @@ El costo por píxel es de 53 ciclos en la etapa B y de 40 a 45 en la C.
 | `lw` cargaba un valor incorrecto | En `MEM_WB` el árbitro ya soltó el bus y `dmem_rdata` refleja otra transacción | `dmem_rdata_lat` muestrea el dato en `MEM_READ` |
 | `$readmemh` de Verilator no cargaba `firmware.hex` | `objcopy -O verilog` genera direcciones `@ADDR` y varias palabras por línea | `convert_hex.py` produce `firmware_pure.hex`, una palabra por línea |
 | `IMG_SIZE` (0x50010) no se decodificaba | La primera versión del enrutador del Sprint 4 cubría 0x50000 a 0x5000F | Se extendió a 0x50000-0x5001F |
-| `done` no se detectaba | En el Sprint 3 venía de `custom_logic` | `control_regs` detecta la escritura del firmware en `STATUS[1]` |
+| `done` no se detectaba | En el Sprint 3 venía de `custom_logic` | El adaptador `control_regs_rv32i` detecta la escritura del firmware en `STATUS[1]` |
 | `bne` decidía con `rs1 + rs2 == 0` | `funct3 = 001` caía en `default` y la ALU sumaba | `F3_BEQ, F3_BNE: alu_op = SUB`; lo cubre el testbench del docente |
 | `UNOPTFLAT` en Verilator | `ir_write = i_ready` y `pc_write = d_ready` hacían que `ctrl` dependiera de los `ready` | `control_unit` genera `ir_write` y `pc_write` solo desde el estado; el datapath los combina con el handshake |
 | LEDR (0x40000) sin registro | El enrutador lo decodificaba pero `system_top` no guardaba el dato | Registro de `LEDR_WIDTH` bits legible por host y CPU |

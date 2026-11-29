@@ -20,7 +20,8 @@ VERILOG_SOURCES = \
     $(SPRINT4_ROOT)/src/bus_arbiter.sv \
     $(SPRINT4_ROOT)/src/mmio_router.sv \
     $(SPRINT4_ROOT)/src/ram_m10k.sv \
-    $(SPRINT4_ROOT)/src/control_regs.sv \
+    $(SPRINT3_ROOT)/src/control_regs.sv \
+    $(SPRINT4_ROOT)/src/control_regs_rv32i.sv \
     $(SPRINT4_ROOT)/src/cpu_step_adapter.sv \
     $(SPRINT4_ROOT)/src/system_top.sv \
     $(SPRINT2_ROOT)/src/sync_double_flop.sv \

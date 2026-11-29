@@ -109,7 +109,7 @@ La clasificación se hizo contra el contenido de cada módulo (puertos, parámet
 | `bus_pkg.sv` | `sprint4/src/` | Nuevo | Define `mgr_id_t`, las bases MMIO y las constantes de los registros de control. |
 | `mmio_router.sv` | `sprint3/src/` | Adaptar | Nuevo mapa (sección 4), permisos por manager y respuesta RAZ/WI. |
 | `bus_arbiter.sv` | `sprint3/src/` | Adaptar | Tres managers (vJTAG, datos, fetch) con prioridad fija y lock. |
-| `control_regs.sv` | `sprint3/src/` | Adaptar | CTRL (`start`, `soft_reset`), STATUS (`busy`, `done` escrito por el firmware), THRESHOLD e IMG_SIZE. |
+| `control_regs.sv` | `sprint3/src/` | Adaptar | Se compila desde `sprint3/src/`, sin copia. El adaptador `control_regs_rv32i.sv` (`sprint4/src/`) ignora `start` con `busy = 1`, genera `done` con la escritura del firmware en `STATUS[1]`, deja `0x50008` en RAZ/WI y agrega `IMG_SIZE`. |
 | `ram_128kb.sv` | `sprint3/src/` | Reemplazar | Cuatro instancias de `ram_m10k`, una por región. |
 | `vjtag_bus_bridge.sv` | `sprint3/src/` | Reutilizar | Se compila desde `sprint3/src/`, sin copia. |
 | `vjtag_interface.sv` | `sprint3/blocks/vjtag_interface/` | Reutilizar | Se compila desde su carpeta del Sprint 3, sin copia. |
