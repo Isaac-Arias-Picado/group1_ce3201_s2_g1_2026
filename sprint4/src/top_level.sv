@@ -15,9 +15,13 @@ module top_level (
     localparam int SEG_WIDTH  = 7;
 
     logic [31:0]                    hex_value;
+    logic [31:0]                    hex_shown;
+    logic [31:0]                    cpu_pc;
+    logic [3:0]                     cpu_state;
     logic [HEX_DIGITS*SEG_WIDTH-1:0] hex_segments;
 
-    logic sys_clk;
+    logic cpu_clk;
+    logic cpu_ce;
     logic sys_rst_n;
 
     // KEY[0] es asincrono: se sincroniza a CLOCK_50, que nunca se detiene.
@@ -27,13 +31,15 @@ module top_level (
         .rst_n(sys_rst_n)
     );
 
-    // SW[0]: 0 = automatico (CLOCK_50), 1 = paso a paso con KEY[1].
+    // Reloj del CPU. SW[0]: 0 = automatico (CLOCK_50), 1 = paso a paso con KEY[1].
+    // El resto del sistema corre siempre con CLOCK_50.
     step_clock u_step_clock (
         .clk_50(CLOCK_50),
         .rst_n(sys_rst_n),
         .mode_step(SW[0]),
         .step_n(KEY[1]),
-        .sys_clk(sys_clk)
+        .cpu_clk(cpu_clk),
+        .cpu_ce(cpu_ce)
     );
 
     // ---------------- Virtual JTAG (dominio tck) ----------------
@@ -86,7 +92,7 @@ module top_level (
         .jtag_write_toggle(jtag_write_toggle)
     );
 
-    // ---------------- Puente tck -> sys_clk ----------------
+    // ---------------- Puente tck -> CLOCK_50 ----------------
     logic [31:0] vjtag_addr;
     logic [31:0] vjtag_wdata;
     logic [31:0] vjtag_rdata;
@@ -100,7 +106,7 @@ module top_level (
     ) u_vjtag_bus_bridge (
         .tck(tck),
         .aclr(KEY[0]),
-        .clk(sys_clk),
+        .clk(CLOCK_50),
         .rst_n(sys_rst_n),
         .ir_in(ir_in),
         .jtag_write_toggle(jtag_write_toggle),
@@ -118,8 +124,10 @@ module top_level (
 
     // ---------------- Sistema ----------------
     system_top u_system (
-        .clk(sys_clk),
+        .clk(CLOCK_50),
         .rst_n(sys_rst_n),
+        .cpu_clk(cpu_clk),
+        .cpu_ce(cpu_ce),
         .vjtag_addr(vjtag_addr),
         .vjtag_wdata(vjtag_wdata),
         .vjtag_we(vjtag_we),
@@ -132,14 +140,26 @@ module top_level (
         .hex_out(hex_value),
         .ledr_out(LEDR),
         .done_flag(),
-        .busy_flag()
+        .busy_flag(),
+        .dbg_pc(cpu_pc),
+        .dbg_state(cpu_state)
     );
 
-    // ---------------- Displays HEX: indice de lectura en decimal ----------------
+    // ---------------- Displays HEX en decimal ----------------
+    // SW[1] = 0: indice de lectura del firmware.
+    // SW[1] = 1: estado de la FSM (HEX5-HEX4) y PC en bytes (HEX3-HEX0).
+    hex_view u_hex_view (
+        .show_cpu(SW[1]),
+        .hex_value(hex_value),
+        .pc(cpu_pc),
+        .state(cpu_state),
+        .value(hex_shown)
+    );
+
     hex_display #(
         .DIGITS(HEX_DIGITS)
     ) u_hex_display (
-        .value(hex_value),
+        .value(hex_shown),
         .segments(hex_segments)
     );
 

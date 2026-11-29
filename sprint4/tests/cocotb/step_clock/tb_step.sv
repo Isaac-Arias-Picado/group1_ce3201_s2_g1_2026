@@ -3,7 +3,8 @@ module tb_step;
     logic        rst_n = 1'b0;
     logic        mode_step = 1'b0;
     logic        step_n = 1'b1;
-    logic        sys_clk;
+    logic        cpu_clk;
+    logic        cpu_ce;
 
     logic [31:0] vjtag_addr = 32'd0;
     logic [31:0] vjtag_wdata = 32'd0;
@@ -18,6 +19,8 @@ module tb_step;
     logic [9:0]  ledr_out;
     logic        done_flag;
     logic        busy_flag;
+    logic [31:0] dbg_pc;
+    logic [3:0]  dbg_state;
 
     logic [31:0] pc_obs;
 
@@ -29,15 +32,18 @@ module tb_step;
         .rst_n(rst_n),
         .mode_step(mode_step),
         .step_n(step_n),
-        .sys_clk(sys_clk)
+        .cpu_clk(cpu_clk),
+        .cpu_ce(cpu_ce)
     );
 
     system_top #(
         .IMEM_INIT("../../../firmware/firmware_pure.hex"),
         .IMG_IN_INIT("../e2e/img_reduced.hex")
     ) u_sys (
-        .clk(sys_clk),
+        .clk(clk_50),
         .rst_n(rst_n),
+        .cpu_clk(cpu_clk),
+        .cpu_ce(cpu_ce),
         .vjtag_addr(vjtag_addr),
         .vjtag_wdata(vjtag_wdata),
         .vjtag_we(vjtag_we),
@@ -50,7 +56,9 @@ module tb_step;
         .hex_out(hex_out),
         .ledr_out(ledr_out),
         .done_flag(done_flag),
-        .busy_flag(busy_flag)
+        .busy_flag(busy_flag),
+        .dbg_pc(dbg_pc),
+        .dbg_state(dbg_state)
     );
 
     always_comb begin

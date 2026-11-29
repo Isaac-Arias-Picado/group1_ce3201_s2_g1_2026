@@ -20,7 +20,8 @@ module datapath
     output logic [6:0]  opcode,
     output logic [2:0]  funct3,
     output logic        funct7_bit5,
-    output logic        illegal_opcode
+    output logic        illegal_opcode,
+    output logic [31:0] pc_out
 );
 
     logic [31:0] pc_reg, pc_next, pc_plus4;
@@ -36,6 +37,7 @@ module datapath
     assign funct3      = ir_reg[14:12];
     assign funct7_bit5 = ir_reg[30];
     assign imem_addr   = pc_reg;
+    assign pc_out      = pc_reg;
 
     logic [31:0] imm_out;
     always_comb begin

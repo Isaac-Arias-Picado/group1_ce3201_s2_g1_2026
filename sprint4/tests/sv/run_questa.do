@@ -37,6 +37,7 @@ eval vlog $VLOG_OPTS ../../src/bus_arbiter.sv
 eval vlog $VLOG_OPTS ../../src/mmio_router.sv
 eval vlog $VLOG_OPTS ../../src/ram_m10k.sv
 eval vlog $VLOG_OPTS ../../src/control_regs.sv
+eval vlog $VLOG_OPTS ../../src/cpu_step_adapter.sv
 eval vlog $VLOG_OPTS ../../src/system_top.sv
 
 # ==========================================
