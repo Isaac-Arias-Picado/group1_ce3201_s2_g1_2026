@@ -19,7 +19,16 @@ HERE = Path(__file__).resolve().parent
 # Archivos que determinan el resultado de la simulación (relativos a tests/sv)
 SOURCE_GLOBS = [
     "../../src/*.sv",
+    "../../../sprint1/src/alu.sv",
+    "../../../sprint1/src/alu_types_pkg.sv",
+    "../../../sprint2/src/edge_detector.sv",
+    "../../../sprint2/src/reset_bridge.sv",
+    "../../../sprint2/src/sync_double_flop.sv",
+    "../../../sprint3/blocks/vjtag_interface/vjtag_interface.sv",
+    "../../../sprint3/src/regfile_32.sv",
+    "../../../sprint3/src/control_regs.sv",
     "../../../sprint3/src/register_nb.sv",
+    "../../../sprint3/src/vjtag_bus_bridge.sv",
     "../../firmware/firmware_pure.hex",
     "tb_system_top.sv",
     "run_questa.do",

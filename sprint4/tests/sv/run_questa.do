@@ -17,15 +17,16 @@ set VLOG_OPTS "-sv -svinputport=var"
 # Paquetes
 # ==========================================
 eval vlog $VLOG_OPTS ../../src/bus_pkg.sv
-eval vlog $VLOG_OPTS ../../src/alu_types_pkg.sv
+eval vlog $VLOG_OPTS ../../../sprint1/src/alu_types_pkg.sv
 eval vlog $VLOG_OPTS ../../src/cpu_pkg.sv
 
 # ==========================================
-# CPU RV32I (register_nb se reutiliza del Sprint 3)
+# CPU RV32I (register_nb y regfile_32 se reutilizan del Sprint 3)
 # ==========================================
 eval vlog $VLOG_OPTS ../../../sprint3/src/register_nb.sv
-eval vlog $VLOG_OPTS ../../src/regfile_32.sv
-eval vlog $VLOG_OPTS ../../src/alu.sv
+eval vlog $VLOG_OPTS ../../../sprint3/src/regfile_32.sv
+eval vlog $VLOG_OPTS ../../../sprint1/src/alu.sv
+eval vlog $VLOG_OPTS ../../src/alu_rv32i.sv
 eval vlog $VLOG_OPTS ../../src/control_unit.sv
 eval vlog $VLOG_OPTS ../../src/datapath.sv
 eval vlog $VLOG_OPTS ../../src/rv32i_cpu.sv
@@ -36,7 +37,8 @@ eval vlog $VLOG_OPTS ../../src/rv32i_cpu.sv
 eval vlog $VLOG_OPTS ../../src/bus_arbiter.sv
 eval vlog $VLOG_OPTS ../../src/mmio_router.sv
 eval vlog $VLOG_OPTS ../../src/ram_m10k.sv
-eval vlog $VLOG_OPTS ../../src/control_regs.sv
+eval vlog $VLOG_OPTS ../../../sprint3/src/control_regs.sv
+eval vlog $VLOG_OPTS ../../src/control_regs_rv32i.sv
 eval vlog $VLOG_OPTS ../../src/cpu_step_adapter.sv
 eval vlog $VLOG_OPTS ../../src/system_top.sv
 

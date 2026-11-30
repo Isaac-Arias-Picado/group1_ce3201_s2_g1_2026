@@ -174,7 +174,7 @@ module tb_system_top;
         vjtag_wdata  = '0;
         vjtag_we     = 1'b0;
         vjtag_valid  = 1'b0;
-        stall_inject = 1'b0;
+        stall_inject <= 1'b0;
         tests_run    = 0;
         errors       = 0;
 
@@ -221,7 +221,7 @@ module tb_system_top;
         join_none
         run_and_check("run2_stalls", 32'd64);
         disable stall_gen;
-        stall_inject = 1'b0;
+        stall_inject <= 1'b0;
 
         check32("sin_instruccion_ilegal", 32'h0, {31'b0, illegal_seen});
 
