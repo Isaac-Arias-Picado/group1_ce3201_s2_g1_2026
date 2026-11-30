@@ -7,6 +7,9 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+# El cliente JTAG y su servidor TCL se reutilizan desde el Sprint 3
+sys.path.append(str(Path(__file__).resolve().parents[2] / "sprint3" / "scripts"))
+
 import jtag_fpga
 
 IMAGE_WIDTH = IMAGE_HEIGHT = 128

@@ -135,9 +135,10 @@ La clasificación se hizo contra el contenido de cada módulo (puertos, parámet
 | Elemento | Decisión | Notas |
 |---|---|---|
 | `Makefile` raíz, `Dockerfile`, `.devcontainer/` | Reutilizar | El `Makefile` toma todos los `sprint*/tests` por comodín. El `Dockerfile` agrega `numpy` y `pytest-html` para el E2E y el tablero del testbench del docente. |
-| `.github/workflows/gatekeeper.yml` y `check_line_style.py` | Reutilizar | Ejecutan Verilator y Cocotb para `sprint4/`. |
+| `.github/workflows/gatekeeper.yml` | Adaptar | Ejecuta Verilator y Cocotb para `sprint4/`. Además de los pull requests, corre en los push a `main` y en los tags `v*`. |
+| `check_line_style.py` | Reutilizar | Verifica una sentencia por línea en `sprint4/src/`. |
 | `tests/sv/parse_logs.py` | Adaptar | Se agregan a la versión del Sprint 3 el hash `SOURCES_SHA256` de las fuentes y la opción `--verify`. |
-| `jtag_fpga.py`, `jtag_server.tcl` | Reutilizar | Copias idénticas a las de `sprint3/scripts/`. |
+| `jtag_fpga.py`, `jtag_server.tcl` | Reutilizar | Se usan desde `sprint3/scripts/`, sin copia. `run_system.py` agrega esa carpeta a la ruta de importación y el servidor se levanta con `quartus_stp -t sprint3/scripts/jtag_server.tcl`. |
 | `run_system.py`, `mock_jtag_server.py` | Nuevo | Script del host (F-09) y servidor simulado para pruebas sin placa. |
 | `consola.py` | Nuevo | Consola interactiva: lectura y escritura de MMIO, `start`, soft reset, elección del firmware y procesamiento de una imagen con `run_system.py`. |
 | `quartus/top_level.sdc` | Nuevo | `CLOCK_50` a 20 ns, grupos asíncronos con `altera_reserved_tck` y rutas falsas de entradas y salidas. |

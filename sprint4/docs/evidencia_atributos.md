@@ -150,7 +150,7 @@ El área y la frecuencia no muestran todo el costo de la programabilidad: tambi�
 | Tarea completa | 98 304 ciclos (1,97 ms) | 1 528 643–1 610 563 ciclos (30,6–32,2 ms) |
 
 - **FSM:** los 6 ciclos por píxel salen de los estados de `custom_logic.sv` (lectura de 2 ciclos, escritura al registro, ALU y escritura de 2 ciclos) y coinciden con los 1,97 ms medidos en la simulación de 16 384 píxeles del Sprint 3.
-- **RV32I:** las cifras salen del modelo de ciclos de `results.md` §3.3, validado contra la simulación en §5.4 (coincidencia exacta para N = 16, 32 y 64; CPI promedio de 4,97). El rango depende de cuántos píxeles superan el umbral. En la placa, `run_system.py` detectó `done` a los 0,11 s; ese valor está limitado por el periodo de sondeo del host (0,1 s) y no mide el tiempo de cómputo.
+- **RV32I:** las cifras salen del modelo de ciclos de `results.md` §3.3, validado contra la simulación en §5.4 (coincidencia exacta para N = 16, 32 y 64; CPI promedio de 4,97). El rango depende de cuántos píxeles superan el umbral. En la placa, `run_system.py` detectó `done` a los 0,09 s; ese valor está limitado por el periodo de sondeo del host (0,1 s) y no mide el tiempo de cómputo.
 
 Para la misma tarea (binarizar), el RV32I es **unas 7 veces más lento** que la FSM. La causa es el modelo de ejecución: la FSM hace en un estado lo que el procesador hace con una instrucción completa (fetch de 2 ciclos, decodificación y ejecución), y además el procesador ejecuta instrucciones de control del lazo (incremento del índice y salto) que la FSM resolvía con su propio contador.
 

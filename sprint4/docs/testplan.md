@@ -199,7 +199,7 @@ La numeración no incluye un M04.
 
 ### 8.1 Flujo
 
-El host (`sprint4/scripts/run_system.py`) se comunica con la FPGA por el servidor TCL (`jtag_server.tcl`, puerto TCP 2540), que traduce cada comando a desplazamientos JTAG hacia `vjtag_interface`, `vjtag_bus_bridge`, el árbitro y el enrutador.
+El host (`sprint4/scripts/run_system.py`) se comunica con la FPGA por el servidor TCL (`sprint3/scripts/jtag_server.tcl`, puerto TCP 2540), que traduce cada comando a desplazamientos JTAG hacia `vjtag_interface`, `vjtag_bus_bridge`, el árbitro y el enrutador.
 
 ```mermaid
 sequenceDiagram

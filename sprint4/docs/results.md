@@ -42,7 +42,7 @@ Se reportan los resultados de verificación y de implementación física del mic
 | Sistema en placa (AC 9) | `run_system.py` sobre la DE10-Standard | 1 corrida | histograma e imagen exactos |
 | Paso a paso en placa (AC 4) | `consola.py` sobre la DE10-Standard (sección 9.5) | 1 prueba | acceso del host y escritura en la pulsación prevista |
 
-Un solo comando ejecuta las suites Cocotb y el lint, el mismo que corre el CI (`gatekeeper.yml`; [ejecución en Actions](https://github.com/Isaac-Arias-Picado/group1_ce3201_s2_g1_2026/actions/runs/46213785713)):
+Un solo comando ejecuta las suites Cocotb y el lint, el mismo que corre el CI (`gatekeeper.yml`; [ejecución en Actions](https://github.com/Isaac-Arias-Picado/group1_ce3201_s2_g1_2026/actions/runs/46325869597)):
 
 ```
 make -C sprint4/tests/cocotb
@@ -347,10 +347,10 @@ La etapa A limpia los 256 contadores. La B calcula el histograma y escribe el í
 
 | # | Caso | Resultado | Figuras |
 |---|---|---|---|
-| H1 | Normal, `TH = 128` | histograma e imagen exactos | 5 y 6 |
-| H2 | CPU sin respuesta | `hang` tras 5 s, código 1 | 7 |
-| H3 | `TH = 0` y `TH = 255` | aprobado en ambos | 8 y 9 |
-| H4 | Firmware con formato `@` | rechazado antes de conectar | 10 |
+| H1 | Normal, `TH = 128` | histograma e imagen exactos | 6 y 7 |
+| H2 | CPU sin respuesta | `hang` tras 5 s, código 1 | 8 |
+| H3 | `TH = 0` y `TH = 255` | aprobado en ambos | 9 y 10 |
+| H4 | Firmware con formato `@` | rechazado antes de conectar | 11 |
 
 El caso H5 del plan de pruebas (`consola.py`) no tiene captura; el uso de la consola en placa se reporta en la sección 9.5.
 
