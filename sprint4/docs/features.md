@@ -50,7 +50,7 @@ El host (Python sobre vJTAG) carga el firmware y la imagen, inicia la ejecución
 
 | ID | Requisito | Criterio de aceptación verificable | Verificación | Issue |
 |---|---|---|---|---|
-| F-10 | Testbench del docente | Se usa el testbench proporcionado sin modificar sus archivos; la adaptación consiste en pasarle las fuentes del equipo con `VERILOG_SOURCES`. `testplan.md` y `results.md` documentan los resultados. | CI y documentos | #127 |
+| F-10 | Testbench del docente | Se usa el testbench proporcionado sin modificar sus archivos; la adaptación consiste en pasarle las fuentes del equipo con `VERILOG_SOURCES`. `testplan.md` identifica qué escenarios se validan con Questa y cuáles con Cocotb, y `results.md` documenta los resultados. | CI y documentos | #127 |
 | F-11 | Prueba end-to-end | Sistema completo (CPU, árbitro, M10K) ejecuta `firmware.hex` con imagen reducida. Verifica retención de instrucciones bajo stall y exactitud de histograma e imagen de salida. | Cocotb y Questa | #128 |
 | F-12 | Validación con SignalTap | Captura a 50 MHz de: estados de la FSM, bus PC, instrucción, `valid/ready` y `done`. Archivo `.stp` versionado. | Captura en placa | #129 |
 | F-13 | Atributos DI y HI | `evidencia_atributos.md` con ALMs, registros, M10K y Fmax de `.map.rpt` y `.sta.rpt`, contraste con el acelerador del Sprint 3 y justificación de las herramientas. | Revisión documental | #130 |
@@ -101,6 +101,8 @@ La clasificación se hizo contra el contenido de cada módulo (puertos, parámet
 | `register_nb.sv` | `sprint3/src/` | Reutilizar | Se compila desde `sprint3/src/`, sin copia. |
 | `hw_timer.sv` | `sprint3/src/` | Descartar | Implementaba `TIMER_LIMIT`, que no está en la Tabla 2. |
 | `custom_logic.sv` | `sprint3/src/` | Descartar | La FSM se sustituye por el RV32I. |
+| `register_bank.sv`, `register_16b.sv` | `sprint2/src/` | Descartar | Banco de 16 bits reemplazado por `regfile_32`. |
+| `input_fsm.sv`, `exec_fsm.sv` | `sprint2/src/` | Descartar | El control lo asume `control_unit`. |
 
 ### 5.2 Decodificación, memoria, bus y visualización
 
@@ -129,6 +131,7 @@ La clasificación se hizo contra el contenido de cada módulo (puertos, parámet
 | `sync_double_flop.sv`, `edge_detector.sv`, `reset_bridge.sv` | `sprint2/src/` | Reutilizar | Se compilan desde `sprint2/src/`, sin copia. Sincronizan `SW[0]` y `KEY[1]`, generan un pulso por pulsación y sincronizan el reset. |
 | `ctrl_decoder.sv`, `const_bank.sv`, `display_mux.sv` | `sprint1/src/` | Descartar | Reemplazados por el decodificador RV32I y por `hex_display`. |
 | `parity_checker_*.sv` | `sprint0/src/` | Descartar | No aplica a este proyecto. |
+| `top_level.sv` | `sprint1/src/`, `sprint2/src/` | Reemplazar | El proyecto tiene su propio top (`sprint4/src/top_level.sv`). |
 
 ### 5.4 Infraestructura
 

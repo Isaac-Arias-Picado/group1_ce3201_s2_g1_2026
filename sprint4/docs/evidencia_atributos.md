@@ -180,7 +180,7 @@ La elección depende del contexto:
 
 ### 2.7 Costo de la instrumentación con SignalTap
 
-La compilación con la instancia de SignalTap usada en la validación física (AC 12) permite medir el costo del instrumento de depuración. La instancia muestrea 80 señales a `CLOCK_50` con un búfer de 2 048 muestras.
+La compilación con la instancia de SignalTap usada en la validación física (AC 12) permite medir el costo del instrumento de depuración. La instancia muestrea 80 señales a `CLOCK_50` con un búfer de 2 048 muestras. Los reportes de esa compilación no se versionan: `sprint4/output_files/` contiene solo los de la compilación sin la instancia, y la columna con SignalTap proviene de la compilación local.
 
 | Recurso | Sin SignalTap | Con SignalTap | Costo de SignalTap |
 |---|---|---|---|

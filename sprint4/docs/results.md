@@ -575,10 +575,12 @@ make -C sprint4/tests/cocotb mutation
 vsim -c -do run_questa.do -l transcript.log
 python parse_logs.py transcript.log
 vsim -view system_top.wlf -do wave_system_top.do
+# Capturas con cursores nombrados: wave_marcas_{inicio,stall,lock,done}.do
 
 # Ondas del testbench del docente en Questa (desde sprint4/tests/sv)
 vcd2wlf ../rv32i_prof/dump.vcd rv32i_prof.wlf
 vsim -view rv32i_prof.wlf -do wave_rv32i_cpu.do
+# Captura con cursores nombrados: wave_marcas_instruccion.do
 ```
 
 Artefactos generados y no versionados: `tests/rv32i_prof/results/dashboard_cpu.html`, `tests/rv32i_prof/results/coverage.json`, `tests/rv32i_prof/dump.vcd`, `tests/cocotb/*/results.xml` y `tests/sv/*.wlf`.
