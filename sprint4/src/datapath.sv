@@ -65,11 +65,21 @@ module datapath
     assign rs2_idx = ir_reg[24:20];
     assign rd_idx  = ir_reg[11:7];
 
+    // Banco del Sprint 3: el puerto de la FSM recibe la escritura del CPU y el
+    // puerto MMIO queda inactivo, porque el mapa no expone los registros.
+    logic        unused_mmio_ready;
+    logic [31:0] unused_mmio_rdata;
+    logic        unused_mmio;
+
     regfile_32 u_regfile (
         .clk(clk), .rst_n(rst_n),
-        .wr_idx(rd_idx), .wr_data(rd_wdata), .wr_en(ctrl.reg_write),
+        .mmio_addr('0), .mmio_wdata('0), .mmio_we(1'b0), .mmio_valid(1'b0),
+        .mmio_ready(unused_mmio_ready), .mmio_rdata(unused_mmio_rdata),
+        .fsm_waddr(rd_idx), .fsm_wdata(rd_wdata), .fsm_we(ctrl.reg_write),
         .rs1_idx(rs1_idx), .rs2_idx(rs2_idx), .rs1_data(rs1_data), .rs2_data(rs2_data)
     );
+
+    assign unused_mmio = &{1'b0, unused_mmio_ready, unused_mmio_rdata};
 
     logic [31:0] alu_src_a, alu_src_b, alu_result;
     flags_t      alu_flags;
@@ -88,8 +98,8 @@ module datapath
         endcase
     end
 
-    alu #(.WIDTH(32)) u_alu (
-        .src_a(alu_src_a), .src_b(alu_src_b), .op(alu_op_t'(ctrl.alu_op)),
+    alu_rv32i #(.WIDTH(32)) u_alu (
+        .src_a(alu_src_a), .src_b(alu_src_b), .op(ctrl.alu_op),
         .result(alu_result), .flags(alu_flags)
     );
 

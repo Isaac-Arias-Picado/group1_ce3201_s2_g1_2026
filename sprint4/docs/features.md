@@ -50,7 +50,7 @@ El host (Python sobre vJTAG) carga el firmware y la imagen, inicia la ejecución
 
 | ID | Requisito | Criterio de aceptación verificable | Verificación | Issue |
 |---|---|---|---|---|
-| F-10 | Testbench del docente | Se usa el testbench proporcionado sin modificar sus archivos; la adaptación consiste en pasarle las fuentes del equipo con `VERILOG_SOURCES`. `testplan.md` y `results.md` documentan los resultados. | CI y documentos | #127 |
+| F-10 | Testbench del docente | Se usa el testbench proporcionado sin modificar sus archivos; la adaptación consiste en pasarle las fuentes del equipo con `VERILOG_SOURCES`. `testplan.md` identifica qué escenarios se validan con Questa y cuáles con Cocotb, y `results.md` documenta los resultados. | CI y documentos | #127 |
 | F-11 | Prueba end-to-end | Sistema completo (CPU, árbitro, M10K) ejecuta `firmware.hex` con imagen reducida. Verifica retención de instrucciones bajo stall y exactitud de histograma e imagen de salida. | Cocotb y Questa | #128 |
 | F-12 | Validación con SignalTap | Captura a 50 MHz de: estados de la FSM, bus PC, instrucción, `valid/ready` y `done`. Archivo `.stp` versionado. | Captura en placa | #129 |
 | F-13 | Atributos DI y HI | `evidencia_atributos.md` con ALMs, registros, M10K y Fmax de `.map.rpt` y `.sta.rpt`, contraste con el acelerador del Sprint 3 y justificación de las herramientas. | Revisión documental | #130 |
@@ -96,11 +96,13 @@ La clasificación se hizo contra el contenido de cada módulo (puertos, parámet
 
 | Módulo | Ruta | Decisión | Notas |
 |---|---|---|---|
-| `alu.sv`, `alu_types_pkg.sv` | `sprint1/src/` | Adaptar | Copia en `sprint4/src/` con `WIDTH` de 8 a 32, `SLT` y `SLTU` nuevas y `alu_op_t` de 3 a 4 bits. |
-| `regfile_32.sv` | `sprint3/src/` | Adaptar | Se eliminó el puerto MMIO de acceso directo al banco, que no existe en el mapa del proyecto. Conserva x0 en 0 y 31 instancias de `register_nb`. |
+| `alu.sv`, `alu_types_pkg.sv` | `sprint1/src/` | Adaptar | Se compilan desde `sprint1/src/`, sin copia. `WIDTH` = 32 por parámetro y el adaptador `alu_rv32i.sv` (`sprint4/src/`) agrega `SLT` y `SLTU` con un código de operación de 4 bits. |
+| `regfile_32.sv` | `sprint3/src/` | Reutilizar | Se compila desde `sprint3/src/`, sin copia. `datapath` conecta la escritura del CPU al puerto de la FSM y deja inactivo el puerto MMIO (`mmio_valid = 0`), porque el mapa no expone los registros. Los avisos de lint del módulo original se exceptúan en `tests/cocotb/waivers.vlt`. |
 | `register_nb.sv` | `sprint3/src/` | Reutilizar | Se compila desde `sprint3/src/`, sin copia. |
 | `hw_timer.sv` | `sprint3/src/` | Descartar | Implementaba `TIMER_LIMIT`, que no está en la Tabla 2. |
 | `custom_logic.sv` | `sprint3/src/` | Descartar | La FSM se sustituye por el RV32I. |
+| `register_bank.sv`, `register_16b.sv` | `sprint2/src/` | Descartar | Banco de 16 bits reemplazado por `regfile_32`. |
+| `input_fsm.sv`, `exec_fsm.sv` | `sprint2/src/` | Descartar | El control lo asume `control_unit`. |
 
 ### 5.2 Decodificación, memoria, bus y visualización
 
@@ -109,10 +111,10 @@ La clasificación se hizo contra el contenido de cada módulo (puertos, parámet
 | `bus_pkg.sv` | `sprint4/src/` | Nuevo | Define `mgr_id_t`, las bases MMIO y las constantes de los registros de control. |
 | `mmio_router.sv` | `sprint3/src/` | Adaptar | Nuevo mapa (sección 4), permisos por manager y respuesta RAZ/WI. |
 | `bus_arbiter.sv` | `sprint3/src/` | Adaptar | Tres managers (vJTAG, datos, fetch) con prioridad fija y lock. |
-| `control_regs.sv` | `sprint3/src/` | Adaptar | CTRL (`start`, `soft_reset`), STATUS (`busy`, `done` escrito por el firmware), THRESHOLD e IMG_SIZE. |
+| `control_regs.sv` | `sprint3/src/` | Adaptar | Se compila desde `sprint3/src/`, sin copia. El adaptador `control_regs_rv32i.sv` (`sprint4/src/`) ignora `start` con `busy = 1`, genera `done` con la escritura del firmware en `STATUS[1]`, deja `0x50008` en RAZ/WI y agrega `IMG_SIZE`. |
 | `ram_128kb.sv` | `sprint3/src/` | Reemplazar | Cuatro instancias de `ram_m10k`, una por región. |
-| `vjtag_bus_bridge.sv` | `sprint3/src/` | Adaptar | Solo cambia un cast de estilo. |
-| `vjtag_interface.sv` | `sprint3/blocks/vjtag_interface/` | Adaptar | Se reescribe el bloque de DR2 por estilo. |
+| `vjtag_bus_bridge.sv` | `sprint3/src/` | Reutilizar | Se compila desde `sprint3/src/`, sin copia. |
+| `vjtag_interface.sv` | `sprint3/blocks/vjtag_interface/` | Reutilizar | Se compila desde su carpeta del Sprint 3, sin copia. |
 | `led_hex_driver.sv` | `sprint3/src/` | Descartar | LEDR y HEX son dos registros en `system_top`. |
 | `bcd2seven_seg_decoder.sv`, `bcd2seven_seg_pkg.sv` | `sprint3/blocks/bcd2seven/` | Descartar | Solo decodifican un dígito BCD; no convierten de binario a BCD. |
 | `bin_to_bcd.sv`, `seg7_decoder.sv` | `sprint1/src/` | Descartar | No se reutilizaron, aunque hacen funciones equivalentes y son parametrizables. `hex_display.sv` implementa por su cuenta la conversión de binario a BCD y la decodificación a siete segmentos. |
@@ -126,18 +128,20 @@ La clasificación se hizo contra el contenido de cada módulo (puertos, parámet
 
 | Módulo | Ruta | Decisión | Notas |
 |---|---|---|---|
-| `sync_double_flop.sv`, `edge_detector.sv`, `reset_bridge.sv` | `sprint2/src/` | Reutilizar | Copias idénticas en `sprint4/src/`. Sincronizan `SW[0]` y `KEY[1]`, generan un pulso por pulsación y sincronizan el reset. |
+| `sync_double_flop.sv`, `edge_detector.sv`, `reset_bridge.sv` | `sprint2/src/` | Reutilizar | Se compilan desde `sprint2/src/`, sin copia. Sincronizan `SW[0]` y `KEY[1]`, generan un pulso por pulsación y sincronizan el reset. |
 | `ctrl_decoder.sv`, `const_bank.sv`, `display_mux.sv` | `sprint1/src/` | Descartar | Reemplazados por el decodificador RV32I y por `hex_display`. |
 | `parity_checker_*.sv` | `sprint0/src/` | Descartar | No aplica a este proyecto. |
+| `top_level.sv` | `sprint1/src/`, `sprint2/src/` | Reemplazar | El proyecto tiene su propio top (`sprint4/src/top_level.sv`). |
 
 ### 5.4 Infraestructura
 
 | Elemento | Decisión | Notas |
 |---|---|---|
 | `Makefile` raíz, `Dockerfile`, `.devcontainer/` | Reutilizar | El `Makefile` toma todos los `sprint*/tests` por comodín. El `Dockerfile` agrega `numpy` y `pytest-html` para el E2E y el tablero del testbench del docente. |
-| `.github/workflows/gatekeeper.yml` y `check_line_style.py` | Reutilizar | Ejecutan Verilator y Cocotb para `sprint4/`. |
+| `.github/workflows/gatekeeper.yml` | Adaptar | Ejecuta Verilator y Cocotb para `sprint4/`. Además de los pull requests, corre en los push a `main` y en los tags `v*`. |
+| `check_line_style.py` | Reutilizar | Verifica una sentencia por línea en `sprint4/src/`. |
 | `tests/sv/parse_logs.py` | Adaptar | Se agregan a la versión del Sprint 3 el hash `SOURCES_SHA256` de las fuentes y la opción `--verify`. |
-| `jtag_fpga.py`, `jtag_server.tcl` | Reutilizar | Copias idénticas a las de `sprint3/scripts/`. |
+| `jtag_fpga.py`, `jtag_server.tcl` | Reutilizar | Se usan desde `sprint3/scripts/`, sin copia. `run_system.py` agrega esa carpeta a la ruta de importación y el servidor se levanta con `quartus_stp -t sprint3/scripts/jtag_server.tcl`. |
 | `run_system.py`, `mock_jtag_server.py` | Nuevo | Script del host (F-09) y servidor simulado para pruebas sin placa. |
 | `consola.py` | Nuevo | Consola interactiva: lectura y escritura de MMIO, `start`, soft reset, elección del firmware y procesamiento de una imagen con `run_system.py`. |
 | `quartus/top_level.sdc` | Nuevo | `CLOCK_50` a 20 ns, grupos asíncronos con `altera_reserved_tck` y rutas falsas de entradas y salidas. |

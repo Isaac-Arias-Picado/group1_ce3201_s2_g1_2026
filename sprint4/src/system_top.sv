@@ -201,7 +201,7 @@ module system_top #(
 
     // ---------------- Registros de control ----------------
     // THRESHOLD e IMG_SIZE solo se leen por el bus (firmware), no tienen salida física.
-    control_regs u_cregs (
+    control_regs_rv32i u_cregs (
         .clk(clk), .rst_n(rst_n),
         .reg_idx(bus_addr[MMIO_CTRL_ADDR_BITS-1:2]),
         .wdata(bus_wdata), .we(bus_we), .valid(ctrl_valid),

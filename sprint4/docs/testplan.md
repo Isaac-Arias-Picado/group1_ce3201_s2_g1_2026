@@ -31,7 +31,7 @@ Este plan describe cómo se verifica cada criterio de aceptación del proyecto (
 | Cocotb 2.0.1 | Pruebas por módulo, E2E y testbench del docente |
 | numpy 2.5.4 | Referencia independiente del histograma y la binarización |
 | pytest 9.1.1 y pytest-html 4.2.0 | Tablero de cobertura del testbench del docente |
-| ModelSim-Intel FPGA Starter 2020.1 | Testbench de sistema en `tests/sv/` y formas de onda (trazas VCD convertidas con `vcd2wlf`) |
+| Questa Altera Starter FPGA Edition 2025.2 | Testbench de sistema en `tests/sv/` y formas de onda (trazas VCD convertidas con `vcd2wlf`) |
 | `riscv64-unknown-elf-gcc` | Ensamblado del firmware |
 | Quartus Prime Lite 25.1 | Síntesis, temporización y programación de la DE10-Standard |
 | SignalTap | Captura de señales en placa |
@@ -53,7 +53,7 @@ Cada módulo tiene su directorio en `sprint4/tests/cocotb/<módulo>/`.
 
 | Módulo | Pruebas | Cobertura |
 |---|---|---|
-| `alu` | 5 | 10 operaciones y banderas Zero, Negative, Carry y Overflow |
+| `alu` | 5 | `alu_rv32i` sobre la ALU del Sprint 1: 10 operaciones y banderas Zero, Negative, Carry y Overflow |
 | `bus_arbiter` | 9 | Prioridad vJTAG > datos > fetch, lock de la concesión, fetch sin escritura |
 | `control_unit` | 5 | Transiciones de la FSM (stall, tipo R, `lw`, `sw`) |
 | `mmio_router` | 3 | Decodificación de las 7 regiones, permisos por manager, WI y RAZ (incluye IMEM leída por el bus de datos y los huecos `0x50008` y `0x50014`) |
@@ -164,7 +164,7 @@ vsim -view system_top.wlf -do wave_system_top.do  # formas de onda para capturas
 
 `wave_system_top.do` colorea las señales por grupo (reloj y control, CPU, bus de instrucciones, bus de datos, árbitro y host) y coloca cursores en el fin del reset y en el `start` y el `done` de cada ejecución. `parse_logs.py` escribe `questa_test_summary.log` con la versión del simulador, el commit y un hash (`SOURCES_SHA256`) del RTL, el testbench y el firmware; el CI lo recalcula y falla si alguna fuente cambió sin volver a correr Questa.
 
-**Lint.** `make -C sprint4/tests/cocotb lint` corre `verilator --lint-only -Wall` sobre el RTL del sistema (incluido `cpu_step_adapter`), `hex_display`, `hex_view`, `sync_double_flop`, `edge_detector`, `reset_bridge`, `vjtag_interface`, `vjtag_bus_bridge` y `step_clock`. Este último se revisa con el modelo de simulación de ALTCLKCTRL, con los avisos de nombre de archivo y de elementos sin uso desactivados por causa del modelo. `top_level` queda fuera porque depende del IP vJTAG. Es el primer objetivo de `make all`: cualquier advertencia detiene la regresión y el CI.
+**Lint.** `make -C sprint4/tests/cocotb lint` corre `verilator --lint-only -Wall` sobre el RTL del sistema (incluido `cpu_step_adapter`), `hex_display`, `hex_view`, `sync_double_flop`, `edge_detector`, `reset_bridge`, `vjtag_interface`, `vjtag_bus_bridge` y `step_clock`. Este último se revisa con el modelo de simulación de ALTCLKCTRL, con los avisos de nombre de archivo y de elementos sin uso desactivados por causa del modelo. `top_level` queda fuera porque depende del IP vJTAG. `tests/cocotb/waivers.vlt` exceptúa avisos solo en archivos que se compilan sin modificar desde sprints anteriores: `EOFNEWLINE` y `UNUSEDSIGNAL` en `regfile_32.sv`, `EOFNEWLINE` y `UNUSEDSIGNAL` en `control_regs.sv` y `EOFNEWLINE` en `alu_types_pkg.sv`. Es el primer objetivo de `make all`: cualquier advertencia detiene la regresión y el CI.
 
 ---
 
@@ -199,7 +199,7 @@ La numeración no incluye un M04.
 
 ### 8.1 Flujo
 
-El host (`sprint4/scripts/run_system.py`) se comunica con la FPGA por el servidor TCL (`jtag_server.tcl`, puerto TCP 2540), que traduce cada comando a desplazamientos JTAG hacia `vjtag_interface`, `vjtag_bus_bridge`, el árbitro y el enrutador.
+El host (`sprint4/scripts/run_system.py`) se comunica con la FPGA por el servidor TCL (`sprint3/scripts/jtag_server.tcl`, puerto TCP 2540), que traduce cada comando a desplazamientos JTAG hacia `vjtag_interface`, `vjtag_bus_bridge`, el árbitro y el enrutador.
 
 ```mermaid
 sequenceDiagram

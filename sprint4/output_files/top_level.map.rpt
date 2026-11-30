@@ -1,5 +1,5 @@
 Analysis & Synthesis report for top_level
-Sat Nov 28 16:34:13 2026
+Sun Nov 29 15:24:21 2026
 Quartus Prime Version 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
 
 
@@ -63,33 +63,37 @@ Quartus Prime Version 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
  55. Parameter Settings for User Entity Instance: system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|regfile_32:u_regfile|register_nb:g_reg[29].u_reg
  56. Parameter Settings for User Entity Instance: system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|regfile_32:u_regfile|register_nb:g_reg[30].u_reg
  57. Parameter Settings for User Entity Instance: system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|regfile_32:u_regfile|register_nb:g_reg[31].u_reg
- 58. Parameter Settings for User Entity Instance: system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu:u_alu
- 59. Parameter Settings for User Entity Instance: system_top:u_system|cpu_step_adapter:u_fetch_step
- 60. Parameter Settings for User Entity Instance: system_top:u_system|cpu_step_adapter:u_data_step
- 61. Parameter Settings for User Entity Instance: system_top:u_system|bus_arbiter:u_arb
- 62. Parameter Settings for User Entity Instance: system_top:u_system|mmio_router:u_router
- 63. Parameter Settings for User Entity Instance: system_top:u_system|ram_m10k:u_imem
- 64. Parameter Settings for User Entity Instance: system_top:u_system|ram_m10k:u_img_in
- 65. Parameter Settings for User Entity Instance: system_top:u_system|ram_m10k:u_img_out
- 66. Parameter Settings for User Entity Instance: system_top:u_system|ram_m10k:u_hist
- 67. Parameter Settings for User Entity Instance: hex_view:u_hex_view
- 68. Parameter Settings for User Entity Instance: hex_display:u_hex_display
- 69. Parameter Settings for Inferred Entity Instance: system_top:u_system|ram_m10k:u_hist|altsyncram:mem_rtl_0
- 70. Parameter Settings for Inferred Entity Instance: system_top:u_system|ram_m10k:u_img_out|altsyncram:mem_rtl_0
- 71. Parameter Settings for Inferred Entity Instance: system_top:u_system|ram_m10k:u_img_in|altsyncram:mem_rtl_0
- 72. Parameter Settings for Inferred Entity Instance: system_top:u_system|ram_m10k:u_imem|altsyncram:mem_rtl_0
- 73. altsyncram Parameter Settings by Entity Instance
- 74. Port Connectivity Checks: "system_top:u_system|mmio_router:u_router"
- 75. Port Connectivity Checks: "system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu:u_alu"
- 76. Port Connectivity Checks: "system_top:u_system"
- 77. Port Connectivity Checks: "vjtag_bus_bridge:u_vjtag_bus_bridge"
- 78. Port Connectivity Checks: "vjtag_interface:u_vjtag_interface"
- 79. Port Connectivity Checks: "vjtag:u_vjtag|sld_virtual_jtag:virtual_jtag_0"
- 80. Port Connectivity Checks: "vjtag:u_vjtag"
- 81. Virtual JTAG Settings
- 82. Post-Synthesis Netlist Statistics for Top Partition
- 83. Elapsed Time Per Partition
- 84. Analysis & Synthesis Messages
+ 58. Parameter Settings for User Entity Instance: system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu_rv32i:u_alu
+ 59. Parameter Settings for User Entity Instance: system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu_rv32i:u_alu|alu:u_alu
+ 60. Parameter Settings for User Entity Instance: system_top:u_system|cpu_step_adapter:u_fetch_step
+ 61. Parameter Settings for User Entity Instance: system_top:u_system|cpu_step_adapter:u_data_step
+ 62. Parameter Settings for User Entity Instance: system_top:u_system|bus_arbiter:u_arb
+ 63. Parameter Settings for User Entity Instance: system_top:u_system|mmio_router:u_router
+ 64. Parameter Settings for User Entity Instance: system_top:u_system|ram_m10k:u_imem
+ 65. Parameter Settings for User Entity Instance: system_top:u_system|ram_m10k:u_img_in
+ 66. Parameter Settings for User Entity Instance: system_top:u_system|ram_m10k:u_img_out
+ 67. Parameter Settings for User Entity Instance: system_top:u_system|ram_m10k:u_hist
+ 68. Parameter Settings for User Entity Instance: hex_view:u_hex_view
+ 69. Parameter Settings for User Entity Instance: hex_display:u_hex_display
+ 70. Parameter Settings for Inferred Entity Instance: system_top:u_system|ram_m10k:u_hist|altsyncram:mem_rtl_0
+ 71. Parameter Settings for Inferred Entity Instance: system_top:u_system|ram_m10k:u_img_out|altsyncram:mem_rtl_0
+ 72. Parameter Settings for Inferred Entity Instance: system_top:u_system|ram_m10k:u_img_in|altsyncram:mem_rtl_0
+ 73. Parameter Settings for Inferred Entity Instance: system_top:u_system|ram_m10k:u_imem|altsyncram:mem_rtl_0
+ 74. altsyncram Parameter Settings by Entity Instance
+ 75. Port Connectivity Checks: "system_top:u_system|control_regs_rv32i:u_cregs|control_regs:u_base"
+ 76. Port Connectivity Checks: "system_top:u_system|mmio_router:u_router"
+ 77. Port Connectivity Checks: "system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu_rv32i:u_alu"
+ 78. Port Connectivity Checks: "system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|regfile_32:u_regfile"
+ 79. Port Connectivity Checks: "system_top:u_system"
+ 80. Port Connectivity Checks: "vjtag_bus_bridge:u_vjtag_bus_bridge"
+ 81. Port Connectivity Checks: "vjtag_interface:u_vjtag_interface"
+ 82. Port Connectivity Checks: "vjtag:u_vjtag|sld_virtual_jtag:virtual_jtag_0"
+ 83. Port Connectivity Checks: "vjtag:u_vjtag"
+ 84. Virtual JTAG Settings
+ 85. Post-Synthesis Netlist Statistics for Top Partition
+ 86. Post-Synthesis Netlist Statistics for Partition sld_hub:auto_hub
+ 87. Elapsed Time Per Partition
+ 88. Analysis & Synthesis Messages
 
 
 
@@ -116,7 +120,7 @@ on the Quartus Prime software download page.
 +-----------------------------------------------------------------------------------+
 ; Analysis & Synthesis Summary                                                      ;
 +---------------------------------+-------------------------------------------------+
-; Analysis & Synthesis Status     ; Successful - Sat Nov 28 16:34:13 2026           ;
+; Analysis & Synthesis Status     ; Successful - Sun Nov 29 15:24:21 2026           ;
 ; Quartus Prime Version           ; 25.1std.0 Build 1129 10/21/2025 SC Lite Edition ;
 ; Revision Name                   ; top_level                                       ;
 ; Top-level Entity Name           ; top_level                                       ;
@@ -242,7 +246,8 @@ on the Quartus Prime software download page.
 ;     Processor 5            ;   0.0%      ;
 ;     Processor 6            ;   0.0%      ;
 ;     Processor 7            ;   0.0%      ;
-;     Processors 8-10        ;   0.0%      ;
+;     Processor 8            ;   0.0%      ;
+;     Processors 9-10        ;   0.0%      ;
 +----------------------------+-------------+
 
 
@@ -253,29 +258,31 @@ on the Quartus Prime software download page.
 +--------------------------------------------------------------------+-----------------+----------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------+-------------+
 ; vjtag/synthesis/vjtag.v                                            ; yes             ; User Verilog HDL File                        ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/quartus/vjtag/synthesis/vjtag.v                                            ; vjtag       ;
 ; ../../sprint3/src/register_nb.sv                                   ; yes             ; User SystemVerilog HDL File                  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint3/src/register_nb.sv                                                         ;             ;
-; ../src/alu_types_pkg.sv                                            ; yes             ; User SystemVerilog HDL File                  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/alu_types_pkg.sv                                                       ;             ;
+; ../../sprint1/src/alu_types_pkg.sv                                 ; yes             ; User SystemVerilog HDL File                  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint1/src/alu_types_pkg.sv                                                       ;             ;
 ; ../src/bus_pkg.sv                                                  ; yes             ; User SystemVerilog HDL File                  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/bus_pkg.sv                                                             ;             ;
 ; ../src/cpu_pkg.sv                                                  ; yes             ; User SystemVerilog HDL File                  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/cpu_pkg.sv                                                             ;             ;
-; ../src/alu.sv                                                      ; yes             ; User SystemVerilog HDL File                  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/alu.sv                                                                 ;             ;
+; ../../sprint1/src/alu.sv                                           ; yes             ; User SystemVerilog HDL File                  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint1/src/alu.sv                                                                 ;             ;
+; ../src/alu_rv32i.sv                                                ; yes             ; User SystemVerilog HDL File                  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/alu_rv32i.sv                                                           ;             ;
 ; ../src/bus_arbiter.sv                                              ; yes             ; User SystemVerilog HDL File                  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/bus_arbiter.sv                                                         ;             ;
-; ../src/control_regs.sv                                             ; yes             ; User SystemVerilog HDL File                  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/control_regs.sv                                                        ;             ;
+; ../../sprint3/src/control_regs.sv                                  ; yes             ; User SystemVerilog HDL File                  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint3/src/control_regs.sv                                                        ;             ;
+; ../src/control_regs_rv32i.sv                                       ; yes             ; User SystemVerilog HDL File                  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/control_regs_rv32i.sv                                                  ;             ;
 ; ../src/control_unit.sv                                             ; yes             ; User SystemVerilog HDL File                  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/control_unit.sv                                                        ;             ;
 ; ../src/datapath.sv                                                 ; yes             ; User SystemVerilog HDL File                  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/datapath.sv                                                            ;             ;
-; ../src/edge_detector.sv                                            ; yes             ; User SystemVerilog HDL File                  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/edge_detector.sv                                                       ;             ;
+; ../../sprint2/src/edge_detector.sv                                 ; yes             ; User SystemVerilog HDL File                  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint2/src/edge_detector.sv                                                       ;             ;
 ; ../src/hex_display.sv                                              ; yes             ; User SystemVerilog HDL File                  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/hex_display.sv                                                         ;             ;
 ; ../src/hex_view.sv                                                 ; yes             ; User SystemVerilog HDL File                  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/hex_view.sv                                                            ;             ;
 ; ../src/mmio_router.sv                                              ; yes             ; User SystemVerilog HDL File                  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/mmio_router.sv                                                         ;             ;
 ; ../src/ram_m10k.sv                                                 ; yes             ; User SystemVerilog HDL File                  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/ram_m10k.sv                                                            ;             ;
-; ../src/regfile_32.sv                                               ; yes             ; User SystemVerilog HDL File                  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/regfile_32.sv                                                          ;             ;
-; ../src/reset_bridge.sv                                             ; yes             ; User SystemVerilog HDL File                  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/reset_bridge.sv                                                        ;             ;
+; ../../sprint3/src/regfile_32.sv                                    ; yes             ; User SystemVerilog HDL File                  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint3/src/regfile_32.sv                                                          ;             ;
+; ../../sprint2/src/reset_bridge.sv                                  ; yes             ; User SystemVerilog HDL File                  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint2/src/reset_bridge.sv                                                        ;             ;
 ; ../src/rv32i_cpu.sv                                                ; yes             ; User SystemVerilog HDL File                  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/rv32i_cpu.sv                                                           ;             ;
 ; ../src/step_clock.sv                                               ; yes             ; User SystemVerilog HDL File                  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/step_clock.sv                                                          ;             ;
-; ../src/sync_double_flop.sv                                         ; yes             ; User SystemVerilog HDL File                  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/sync_double_flop.sv                                                    ;             ;
+; ../../sprint2/src/sync_double_flop.sv                              ; yes             ; User SystemVerilog HDL File                  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint2/src/sync_double_flop.sv                                                    ;             ;
 ; ../src/system_top.sv                                               ; yes             ; User SystemVerilog HDL File                  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/system_top.sv                                                          ;             ;
 ; ../src/cpu_step_adapter.sv                                         ; yes             ; User SystemVerilog HDL File                  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/cpu_step_adapter.sv                                                    ;             ;
 ; ../src/top_level.sv                                                ; yes             ; User SystemVerilog HDL File                  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/top_level.sv                                                           ;             ;
-; ../src/vjtag_bus_bridge.sv                                         ; yes             ; User SystemVerilog HDL File                  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/vjtag_bus_bridge.sv                                                    ;             ;
-; ../src/vjtag_interface.sv                                          ; yes             ; User SystemVerilog HDL File                  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/vjtag_interface.sv                                                     ;             ;
+; ../../sprint3/src/vjtag_bus_bridge.sv                              ; yes             ; User SystemVerilog HDL File                  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint3/src/vjtag_bus_bridge.sv                                                    ;             ;
+; ../../sprint3/blocks/vjtag_interface/vjtag_interface.sv            ; yes             ; User SystemVerilog HDL File                  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint3/blocks/vjtag_interface/vjtag_interface.sv                                  ;             ;
 ; altclkctrl.tdf                                                     ; yes             ; Megafunction                                 ; d:/quartus/quartus/libraries/megafunctions/altclkctrl.tdf                                                                               ;             ;
 ; db/altclkctrl_kcs.tdf                                              ; yes             ; Auto-Generated Megafunction                  ; D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/quartus/db/altclkctrl_kcs.tdf                                              ;             ;
 ; sld_virtual_jtag.v                                                 ; yes             ; Megafunction                                 ; d:/quartus/quartus/libraries/megafunctions/sld_virtual_jtag.v                                                                           ;             ;
@@ -313,14 +320,14 @@ on the Quartus Prime software download page.
 +---------------------------------------------+-------------------------------+
 ; Resource                                    ; Usage                         ;
 +---------------------------------------------+-------------------------------+
-; Estimate of Logic utilization (ALMs needed) ; 1876                          ;
+; Estimate of Logic utilization (ALMs needed) ; 1927                          ;
 ;                                             ;                               ;
-; Combinational ALUT usage for logic          ; 2210                          ;
-;     -- 7 input functions                    ; 13                            ;
-;     -- 6 input functions                    ; 1214                          ;
-;     -- 5 input functions                    ; 400                           ;
-;     -- 4 input functions                    ; 232                           ;
-;     -- <=3 input functions                  ; 351                           ;
+; Combinational ALUT usage for logic          ; 2250                          ;
+;     -- 7 input functions                    ; 18                            ;
+;     -- 6 input functions                    ; 1272                          ;
+;     -- 5 input functions                    ; 384                           ;
+;     -- 4 input functions                    ; 258                           ;
+;     -- <=3 input functions                  ; 318                           ;
 ;                                             ;                               ;
 ; Dedicated logic registers                   ; 1788                          ;
 ;                                             ;                               ;
@@ -332,8 +339,8 @@ on the Quartus Prime software download page.
 ;                                             ;                               ;
 ; Maximum fan-out node                        ; system_top:u_system|cpu_reset ;
 ; Maximum fan-out                             ; 1158                          ;
-; Total fan-out                               ; 21599                         ;
-; Average fan-out                             ; 4.98                          ;
+; Total fan-out                               ; 21914                         ;
+; Average fan-out                             ; 5.01                          ;
 +---------------------------------------------+-------------------------------+
 
 
@@ -342,7 +349,7 @@ on the Quartus Prime software download page.
 +-----------------------------------------------------------------------------------------------------------------------------------------+---------------------+---------------------------+-------------------+------------+------+--------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------------+--------------+
 ; Compilation Hierarchy Node                                                                                                              ; Combinational ALUTs ; Dedicated Logic Registers ; Block Memory Bits ; DSP Blocks ; Pins ; Virtual Pins ; Full Hierarchy Name                                                                                                                                                                                                                                                                                                                                   ; Entity Name                       ; Library Name ;
 +-----------------------------------------------------------------------------------------------------------------------------------------+---------------------+---------------------------+-------------------+------------+------+--------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------------+--------------+
-; |top_level                                                                                                                              ; 2210 (2)            ; 1788 (0)                  ; 1122304           ; 1          ; 67   ; 0            ; |top_level                                                                                                                                                                                                                                                                                                                                            ; top_level                         ; work         ;
+; |top_level                                                                                                                              ; 2250 (2)            ; 1788 (0)                  ; 1122304           ; 1          ; 67   ; 0            ; |top_level                                                                                                                                                                                                                                                                                                                                            ; top_level                         ; work         ;
 ;    |hex_display:u_hex_display|                                                                                                          ; 131 (131)           ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|hex_display:u_hex_display                                                                                                                                                                                                                                                                                                                  ; hex_display                       ; work         ;
 ;    |hex_view:u_hex_view|                                                                                                                ; 18 (18)             ; 0 (0)                     ; 0                 ; 1          ; 0    ; 0            ; |top_level|hex_view:u_hex_view                                                                                                                                                                                                                                                                                                                        ; hex_view                          ; work         ;
 ;    |reset_bridge:u_reset_bridge|                                                                                                        ; 0 (0)               ; 2 (2)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|reset_bridge:u_reset_bridge                                                                                                                                                                                                                                                                                                                ; reset_bridge                      ; work         ;
@@ -360,31 +367,33 @@ on the Quartus Prime software download page.
 ;       |edge_detector:u_edge_step|                                                                                                       ; 0 (0)               ; 1 (1)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|step_clock:u_step_clock|edge_detector:u_edge_step                                                                                                                                                                                                                                                                                          ; edge_detector                     ; work         ;
 ;       |sync_double_flop:u_sync_mode|                                                                                                    ; 0 (0)               ; 2 (2)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|step_clock:u_step_clock|sync_double_flop:u_sync_mode                                                                                                                                                                                                                                                                                       ; sync_double_flop                  ; work         ;
 ;       |sync_double_flop:u_sync_step|                                                                                                    ; 1 (1)               ; 2 (2)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|step_clock:u_step_clock|sync_double_flop:u_sync_step                                                                                                                                                                                                                                                                                       ; sync_double_flop                  ; work         ;
-;    |system_top:u_system|                                                                                                                ; 1924 (6)            ; 1277 (44)                 ; 1122304           ; 0          ; 0    ; 0            ; |top_level|system_top:u_system                                                                                                                                                                                                                                                                                                                        ; system_top                        ; work         ;
-;       |bus_arbiter:u_arb|                                                                                                               ; 95 (95)             ; 4 (4)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|bus_arbiter:u_arb                                                                                                                                                                                                                                                                                                      ; bus_arbiter                       ; work         ;
-;       |control_regs:u_cregs|                                                                                                            ; 11 (11)             ; 65 (65)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|control_regs:u_cregs                                                                                                                                                                                                                                                                                                   ; control_regs                      ; work         ;
-;       |cpu_step_adapter:u_data_step|                                                                                                    ; 5 (5)               ; 33 (33)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|cpu_step_adapter:u_data_step                                                                                                                                                                                                                                                                                           ; cpu_step_adapter                  ; work         ;
-;       |cpu_step_adapter:u_fetch_step|                                                                                                   ; 4 (4)               ; 33 (33)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|cpu_step_adapter:u_fetch_step                                                                                                                                                                                                                                                                                          ; cpu_step_adapter                  ; work         ;
-;       |mmio_router:u_router|                                                                                                            ; 347 (347)           ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|mmio_router:u_router                                                                                                                                                                                                                                                                                                   ; mmio_router                       ; work         ;
-;       |ram_m10k:u_hist|                                                                                                                 ; 4 (4)               ; 1 (1)                     ; 8192              ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|ram_m10k:u_hist                                                                                                                                                                                                                                                                                                        ; ram_m10k                          ; work         ;
+;    |system_top:u_system|                                                                                                                ; 1963 (6)            ; 1277 (44)                 ; 1122304           ; 0          ; 0    ; 0            ; |top_level|system_top:u_system                                                                                                                                                                                                                                                                                                                        ; system_top                        ; work         ;
+;       |bus_arbiter:u_arb|                                                                                                               ; 90 (90)             ; 4 (4)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|bus_arbiter:u_arb                                                                                                                                                                                                                                                                                                      ; bus_arbiter                       ; work         ;
+;       |control_regs_rv32i:u_cregs|                                                                                                      ; 13 (3)              ; 65 (32)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|control_regs_rv32i:u_cregs                                                                                                                                                                                                                                                                                             ; control_regs_rv32i                ; work         ;
+;          |control_regs:u_base|                                                                                                          ; 10 (10)             ; 33 (33)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|control_regs_rv32i:u_cregs|control_regs:u_base                                                                                                                                                                                                                                                                         ; control_regs                      ; work         ;
+;       |cpu_step_adapter:u_data_step|                                                                                                    ; 6 (6)               ; 33 (33)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|cpu_step_adapter:u_data_step                                                                                                                                                                                                                                                                                           ; cpu_step_adapter                  ; work         ;
+;       |cpu_step_adapter:u_fetch_step|                                                                                                   ; 5 (5)               ; 33 (33)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|cpu_step_adapter:u_fetch_step                                                                                                                                                                                                                                                                                          ; cpu_step_adapter                  ; work         ;
+;       |mmio_router:u_router|                                                                                                            ; 399 (399)           ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|mmio_router:u_router                                                                                                                                                                                                                                                                                                   ; mmio_router                       ; work         ;
+;       |ram_m10k:u_hist|                                                                                                                 ; 3 (3)               ; 1 (1)                     ; 8192              ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|ram_m10k:u_hist                                                                                                                                                                                                                                                                                                        ; ram_m10k                          ; work         ;
 ;          |altsyncram:mem_rtl_0|                                                                                                         ; 0 (0)               ; 0 (0)                     ; 8192              ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|ram_m10k:u_hist|altsyncram:mem_rtl_0                                                                                                                                                                                                                                                                                   ; altsyncram                        ; work         ;
 ;             |altsyncram_p3p1:auto_generated|                                                                                            ; 0 (0)               ; 0 (0)                     ; 8192              ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|ram_m10k:u_hist|altsyncram:mem_rtl_0|altsyncram_p3p1:auto_generated                                                                                                                                                                                                                                                    ; altsyncram_p3p1                   ; work         ;
-;       |ram_m10k:u_imem|                                                                                                                 ; 3 (3)               ; 1 (1)                     ; 65536             ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|ram_m10k:u_imem                                                                                                                                                                                                                                                                                                        ; ram_m10k                          ; work         ;
+;       |ram_m10k:u_imem|                                                                                                                 ; 2 (2)               ; 1 (1)                     ; 65536             ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|ram_m10k:u_imem                                                                                                                                                                                                                                                                                                        ; ram_m10k                          ; work         ;
 ;          |altsyncram:mem_rtl_0|                                                                                                         ; 0 (0)               ; 0 (0)                     ; 65536             ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|ram_m10k:u_imem|altsyncram:mem_rtl_0                                                                                                                                                                                                                                                                                   ; altsyncram                        ; work         ;
 ;             |altsyncram_f9p1:auto_generated|                                                                                            ; 0 (0)               ; 0 (0)                     ; 65536             ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|ram_m10k:u_imem|altsyncram:mem_rtl_0|altsyncram_f9p1:auto_generated                                                                                                                                                                                                                                                    ; altsyncram_f9p1                   ; work         ;
-;       |ram_m10k:u_img_in|                                                                                                               ; 4 (2)               ; 2 (1)                     ; 524288            ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|ram_m10k:u_img_in                                                                                                                                                                                                                                                                                                      ; ram_m10k                          ; work         ;
+;       |ram_m10k:u_img_in|                                                                                                               ; 3 (1)               ; 2 (1)                     ; 524288            ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|ram_m10k:u_img_in                                                                                                                                                                                                                                                                                                      ; ram_m10k                          ; work         ;
 ;          |altsyncram:mem_rtl_0|                                                                                                         ; 2 (0)               ; 1 (0)                     ; 524288            ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|ram_m10k:u_img_in|altsyncram:mem_rtl_0                                                                                                                                                                                                                                                                                 ; altsyncram                        ; work         ;
 ;             |altsyncram_5dp1:auto_generated|                                                                                            ; 2 (0)               ; 1 (1)                     ; 524288            ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|ram_m10k:u_img_in|altsyncram:mem_rtl_0|altsyncram_5dp1:auto_generated                                                                                                                                                                                                                                                  ; altsyncram_5dp1                   ; work         ;
 ;                |decode_5la:decode2|                                                                                                     ; 2 (2)               ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|ram_m10k:u_img_in|altsyncram:mem_rtl_0|altsyncram_5dp1:auto_generated|decode_5la:decode2                                                                                                                                                                                                                               ; decode_5la                        ; work         ;
-;       |ram_m10k:u_img_out|                                                                                                              ; 4 (2)               ; 2 (1)                     ; 524288            ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|ram_m10k:u_img_out                                                                                                                                                                                                                                                                                                     ; ram_m10k                          ; work         ;
+;       |ram_m10k:u_img_out|                                                                                                              ; 3 (1)               ; 2 (1)                     ; 524288            ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|ram_m10k:u_img_out                                                                                                                                                                                                                                                                                                     ; ram_m10k                          ; work         ;
 ;          |altsyncram:mem_rtl_0|                                                                                                         ; 2 (0)               ; 1 (0)                     ; 524288            ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|ram_m10k:u_img_out|altsyncram:mem_rtl_0                                                                                                                                                                                                                                                                                ; altsyncram                        ; work         ;
 ;             |altsyncram_5dp1:auto_generated|                                                                                            ; 2 (0)               ; 1 (1)                     ; 524288            ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|ram_m10k:u_img_out|altsyncram:mem_rtl_0|altsyncram_5dp1:auto_generated                                                                                                                                                                                                                                                 ; altsyncram_5dp1                   ; work         ;
 ;                |decode_5la:decode2|                                                                                                     ; 2 (2)               ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|ram_m10k:u_img_out|altsyncram:mem_rtl_0|altsyncram_5dp1:auto_generated|decode_5la:decode2                                                                                                                                                                                                                              ; decode_5la                        ; work         ;
-;       |rv32i_cpu:u_cpu|                                                                                                                 ; 1441 (9)            ; 1092 (0)                  ; 0                 ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|rv32i_cpu:u_cpu                                                                                                                                                                                                                                                                                                        ; rv32i_cpu                         ; work         ;
-;          |control_unit:u_cu|                                                                                                            ; 29 (29)             ; 4 (4)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|control_unit:u_cu                                                                                                                                                                                                                                                                                      ; control_unit                      ; work         ;
-;          |datapath:u_datapath|                                                                                                          ; 1403 (302)          ; 1088 (96)                 ; 0                 ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath                                                                                                                                                                                                                                                                                    ; datapath                          ; work         ;
-;             |alu:u_alu|                                                                                                                 ; 408 (408)           ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu:u_alu                                                                                                                                                                                                                                                                          ; alu                               ; work         ;
-;             |regfile_32:u_regfile|                                                                                                      ; 693 (693)           ; 992 (0)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|regfile_32:u_regfile                                                                                                                                                                                                                                                               ; regfile_32                        ; work         ;
+;       |rv32i_cpu:u_cpu|                                                                                                                 ; 1433 (6)            ; 1092 (0)                  ; 0                 ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|rv32i_cpu:u_cpu                                                                                                                                                                                                                                                                                                        ; rv32i_cpu                         ; work         ;
+;          |control_unit:u_cu|                                                                                                            ; 30 (30)             ; 4 (4)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|control_unit:u_cu                                                                                                                                                                                                                                                                                      ; control_unit                      ; work         ;
+;          |datapath:u_datapath|                                                                                                          ; 1397 (279)          ; 1088 (96)                 ; 0                 ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath                                                                                                                                                                                                                                                                                    ; datapath                          ; work         ;
+;             |alu_rv32i:u_alu|                                                                                                           ; 352 (42)            ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu_rv32i:u_alu                                                                                                                                                                                                                                                                    ; alu_rv32i                         ; work         ;
+;                |alu:u_alu|                                                                                                              ; 310 (310)           ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu_rv32i:u_alu|alu:u_alu                                                                                                                                                                                                                                                          ; alu                               ; work         ;
+;             |regfile_32:u_regfile|                                                                                                      ; 766 (766)           ; 992 (0)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|regfile_32:u_regfile                                                                                                                                                                                                                                                               ; regfile_32                        ; work         ;
 ;                |register_nb:g_reg[10].u_reg|                                                                                            ; 0 (0)               ; 32 (32)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|regfile_32:u_regfile|register_nb:g_reg[10].u_reg                                                                                                                                                                                                                                   ; register_nb                       ; work         ;
 ;                |register_nb:g_reg[11].u_reg|                                                                                            ; 0 (0)               ; 32 (32)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|regfile_32:u_regfile|register_nb:g_reg[11].u_reg                                                                                                                                                                                                                                   ; register_nb                       ; work         ;
 ;                |register_nb:g_reg[12].u_reg|                                                                                            ; 0 (0)               ; 32 (32)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|regfile_32:u_regfile|register_nb:g_reg[12].u_reg                                                                                                                                                                                                                                   ; register_nb                       ; work         ;
@@ -416,8 +425,11 @@ on the Quartus Prime software download page.
 ;                |register_nb:g_reg[7].u_reg|                                                                                             ; 0 (0)               ; 32 (32)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|regfile_32:u_regfile|register_nb:g_reg[7].u_reg                                                                                                                                                                                                                                    ; register_nb                       ; work         ;
 ;                |register_nb:g_reg[8].u_reg|                                                                                             ; 0 (0)               ; 32 (32)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|regfile_32:u_regfile|register_nb:g_reg[8].u_reg                                                                                                                                                                                                                                    ; register_nb                       ; work         ;
 ;                |register_nb:g_reg[9].u_reg|                                                                                             ; 0 (0)               ; 32 (32)                   ; 0                 ; 0          ; 0    ; 0            ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|regfile_32:u_regfile|register_nb:g_reg[9].u_reg                                                                                                                                                                                                                                    ; register_nb                       ; work         ;
-;    |vjtag_bus_bridge:u_vjtag_bus_bridge|                                                                                                ; 26 (26)             ; 266 (266)                 ; 0                 ; 0          ; 0    ; 0            ; |top_level|vjtag_bus_bridge:u_vjtag_bus_bridge                                                                                                                                                                                                                                                                                                        ; vjtag_bus_bridge                  ; work         ;
-;    |vjtag_interface:u_vjtag_interface|                                                                                                  ; 14 (14)             ; 162 (162)                 ; 0                 ; 0          ; 0    ; 0            ; |top_level|vjtag_interface:u_vjtag_interface                                                                                                                                                                                                                                                                                                          ; vjtag_interface                   ; work         ;
+;    |vjtag:u_vjtag|                                                                                                                      ; 1 (0)               ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|vjtag:u_vjtag                                                                                                                                                                                                                                                                                                                              ; vjtag                             ; vjtag        ;
+;       |sld_virtual_jtag:virtual_jtag_0|                                                                                                 ; 1 (0)               ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|vjtag:u_vjtag|sld_virtual_jtag:virtual_jtag_0                                                                                                                                                                                                                                                                                              ; sld_virtual_jtag                  ; work         ;
+;          |sld_virtual_jtag_basic:sld_virtual_jtag_basic_inst|                                                                           ; 1 (1)               ; 0 (0)                     ; 0                 ; 0          ; 0    ; 0            ; |top_level|vjtag:u_vjtag|sld_virtual_jtag:virtual_jtag_0|sld_virtual_jtag_basic:sld_virtual_jtag_basic_inst                                                                                                                                                                                                                                           ; sld_virtual_jtag_basic            ; work         ;
+;    |vjtag_bus_bridge:u_vjtag_bus_bridge|                                                                                                ; 27 (27)             ; 266 (266)                 ; 0                 ; 0          ; 0    ; 0            ; |top_level|vjtag_bus_bridge:u_vjtag_bus_bridge                                                                                                                                                                                                                                                                                                        ; vjtag_bus_bridge                  ; work         ;
+;    |vjtag_interface:u_vjtag_interface|                                                                                                  ; 13 (13)             ; 162 (162)                 ; 0                 ; 0          ; 0    ; 0            ; |top_level|vjtag_interface:u_vjtag_interface                                                                                                                                                                                                                                                                                                          ; vjtag_interface                   ; work         ;
 +-----------------------------------------------------------------------------------------------------------------------------------------+---------------------+---------------------------+-------------------+------------+------+--------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------------+--------------+
 Note: For table entries with two numbers listed, the numbers in parentheses indicate the number of resources of the given type used by the specific entity alone. The numbers listed outside of parentheses indicate the total resources of the given type used by the specific entity and all of its sub-entities in the hierarchy.
 
@@ -473,16 +485,18 @@ Encoding Type:  One-Hot
 +-----------------+-----------------+----------------+-----------------+----------------+
 
 
-+---------------------------------------------------------------------------+
-; Registers Removed During Synthesis                                        ;
-+------------------------------------------------------+--------------------+
-; Register name                                        ; Reason for Removal ;
-+------------------------------------------------------+--------------------+
-; system_top:u_system|bus_arbiter:u_arb|owner~4        ; Lost fanout        ;
-; system_top:u_system|bus_arbiter:u_arb|owner~5        ; Lost fanout        ;
-; system_top:u_system|bus_arbiter:u_arb|owner.MGR_NONE ; Lost fanout        ;
-; Total Number of Removed Registers = 3                ;                    ;
-+------------------------------------------------------+--------------------+
++-----------------------------------------------------------------------------------------------------------------------------------------+
+; Registers Removed During Synthesis                                                                                                      ;
++-------------------------------------------------------------------------------------------+---------------------------------------------+
+; Register name                                                                             ; Reason for Removal                          ;
++-------------------------------------------------------------------------------------------+---------------------------------------------+
+; system_top:u_system|control_regs_rv32i:u_cregs|control_regs:u_base|timeout_sticky         ; Stuck at GND due to stuck port data_in      ;
+; system_top:u_system|control_regs_rv32i:u_cregs|control_regs:u_base|timer_limit_reg[0..31] ; Stuck at GND due to stuck port clock_enable ;
+; system_top:u_system|bus_arbiter:u_arb|owner~4                                             ; Lost fanout                                 ;
+; system_top:u_system|bus_arbiter:u_arb|owner~5                                             ; Lost fanout                                 ;
+; system_top:u_system|bus_arbiter:u_arb|owner.MGR_NONE                                      ; Lost fanout                                 ;
+; Total Number of Removed Registers = 36                                                    ;                                             ;
++-------------------------------------------------------------------------------------------+---------------------------------------------+
 
 
 +------------------------------------------------------+
@@ -523,44 +537,51 @@ Encoding Type:  One-Hot
 +-----------------------------------------------------+--------------------------------------------------+------+
 
 
-+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-; Multiplexer Restructuring Statistics (Restructuring Performed)                                                                                                                                              ;
-+--------------------+-----------+---------------+----------------------+------------------------+------------+-----------------------------------------------------------------------------------------------+
-; Multiplexer Inputs ; Bus Width ; Baseline Area ; Area if Restructured ; Saving if Restructured ; Registered ; Example Multiplexer Output                                                                    ;
-+--------------------+-----------+---------------+----------------------+------------------------+------------+-----------------------------------------------------------------------------------------------+
-; 3:1                ; 63 bits   ; 126 LEs       ; 0 LEs                ; 126 LEs                ; Yes        ; |top_level|vjtag_bus_bridge:u_vjtag_bus_bridge|t_wdata[12]                                    ;
-; 4:1                ; 29 bits   ; 58 LEs        ; 0 LEs                ; 58 LEs                 ; Yes        ; |top_level|vjtag_interface:u_vjtag_interface|DR2[25]                                          ;
-; 4:1                ; 3 bits    ; 6 LEs         ; 6 LEs                ; 0 LEs                  ; Yes        ; |top_level|vjtag_interface:u_vjtag_interface|DR2[1]                                           ;
-; 6:1                ; 30 bits   ; 120 LEs       ; 60 LEs               ; 60 LEs                 ; Yes        ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|pc_reg[27]                 ;
-; 3:1                ; 7 bits    ; 14 LEs        ; 14 LEs               ; 0 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|Selector20                 ;
-; 4:1                ; 32 bits   ; 64 LEs        ; 64 LEs               ; 0 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|Mux29                      ;
-; 4:1                ; 2 bits    ; 4 LEs         ; 4 LEs                ; 0 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu:u_alu|ShiftRight0      ;
-; 4:1                ; 49 bits   ; 98 LEs        ; 98 LEs               ; 0 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu:u_alu|ShiftRight1      ;
-; 4:1                ; 4 bits    ; 8 LEs         ; 8 LEs                ; 0 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu:u_alu|ShiftLeft0       ;
-; 4:1                ; 4 bits    ; 8 LEs         ; 8 LEs                ; 0 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu:u_alu|ShiftLeft0       ;
-; 4:1                ; 4 bits    ; 8 LEs         ; 8 LEs                ; 0 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu:u_alu|ShiftLeft0       ;
-; 4:1                ; 4 bits    ; 8 LEs         ; 8 LEs                ; 0 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu:u_alu|ShiftRight0      ;
-; 4:1                ; 4 bits    ; 8 LEs         ; 8 LEs                ; 0 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu:u_alu|ShiftRight1      ;
-; 4:1                ; 32 bits   ; 64 LEs        ; 64 LEs               ; 0 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|Mux74                      ;
-; 4:1                ; 2 bits    ; 4 LEs         ; 4 LEs                ; 0 LEs                  ; No         ; |top_level|system_top:u_system|bus_arbiter:u_arb|grant.MGR_NONE                               ;
-; 4:1                ; 31 bits   ; 62 LEs        ; 62 LEs               ; 0 LEs                  ; No         ; |top_level|system_top:u_system|bus_arbiter:u_arb|Selector28                                   ;
-; 32:1               ; 32 bits   ; 672 LEs       ; 672 LEs              ; 0 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|regfile_32:u_regfile|Mux9  ;
-; 6:1                ; 4 bits    ; 16 LEs        ; 16 LEs               ; 0 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|Selector7                  ;
-; 32:1               ; 32 bits   ; 672 LEs       ; 672 LEs              ; 0 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|regfile_32:u_regfile|Mux34 ;
-; 8:1                ; 6 bits    ; 30 LEs        ; 30 LEs               ; 0 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|Selector0                  ;
-; 10:1               ; 8 bits    ; 48 LEs        ; 48 LEs               ; 0 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|Selector17                 ;
-; 15:1               ; 4 bits    ; 40 LEs        ; 32 LEs               ; 8 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|Selector21                 ;
-; 16:1               ; 22 bits   ; 220 LEs       ; 198 LEs              ; 22 LEs                 ; No         ; |top_level|system_top:u_system|mmio_router:u_router|mgr_rdata[18]                             ;
-; 16:1               ; 8 bits    ; 80 LEs        ; 72 LEs               ; 8 LEs                  ; No         ; |top_level|system_top:u_system|mmio_router:u_router|mgr_rdata[5]                              ;
-; 16:1               ; 2 bits    ; 20 LEs        ; 18 LEs               ; 2 LEs                  ; No         ; |top_level|system_top:u_system|mmio_router:u_router|mgr_rdata[1]                              ;
-; 13:1               ; 5 bits    ; 40 LEs        ; 40 LEs               ; 0 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu:u_alu|Selector23       ;
-; 14:1               ; 8 bits    ; 72 LEs        ; 72 LEs               ; 0 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu:u_alu|Selector12       ;
-; 15:1               ; 2 bits    ; 20 LEs        ; 18 LEs               ; 2 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu:u_alu|Selector22       ;
-; 13:1               ; 3 bits    ; 24 LEs        ; 24 LEs               ; 0 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu:u_alu|Selector17       ;
-; 16:1               ; 3 bits    ; 30 LEs        ; 30 LEs               ; 0 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu:u_alu|Selector28       ;
-; 16:1               ; 2 bits    ; 20 LEs        ; 20 LEs               ; 0 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu:u_alu|Selector5        ;
-; 17:1               ; 3 bits    ; 33 LEs        ; 33 LEs               ; 0 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu:u_alu|Selector2        ;
-+--------------------+-----------+---------------+----------------------+------------------------+------------+-----------------------------------------------------------------------------------------------+
++-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; Multiplexer Restructuring Statistics (Restructuring Performed)                                                                                                                                                                                                                                                                                                                                                                                                                    ;
++--------------------+-----------+---------------+----------------------+------------------------+------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; Multiplexer Inputs ; Bus Width ; Baseline Area ; Area if Restructured ; Saving if Restructured ; Registered ; Example Multiplexer Output                                                                                                                                                                                                                                                                                                                                          ;
++--------------------+-----------+---------------+----------------------+------------------------+------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; 3:1                ; 63 bits   ; 126 LEs       ; 0 LEs                ; 126 LEs                ; Yes        ; |top_level|vjtag_bus_bridge:u_vjtag_bus_bridge|t_wdata[3]                                                                                                                                                                                                                                                                                                           ;
+; 4:1                ; 29 bits   ; 58 LEs        ; 0 LEs                ; 58 LEs                 ; Yes        ; |top_level|vjtag_interface:u_vjtag_interface|DR2[31]                                                                                                                                                                                                                                                                                                                ;
+; 4:1                ; 3 bits    ; 6 LEs         ; 6 LEs                ; 0 LEs                  ; Yes        ; |top_level|vjtag_interface:u_vjtag_interface|DR2[1]                                                                                                                                                                                                                                                                                                                 ;
+; 6:1                ; 30 bits   ; 120 LEs       ; 60 LEs               ; 60 LEs                 ; Yes        ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|pc_reg[8]                                                                                                                                                                                                                                                                                        ;
+; 3:1                ; 7 bits    ; 14 LEs        ; 14 LEs               ; 0 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|Selector24                                                                                                                                                                                                                                                                                       ;
+; 4:1                ; 32 bits   ; 64 LEs        ; 64 LEs               ; 0 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|Mux15                                                                                                                                                                                                                                                                                            ;
+; 4:1                ; 2 bits    ; 4 LEs         ; 4 LEs                ; 0 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu_rv32i:u_alu|alu:u_alu|ShiftRight0                                                                                                                                                                                                                                                            ;
+; 4:1                ; 49 bits   ; 98 LEs        ; 98 LEs               ; 0 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu_rv32i:u_alu|alu:u_alu|ShiftLeft0                                                                                                                                                                                                                                                             ;
+; 4:1                ; 4 bits    ; 8 LEs         ; 8 LEs                ; 0 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu_rv32i:u_alu|alu:u_alu|ShiftRight0                                                                                                                                                                                                                                                            ;
+; 4:1                ; 4 bits    ; 8 LEs         ; 8 LEs                ; 0 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu_rv32i:u_alu|alu:u_alu|ShiftRight1                                                                                                                                                                                                                                                            ;
+; 4:1                ; 4 bits    ; 8 LEs         ; 8 LEs                ; 0 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu_rv32i:u_alu|alu:u_alu|ShiftLeft0                                                                                                                                                                                                                                                             ;
+; 4:1                ; 4 bits    ; 8 LEs         ; 8 LEs                ; 0 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu_rv32i:u_alu|alu:u_alu|ShiftLeft0                                                                                                                                                                                                                                                             ;
+; 4:1                ; 4 bits    ; 8 LEs         ; 8 LEs                ; 0 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu_rv32i:u_alu|alu:u_alu|ShiftLeft0                                                                                                                                                                                                                                                             ;
+; 4:1                ; 2 bits    ; 4 LEs         ; 4 LEs                ; 0 LEs                  ; No         ; |top_level|system_top:u_system|bus_arbiter:u_arb|grant.MGR_NONE                                                                                                                                                                                                                                                                                                     ;
+; 5:1                ; 30 bits   ; 90 LEs        ; 90 LEs               ; 0 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|regfile_32:u_regfile|write_data[24]                                                                                                                                                                                                                                                              ;
+; 4:1                ; 31 bits   ; 62 LEs        ; 62 LEs               ; 0 LEs                  ; No         ; |top_level|system_top:u_system|bus_arbiter:u_arb|Selector1                                                                                                                                                                                                                                                                                                          ;
+; 6:1                ; 4 bits    ; 16 LEs        ; 16 LEs               ; 0 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|Selector9                                                                                                                                                                                                                                                                                        ;
+; 32:1               ; 32 bits   ; 672 LEs       ; 672 LEs              ; 0 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|regfile_32:u_regfile|Mux57                                                                                                                                                                                                                                                                       ;
+; 32:1               ; 32 bits   ; 672 LEs       ; 672 LEs              ; 0 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|regfile_32:u_regfile|Mux82                                                                                                                                                                                                                                                                       ;
+; 8:1                ; 6 bits    ; 30 LEs        ; 30 LEs               ; 0 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|Selector0                                                                                                                                                                                                                                                                                        ;
+; 13:1               ; 5 bits    ; 40 LEs        ; 40 LEs               ; 0 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu_rv32i:u_alu|alu:u_alu|Selector26                                                                                                                                                                                                                                                             ;
+; 14:1               ; 8 bits    ; 72 LEs        ; 64 LEs               ; 8 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu_rv32i:u_alu|alu:u_alu|Selector11                                                                                                                                                                                                                                                             ;
+; 10:1               ; 8 bits    ; 48 LEs        ; 48 LEs               ; 0 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|Selector11                                                                                                                                                                                                                                                                                       ;
+; 13:1               ; 3 bits    ; 24 LEs        ; 24 LEs               ; 0 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu_rv32i:u_alu|alu:u_alu|Selector19                                                                                                                                                                                                                                                             ;
+; 15:1               ; 2 bits    ; 20 LEs        ; 16 LEs               ; 4 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu_rv32i:u_alu|alu:u_alu|Selector21                                                                                                                                                                                                                                                             ;
+; 16:1               ; 3 bits    ; 30 LEs        ; 30 LEs               ; 0 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu_rv32i:u_alu|alu:u_alu|Selector29                                                                                                                                                                                                                                                             ;
+; 16:1               ; 2 bits    ; 20 LEs        ; 18 LEs               ; 2 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu_rv32i:u_alu|alu:u_alu|Selector5                                                                                                                                                                                                                                                              ;
+; 17:1               ; 3 bits    ; 33 LEs        ; 30 LEs               ; 3 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu_rv32i:u_alu|alu:u_alu|Selector3                                                                                                                                                                                                                                                              ;
+; 15:1               ; 4 bits    ; 40 LEs        ; 32 LEs               ; 8 LEs                  ; No         ; |top_level|system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|Selector21                                                                                                                                                                                                                                                                                       ;
+; 14:1               ; 22 bits   ; 198 LEs       ; 176 LEs              ; 22 LEs                 ; No         ; |top_level|system_top:u_system|mmio_router:u_router|mgr_rdata[18]                                                                                                                                                                                                                                                                                                   ;
+; 14:1               ; 8 bits    ; 72 LEs        ; 64 LEs               ; 8 LEs                  ; No         ; |top_level|system_top:u_system|mmio_router:u_router|mgr_rdata[5]                                                                                                                                                                                                                                                                                                    ;
+; 14:1               ; 2 bits    ; 18 LEs        ; 18 LEs               ; 0 LEs                  ; No         ; |top_level|system_top:u_system|mmio_router:u_router|mgr_rdata[1]                                                                                                                                                                                                                                                                                                    ;
+; 3:1                ; 2 bits    ; 4 LEs         ; 2 LEs                ; 2 LEs                  ; Yes        ; |top_level|sld_hub:auto_hub|alt_sld_fab_with_jtag_input:\instrumentation_fabric_with_node_gen:fabric_gen_new_way:with_jtag_input_gen:instrumentation_fabric|alt_sld_fab:instrumentation_fabric|alt_sld_fab_alt_sld_fab:alt_sld_fab|alt_sld_fab_alt_sld_fab_sldfabric:sldfabric|sld_jtag_hub:\jtag_hub_gen:real_sld_jtag_hub|irsr_reg[1]                             ;
+; 3:1                ; 2 bits    ; 4 LEs         ; 2 LEs                ; 2 LEs                  ; Yes        ; |top_level|sld_hub:auto_hub|alt_sld_fab_with_jtag_input:\instrumentation_fabric_with_node_gen:fabric_gen_new_way:with_jtag_input_gen:instrumentation_fabric|alt_sld_fab:instrumentation_fabric|alt_sld_fab_alt_sld_fab:alt_sld_fab|alt_sld_fab_alt_sld_fab_sldfabric:sldfabric|sld_jtag_hub:\jtag_hub_gen:real_sld_jtag_hub|hub_minor_ver_reg[0]                    ;
+; 3:1                ; 2 bits    ; 4 LEs         ; 2 LEs                ; 2 LEs                  ; Yes        ; |top_level|sld_hub:auto_hub|alt_sld_fab_with_jtag_input:\instrumentation_fabric_with_node_gen:fabric_gen_new_way:with_jtag_input_gen:instrumentation_fabric|alt_sld_fab:instrumentation_fabric|alt_sld_fab_alt_sld_fab:alt_sld_fab|alt_sld_fab_alt_sld_fab_sldfabric:sldfabric|sld_jtag_hub:\jtag_hub_gen:real_sld_jtag_hub|hub_minor_ver_reg[1]                    ;
+; 4:1                ; 5 bits    ; 10 LEs        ; 10 LEs               ; 0 LEs                  ; Yes        ; |top_level|sld_hub:auto_hub|alt_sld_fab_with_jtag_input:\instrumentation_fabric_with_node_gen:fabric_gen_new_way:with_jtag_input_gen:instrumentation_fabric|alt_sld_fab:instrumentation_fabric|alt_sld_fab_alt_sld_fab:alt_sld_fab|alt_sld_fab_alt_sld_fab_sldfabric:sldfabric|sld_jtag_hub:\jtag_hub_gen:real_sld_jtag_hub|mixer_addr_reg_internal[0]              ;
+; 4:1                ; 5 bits    ; 10 LEs        ; 10 LEs               ; 0 LEs                  ; Yes        ; |top_level|sld_hub:auto_hub|alt_sld_fab_with_jtag_input:\instrumentation_fabric_with_node_gen:fabric_gen_new_way:with_jtag_input_gen:instrumentation_fabric|alt_sld_fab:instrumentation_fabric|alt_sld_fab_alt_sld_fab:alt_sld_fab|alt_sld_fab_alt_sld_fab_sldfabric:sldfabric|sld_jtag_hub:\jtag_hub_gen:real_sld_jtag_hub|sld_rom_sr:hub_info_reg|word_counter[0] ;
+; 34:1               ; 4 bits    ; 88 LEs        ; 68 LEs               ; 20 LEs                 ; Yes        ; |top_level|sld_hub:auto_hub|alt_sld_fab_with_jtag_input:\instrumentation_fabric_with_node_gen:fabric_gen_new_way:with_jtag_input_gen:instrumentation_fabric|alt_sld_fab:instrumentation_fabric|alt_sld_fab_alt_sld_fab:alt_sld_fab|alt_sld_fab_alt_sld_fab_sldfabric:sldfabric|sld_jtag_hub:\jtag_hub_gen:real_sld_jtag_hub|design_hash_reg[1]                      ;
+; 20:1               ; 4 bits    ; 52 LEs        ; 32 LEs               ; 20 LEs                 ; Yes        ; |top_level|sld_hub:auto_hub|alt_sld_fab_with_jtag_input:\instrumentation_fabric_with_node_gen:fabric_gen_new_way:with_jtag_input_gen:instrumentation_fabric|alt_sld_fab:instrumentation_fabric|alt_sld_fab_alt_sld_fab:alt_sld_fab|alt_sld_fab_alt_sld_fab_sldfabric:sldfabric|sld_jtag_hub:\jtag_hub_gen:real_sld_jtag_hub|sld_rom_sr:hub_info_reg|WORD_SR[1]      ;
++--------------------+-----------+---------------+----------------------+------------------------+------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 
 
 +----------------------------------------------------------------------------------------------------------------+
@@ -990,13 +1011,23 @@ Note: In order to hide this table in the UI and the text report file, please set
 Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
 
 
-+----------------------------------------------------------------------------------------------------------------+
-; Parameter Settings for User Entity Instance: system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu:u_alu ;
-+----------------+-------+---------------------------------------------------------------------------------------+
-; Parameter Name ; Value ; Type                                                                                  ;
-+----------------+-------+---------------------------------------------------------------------------------------+
-; WIDTH          ; 32    ; Signed Integer                                                                        ;
-+----------------+-------+---------------------------------------------------------------------------------------+
++----------------------------------------------------------------------------------------------------------------------+
+; Parameter Settings for User Entity Instance: system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu_rv32i:u_alu ;
++----------------+-------+---------------------------------------------------------------------------------------------+
+; Parameter Name ; Value ; Type                                                                                        ;
++----------------+-------+---------------------------------------------------------------------------------------------+
+; WIDTH          ; 32    ; Signed Integer                                                                              ;
++----------------+-------+---------------------------------------------------------------------------------------------+
+Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
+
+
++--------------------------------------------------------------------------------------------------------------------------------+
+; Parameter Settings for User Entity Instance: system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu_rv32i:u_alu|alu:u_alu ;
++----------------+-------+-------------------------------------------------------------------------------------------------------+
+; Parameter Name ; Value ; Type                                                                                                  ;
++----------------+-------+-------------------------------------------------------------------------------------------------------+
+; WIDTH          ; 32    ; Signed Integer                                                                                        ;
++----------------+-------+-------------------------------------------------------------------------------------------------------+
 Note: In order to hide this table in the UI and the text report file, please set the "Show Parameter Settings in Synthesis Report" option in "Analysis and Synthesis Settings -> More Settings" to "Off".
 
 
@@ -1411,6 +1442,19 @@ Note: In order to hide this table in the UI and the text report file, please set
 +-------------------------------------------+-------------------------------------------------------------+
 
 
++-----------------------------------------------------------------------------------------------------------------------------+
+; Port Connectivity Checks: "system_top:u_system|control_regs_rv32i:u_cregs|control_regs:u_base"                              ;
++-------------------+--------+----------+-------------------------------------------------------------------------------------+
+; Port              ; Type   ; Severity ; Details                                                                             ;
++-------------------+--------+----------+-------------------------------------------------------------------------------------+
+; addr_offset[1..0] ; Input  ; Info     ; Stuck at GND                                                                        ;
+; timer_limit       ; Output ; Info     ; Connected to dangling logic. Logic that only feeds a dangling port will be removed. ;
+; threshold         ; Output ; Info     ; Connected to dangling logic. Logic that only feeds a dangling port will be removed. ;
+; timeout_raw       ; Input  ; Info     ; Stuck at GND                                                                        ;
+; timeout_sticky    ; Output ; Info     ; Connected to dangling logic. Logic that only feeds a dangling port will be removed. ;
++-------------------+--------+----------+-------------------------------------------------------------------------------------+
+
+
 +----------------------------------------------------------------------+
 ; Port Connectivity Checks: "system_top:u_system|mmio_router:u_router" ;
 +--------------------+-------+----------+------------------------------+
@@ -1423,7 +1467,7 @@ Note: In order to hide this table in the UI and the text report file, please set
 
 
 +--------------------------------------------------------------------------------------------------------------------------+
-; Port Connectivity Checks: "system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu:u_alu"                            ;
+; Port Connectivity Checks: "system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu_rv32i:u_alu"                      ;
 +----------------+--------+----------+-------------------------------------------------------------------------------------+
 ; Port           ; Type   ; Severity ; Details                                                                             ;
 +----------------+--------+----------+-------------------------------------------------------------------------------------+
@@ -1431,6 +1475,20 @@ Note: In order to hide this table in the UI and the text report file, please set
 ; flags.Carry    ; Output ; Info     ; Connected to dangling logic. Logic that only feeds a dangling port will be removed. ;
 ; flags.Overflow ; Output ; Info     ; Connected to dangling logic. Logic that only feeds a dangling port will be removed. ;
 +----------------+--------+----------+-------------------------------------------------------------------------------------+
+
+
++----------------------------------------------------------------------------------------------------------------------+
+; Port Connectivity Checks: "system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|regfile_32:u_regfile"             ;
++------------+--------+----------+-------------------------------------------------------------------------------------+
+; Port       ; Type   ; Severity ; Details                                                                             ;
++------------+--------+----------+-------------------------------------------------------------------------------------+
+; mmio_addr  ; Input  ; Info     ; Stuck at GND                                                                        ;
+; mmio_wdata ; Input  ; Info     ; Stuck at GND                                                                        ;
+; mmio_we    ; Input  ; Info     ; Stuck at GND                                                                        ;
+; mmio_valid ; Input  ; Info     ; Stuck at GND                                                                        ;
+; mmio_ready ; Output ; Info     ; Connected to dangling logic. Logic that only feeds a dangling port will be removed. ;
+; mmio_rdata ; Output ; Info     ; Connected to dangling logic. Logic that only feeds a dangling port will be removed. ;
++------------+--------+----------+-------------------------------------------------------------------------------------+
 
 
 +------------------------------------------------------------------+
@@ -1526,40 +1584,68 @@ Note: In order to hide this table in the UI and the text report file, please set
 ;     ENA CLR SCLR SLD  ; 29                          ;
 ;     ENA CLR SLD       ; 127                         ;
 ;     plain             ; 2                           ;
-; arriav_lcell_comb     ; 2127                        ;
+; arriav_lcell_comb     ; 2167                        ;
 ;     arith             ; 94                          ;
 ;         1 data inputs ; 30                          ;
 ;         2 data inputs ; 21                          ;
 ;         4 data inputs ; 24                          ;
 ;         5 data inputs ; 19                          ;
-;     extend            ; 13                          ;
-;         7 data inputs ; 13                          ;
-;     normal            ; 1988                        ;
+;     extend            ; 18                          ;
+;         7 data inputs ; 18                          ;
+;     normal            ; 2023                        ;
 ;         0 data inputs ; 1                           ;
-;         1 data inputs ; 14                          ;
-;         2 data inputs ; 47                          ;
-;         3 data inputs ; 206                         ;
-;         4 data inputs ; 163                         ;
-;         5 data inputs ; 357                         ;
-;         6 data inputs ; 1200                        ;
+;         1 data inputs ; 13                          ;
+;         2 data inputs ; 42                          ;
+;         3 data inputs ; 179                         ;
+;         4 data inputs ; 189                         ;
+;         5 data inputs ; 341                         ;
+;         6 data inputs ; 1258                        ;
 ;     shared            ; 32                          ;
 ;         4 data inputs ; 32                          ;
 ; arriav_mac            ; 1                           ;
 ; boundary_port         ; 94                          ;
 ; stratixv_ram_block    ; 192                         ;
 ;                       ;                             ;
-; Max LUT depth         ; 14.00                       ;
-; Average LUT depth     ; 9.90                        ;
+; Max LUT depth         ; 15.00                       ;
+; Average LUT depth     ; 10.57                       ;
 +-----------------------+-----------------------------+
 
 
-+-------------------------------+
-; Elapsed Time Per Partition    ;
-+----------------+--------------+
-; Partition Name ; Elapsed Time ;
-+----------------+--------------+
-; Top            ; 00:00:09     ;
-+----------------+--------------+
++------------------------------------------------------------------+
+; Post-Synthesis Netlist Statistics for Partition sld_hub:auto_hub ;
++-----------------------+------------------------------------------+
+; Type                  ; Count                                    ;
++-----------------------+------------------------------------------+
+; arriav_ff             ; 76                                       ;
+;     CLR               ; 4                                        ;
+;     ENA               ; 30                                       ;
+;     ENA CLR           ; 19                                       ;
+;     SCLR              ; 7                                        ;
+;     plain             ; 16                                       ;
+; arriav_lcell_comb     ; 93                                       ;
+;     normal            ; 93                                       ;
+;         0 data inputs ; 1                                        ;
+;         1 data inputs ; 4                                        ;
+;         2 data inputs ; 21                                       ;
+;         3 data inputs ; 16                                       ;
+;         4 data inputs ; 13                                       ;
+;         5 data inputs ; 24                                       ;
+;         6 data inputs ; 14                                       ;
+; boundary_port         ; 91                                       ;
+;                       ;                                          ;
+; Max LUT depth         ; 3.00                                     ;
+; Average LUT depth     ; 1.50                                     ;
++-----------------------+------------------------------------------+
+
+
++---------------------------------+
+; Elapsed Time Per Partition      ;
++------------------+--------------+
+; Partition Name   ; Elapsed Time ;
++------------------+--------------+
+; Top              ; 00:00:09     ;
+; sld_hub:auto_hub ; 00:00:00     ;
++------------------+--------------+
 
 
 +-------------------------------+
@@ -1568,7 +1654,7 @@ Note: In order to hide this table in the UI and the text report file, please set
 Info: *******************************************************************
 Info: Running Quartus Prime Analysis & Synthesis
     Info: Version 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
-    Info: Processing started: Sat Nov 28 16:33:46 2026
+    Info: Processing started: Sun Nov 29 15:23:52 2026
 Info: Command: quartus_map --read_settings_files=on --write_settings_files=off top_level -c top_level
 Warning (18236): Number of processors has not been specified which may cause overloading on shared machines.  Set the global assignment NUM_PARALLEL_PROCESSORS in your QSF to an appropriate value for best performance.
 Info (20030): Parallel compilation is enabled and will use 10 of the 10 processors detected
@@ -1576,24 +1662,28 @@ Info (12021): Found 1 design units, including 1 entities, in source file vjtag/s
     Info (12023): Found entity 1: vjtag File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/quartus/vjtag/synthesis/vjtag.v Line: 6
 Info (12021): Found 1 design units, including 1 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint3/src/register_nb.sv
     Info (12023): Found entity 1: register_nb File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint3/src/register_nb.sv Line: 1
-Info (12021): Found 1 design units, including 0 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint4/src/alu_types_pkg.sv
-    Info (12022): Found design unit 1: alu_types_pkg (SystemVerilog) File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/alu_types_pkg.sv Line: 1
+Info (12021): Found 1 design units, including 0 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint1/src/alu_types_pkg.sv
+    Info (12022): Found design unit 1: alu_types_pkg (SystemVerilog) File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint1/src/alu_types_pkg.sv Line: 1
 Info (12021): Found 1 design units, including 0 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint4/src/bus_pkg.sv
     Info (12022): Found design unit 1: bus_pkg (SystemVerilog) File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/bus_pkg.sv Line: 1
 Info (12021): Found 1 design units, including 0 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint4/src/cpu_pkg.sv
     Info (12022): Found design unit 1: cpu_pkg (SystemVerilog) File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/cpu_pkg.sv Line: 1
-Info (12021): Found 1 design units, including 1 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint4/src/alu.sv
-    Info (12023): Found entity 1: alu File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/alu.sv Line: 1
+Info (12021): Found 1 design units, including 1 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint1/src/alu.sv
+    Info (12023): Found entity 1: alu File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint1/src/alu.sv Line: 1
+Info (12021): Found 1 design units, including 1 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint4/src/alu_rv32i.sv
+    Info (12023): Found entity 1: alu_rv32i File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/alu_rv32i.sv Line: 3
 Info (12021): Found 1 design units, including 1 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint4/src/bus_arbiter.sv
     Info (12023): Found entity 1: bus_arbiter File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/bus_arbiter.sv Line: 1
-Info (12021): Found 1 design units, including 1 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint4/src/control_regs.sv
-    Info (12023): Found entity 1: control_regs File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/control_regs.sv Line: 1
+Info (12021): Found 1 design units, including 1 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint3/src/control_regs.sv
+    Info (12023): Found entity 1: control_regs File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint3/src/control_regs.sv Line: 1
+Info (12021): Found 1 design units, including 1 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint4/src/control_regs_rv32i.sv
+    Info (12023): Found entity 1: control_regs_rv32i File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/control_regs_rv32i.sv Line: 4
 Info (12021): Found 1 design units, including 1 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint4/src/control_unit.sv
     Info (12023): Found entity 1: control_unit File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/control_unit.sv Line: 1
 Info (12021): Found 1 design units, including 1 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint4/src/datapath.sv
     Info (12023): Found entity 1: datapath File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/datapath.sv Line: 1
-Info (12021): Found 1 design units, including 1 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint4/src/edge_detector.sv
-    Info (12023): Found entity 1: edge_detector File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/edge_detector.sv Line: 1
+Info (12021): Found 1 design units, including 1 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint2/src/edge_detector.sv
+    Info (12023): Found entity 1: edge_detector File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint2/src/edge_detector.sv Line: 1
 Info (12021): Found 1 design units, including 1 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint4/src/hex_display.sv
     Info (12023): Found entity 1: hex_display File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/hex_display.sv Line: 1
 Info (12021): Found 1 design units, including 1 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint4/src/hex_view.sv
@@ -1602,26 +1692,26 @@ Info (12021): Found 1 design units, including 1 entities, in source file /proyec
     Info (12023): Found entity 1: mmio_router File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/mmio_router.sv Line: 1
 Info (12021): Found 1 design units, including 1 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint4/src/ram_m10k.sv
     Info (12023): Found entity 1: ram_m10k File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/ram_m10k.sv Line: 1
-Info (12021): Found 1 design units, including 1 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint4/src/regfile_32.sv
-    Info (12023): Found entity 1: regfile_32 File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/regfile_32.sv Line: 1
-Info (12021): Found 1 design units, including 1 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint4/src/reset_bridge.sv
-    Info (12023): Found entity 1: reset_bridge File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/reset_bridge.sv Line: 1
+Info (12021): Found 1 design units, including 1 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint3/src/regfile_32.sv
+    Info (12023): Found entity 1: regfile_32 File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint3/src/regfile_32.sv Line: 1
+Info (12021): Found 1 design units, including 1 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint2/src/reset_bridge.sv
+    Info (12023): Found entity 1: reset_bridge File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint2/src/reset_bridge.sv Line: 1
 Info (12021): Found 1 design units, including 1 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint4/src/rv32i_cpu.sv
     Info (12023): Found entity 1: rv32i_cpu File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/rv32i_cpu.sv Line: 1
 Info (12021): Found 1 design units, including 1 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint4/src/step_clock.sv
     Info (12023): Found entity 1: step_clock File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/step_clock.sv Line: 1
-Info (12021): Found 1 design units, including 1 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint4/src/sync_double_flop.sv
-    Info (12023): Found entity 1: sync_double_flop File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/sync_double_flop.sv Line: 1
+Info (12021): Found 1 design units, including 1 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint2/src/sync_double_flop.sv
+    Info (12023): Found entity 1: sync_double_flop File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint2/src/sync_double_flop.sv Line: 1
 Info (12021): Found 1 design units, including 1 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint4/src/system_top.sv
     Info (12023): Found entity 1: system_top File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/system_top.sv Line: 1
 Info (12021): Found 1 design units, including 1 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint4/src/cpu_step_adapter.sv
     Info (12023): Found entity 1: cpu_step_adapter File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/cpu_step_adapter.sv Line: 9
 Info (12021): Found 1 design units, including 1 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint4/src/top_level.sv
     Info (12023): Found entity 1: top_level File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/top_level.sv Line: 1
-Info (12021): Found 1 design units, including 1 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint4/src/vjtag_bus_bridge.sv
-    Info (12023): Found entity 1: vjtag_bus_bridge File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/vjtag_bus_bridge.sv Line: 22
-Info (12021): Found 1 design units, including 1 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint4/src/vjtag_interface.sv
-    Info (12023): Found entity 1: vjtag_interface File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/vjtag_interface.sv Line: 1
+Info (12021): Found 1 design units, including 1 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint3/src/vjtag_bus_bridge.sv
+    Info (12023): Found entity 1: vjtag_bus_bridge File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint3/src/vjtag_bus_bridge.sv Line: 22
+Info (12021): Found 1 design units, including 1 entities, in source file /proyectos_quartus/ce3201/group1_ce3201_s2_g1_2026/sprint3/blocks/vjtag_interface/vjtag_interface.sv
+    Info (12023): Found entity 1: vjtag_interface File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint3/blocks/vjtag_interface/vjtag_interface.sv Line: 1
 Info (12127): Elaborating entity "top_level" for the top level hierarchy
 Info (12128): Elaborating entity "reset_bridge" for hierarchy "reset_bridge:u_reset_bridge" File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/top_level.sv Line: 32
 Info (12128): Elaborating entity "step_clock" for hierarchy "step_clock:u_step_clock" File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/top_level.sv Line: 43
@@ -1659,10 +1749,12 @@ Info (12128): Elaborating entity "system_top" for hierarchy "system_top:u_system
 Info (12128): Elaborating entity "rv32i_cpu" for hierarchy "system_top:u_system|rv32i_cpu:u_cpu" File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/system_top.sv Line: 80
 Info (12128): Elaborating entity "control_unit" for hierarchy "system_top:u_system|rv32i_cpu:u_cpu|control_unit:u_cu" File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/rv32i_cpu.sv Line: 42
 Info (12128): Elaborating entity "datapath" for hierarchy "system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath" File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/rv32i_cpu.sv Line: 53
-Warning (10036): Verilog HDL or VHDL warning at datapath.sv(98): object "unused_flags" assigned a value but never read File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/datapath.sv Line: 98
-Info (12128): Elaborating entity "regfile_32" for hierarchy "system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|regfile_32:u_regfile" File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/datapath.sv Line: 72
-Info (12128): Elaborating entity "register_nb" for hierarchy "system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|regfile_32:u_regfile|register_nb:g_reg[1].u_reg" File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/regfile_32.sv Line: 36
-Info (12128): Elaborating entity "alu" for hierarchy "system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu:u_alu" File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/datapath.sv Line: 94
+Warning (10036): Verilog HDL or VHDL warning at datapath.sv(72): object "unused_mmio" assigned a value but never read File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/datapath.sv Line: 72
+Warning (10036): Verilog HDL or VHDL warning at datapath.sv(108): object "unused_flags" assigned a value but never read File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/datapath.sv Line: 108
+Info (12128): Elaborating entity "regfile_32" for hierarchy "system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|regfile_32:u_regfile" File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/datapath.sv Line: 80
+Info (12128): Elaborating entity "register_nb" for hierarchy "system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|regfile_32:u_regfile|register_nb:g_reg[1].u_reg" File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint3/src/regfile_32.sv Line: 74
+Info (12128): Elaborating entity "alu_rv32i" for hierarchy "system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu_rv32i:u_alu" File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/datapath.sv Line: 104
+Info (12128): Elaborating entity "alu" for hierarchy "system_top:u_system|rv32i_cpu:u_cpu|datapath:u_datapath|alu_rv32i:u_alu|alu:u_alu" File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/alu_rv32i.sv Line: 30
 Info (12128): Elaborating entity "cpu_step_adapter" for hierarchy "system_top:u_system|cpu_step_adapter:u_fetch_step" File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/system_top.sv Line: 95
 Info (12128): Elaborating entity "bus_arbiter" for hierarchy "system_top:u_system|bus_arbiter:u_arb" File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/system_top.sv Line: 126
 Info (10264): Verilog HDL Case Statement information at bus_arbiter.sv(80): all case item expressions in this case statement are onehot File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/bus_arbiter.sv Line: 80
@@ -1673,14 +1765,16 @@ Info (10264): Verilog HDL Case Statement information at mmio_router.sv(145): all
 Info (12128): Elaborating entity "ram_m10k" for hierarchy "system_top:u_system|ram_m10k:u_imem" File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/system_top.sv Line: 182
 Info (12128): Elaborating entity "ram_m10k" for hierarchy "system_top:u_system|ram_m10k:u_img_in" File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/system_top.sv Line: 188
 Info (12128): Elaborating entity "ram_m10k" for hierarchy "system_top:u_system|ram_m10k:u_hist" File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/system_top.sv Line: 200
-Info (12128): Elaborating entity "control_regs" for hierarchy "system_top:u_system|control_regs:u_cregs" File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/system_top.sv Line: 211
+Info (12128): Elaborating entity "control_regs_rv32i" for hierarchy "system_top:u_system|control_regs_rv32i:u_cregs" File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/system_top.sv Line: 211
+Warning (10036): Verilog HDL or VHDL warning at control_regs_rv32i.sv(32): object "unused_base" assigned a value but never read File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/control_regs_rv32i.sv Line: 32
+Info (12128): Elaborating entity "control_regs" for hierarchy "system_top:u_system|control_regs_rv32i:u_cregs|control_regs:u_base" File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/control_regs_rv32i.sv Line: 69
 Info (12128): Elaborating entity "hex_view" for hierarchy "hex_view:u_hex_view" File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/top_level.sv Line: 157
 Warning (10036): Verilog HDL or VHDL warning at hex_view.sv(20): object "unused_pc_bits" assigned a value but never read File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/hex_view.sv Line: 20
 Info (12128): Elaborating entity "hex_display" for hierarchy "hex_display:u_hex_display" File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/top_level.sv Line: 164
 Warning (10036): Verilog HDL or VHDL warning at hex_display.sv(36): object "unused_value_bits" assigned a value but never read File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/hex_display.sv Line: 36
 Warning (12020): Port "inclk" on the entity instantiation of "u_clkctrl" is connected to a signal of width 4. The formal width of the signal in the module is 1.  The extra bits will be ignored. File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/step_clock.sv Line: 52
 Info (11170): Starting IP generation for the debug fabric: alt_sld_fab.
-Info (11172): 2026.11.28.16:33:56 Progress: Loading sld7717125d/alt_sld_fab_wrapper_hw.tcl
+Info (11172): 2026.11.29.15:24:02 Progress: Loading sld7717125d/alt_sld_fab_wrapper_hw.tcl
 Info (11172): Alt_sld_fab.alt_sld_fab: SLD fabric agents which did not specify prefer_host were connected to JTAG
 Info (11172): Alt_sld_fab: Generating "alt_sld_fab" for QUARTUS_SYNTH
 Info (11172): Alt_sld_fab: "alt_sld_fab" instantiated alt_sld_fab "alt_sld_fab"
@@ -1839,6 +1933,7 @@ Info (12021): Found 1 design units, including 1 entities, in source file db/alts
 Warning (12241): 1 hierarchies have connectivity warnings - see the Connectivity Checks report folder
 Info (286031): Timing-Driven Synthesis is running on partition "Top"
 Info (17049): 3 registers lost all their fanouts during netlist optimizations.
+Info (286031): Timing-Driven Synthesis is running on partition "sld_hub:auto_hub"
 Info (16010): Generating hard_block partition "hard_block:auto_generated_inst"
     Info (16011): Adding 12 node(s), including 0 DDIO, 0 PLL, 0 transceiver and 0 LCELL
 Warning (21074): Design contains 10 input pin(s) that do not drive logic
@@ -1852,16 +1947,16 @@ Warning (21074): Design contains 10 input pin(s) that do not drive logic
     Warning (15610): No output dependent on input pin "SW[7]" File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/top_level.sv Line: 4
     Warning (15610): No output dependent on input pin "SW[8]" File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/top_level.sv Line: 4
     Warning (15610): No output dependent on input pin "SW[9]" File: D:/Proyectos_quartus/CE3201/group1_ce3201_s2_g1_2026/sprint4/src/top_level.sv Line: 4
-Info (21057): Implemented 4150 device resources after synthesis - the final resource count might be different
+Info (21057): Implemented 4190 device resources after synthesis - the final resource count might be different
     Info (21058): Implemented 18 input pins
     Info (21059): Implemented 53 output pins
-    Info (21061): Implemented 3884 logic cells
+    Info (21061): Implemented 3924 logic cells
     Info (21064): Implemented 192 RAM segments
     Info (21062): Implemented 1 DSP elements
-Info: Quartus Prime Analysis & Synthesis was successful. 0 errors, 18 warnings
-    Info: Peak virtual memory: 5074 megabytes
-    Info: Processing ended: Sat Nov 28 16:34:13 2026
-    Info: Elapsed time: 00:00:27
-    Info: Total CPU time (on all processors): 00:00:39
+Info: Quartus Prime Analysis & Synthesis was successful. 0 errors, 20 warnings
+    Info: Peak virtual memory: 5084 megabytes
+    Info: Processing ended: Sun Nov 29 15:24:21 2026
+    Info: Elapsed time: 00:00:29
+    Info: Total CPU time (on all processors): 00:00:43
 
 

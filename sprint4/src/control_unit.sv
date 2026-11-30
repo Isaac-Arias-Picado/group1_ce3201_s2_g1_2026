@@ -1,5 +1,5 @@
 module control_unit
-    import cpu_pkg::*, alu_types_pkg::*;
+    import cpu_pkg::*;
 (
     input  logic        clk,
     input  logic        rst_n,
@@ -69,26 +69,26 @@ module control_unit
                 ctrl.ir_write  = 1'b1;
                 ctrl.alu_src_a = ALU_A_PC;
                 ctrl.alu_src_b = ALU_B_FOUR;
-                ctrl.alu_op    = ADD;
+                ctrl.alu_op    = ALU_OP_ADD;
                 ctrl.pc_src    = PC_SRC_PLUS4;
             end
 
             DECODE: begin
                 ctrl.alu_src_a = ALU_A_PC;
                 ctrl.alu_src_b = ALU_B_IMM;
-                ctrl.alu_op    = ADD;
+                ctrl.alu_op    = ALU_OP_ADD;
             end
 
             MEM_ADR: begin
                 ctrl.alu_src_a = ALU_A_RS1;
                 ctrl.alu_src_b = ALU_B_IMM;
-                ctrl.alu_op    = ADD;
+                ctrl.alu_op    = ALU_OP_ADD;
             end
 
             MEM_READ: begin
                 ctrl.alu_src_a = ALU_A_RS1;
                 ctrl.alu_src_b = ALU_B_IMM;
-                ctrl.alu_op    = ADD;
+                ctrl.alu_op    = ALU_OP_ADD;
             end
 
             MEM_WB: begin
@@ -102,22 +102,22 @@ module control_unit
                 ctrl.pc_write  = 1'b1;
                 ctrl.alu_src_a = ALU_A_RS1;
                 ctrl.alu_src_b = ALU_B_IMM;
-                ctrl.alu_op    = ADD;
+                ctrl.alu_op    = ALU_OP_ADD;
             end
 
             EXECUTE: begin
                 ctrl.alu_src_a = ALU_A_RS1;
                 ctrl.alu_src_b = (opcode == OPC_OP) ? ALU_B_RS2 : ALU_B_IMM;
                 unique case (funct3)
-                    F3_ADD_SUB: ctrl.alu_op = (opcode == OPC_OP && funct7_bit5) ? SUB : ADD;
-                    F3_SLL:     ctrl.alu_op = SLL;
-                    F3_SLT:     ctrl.alu_op = SLT;
-                    F3_SLTU:    ctrl.alu_op = SLTU;
-                    F3_XOR:     ctrl.alu_op = XOR;
-                    F3_SRL_SRA: ctrl.alu_op = funct7_bit5 ? SRA : SRL;
-                    F3_OR:      ctrl.alu_op = OR;
-                    F3_AND:     ctrl.alu_op = AND;
-                    default:    ctrl.alu_op = ADD;
+                    F3_ADD_SUB: ctrl.alu_op = (opcode == OPC_OP && funct7_bit5) ? ALU_OP_SUB : ALU_OP_ADD;
+                    F3_SLL:     ctrl.alu_op = ALU_OP_SLL;
+                    F3_SLT:     ctrl.alu_op = ALU_OP_SLT;
+                    F3_SLTU:    ctrl.alu_op = ALU_OP_SLTU;
+                    F3_XOR:     ctrl.alu_op = ALU_OP_XOR;
+                    F3_SRL_SRA: ctrl.alu_op = funct7_bit5 ? ALU_OP_SRA : ALU_OP_SRL;
+                    F3_OR:      ctrl.alu_op = ALU_OP_OR;
+                    F3_AND:     ctrl.alu_op = ALU_OP_AND;
+                    default:    ctrl.alu_op = ALU_OP_ADD;
                 endcase
             end
 
@@ -128,15 +128,15 @@ module control_unit
                 ctrl.alu_src_a = ALU_A_RS1;
                 ctrl.alu_src_b = (opcode == OPC_OP) ? ALU_B_RS2 : ALU_B_IMM;
                 unique case (funct3)
-                    F3_ADD_SUB: ctrl.alu_op = (opcode == OPC_OP && funct7_bit5) ? SUB : ADD;
-                    F3_SLL:     ctrl.alu_op = SLL;
-                    F3_SLT:     ctrl.alu_op = SLT;
-                    F3_SLTU:    ctrl.alu_op = SLTU;
-                    F3_XOR:     ctrl.alu_op = XOR;
-                    F3_SRL_SRA: ctrl.alu_op = funct7_bit5 ? SRA : SRL;
-                    F3_OR:      ctrl.alu_op = OR;
-                    F3_AND:     ctrl.alu_op = AND;
-                    default:    ctrl.alu_op = ADD;
+                    F3_ADD_SUB: ctrl.alu_op = (opcode == OPC_OP && funct7_bit5) ? ALU_OP_SUB : ALU_OP_ADD;
+                    F3_SLL:     ctrl.alu_op = ALU_OP_SLL;
+                    F3_SLT:     ctrl.alu_op = ALU_OP_SLT;
+                    F3_SLTU:    ctrl.alu_op = ALU_OP_SLTU;
+                    F3_XOR:     ctrl.alu_op = ALU_OP_XOR;
+                    F3_SRL_SRA: ctrl.alu_op = funct7_bit5 ? ALU_OP_SRA : ALU_OP_SRL;
+                    F3_OR:      ctrl.alu_op = ALU_OP_OR;
+                    F3_AND:     ctrl.alu_op = ALU_OP_AND;
+                    default:    ctrl.alu_op = ALU_OP_ADD;
                 endcase
             end
 
@@ -147,9 +147,9 @@ module control_unit
                 ctrl.alu_src_b = ALU_B_RS2;
                 ctrl.pc_src    = PC_SRC_PLUS4;
                 unique case (funct3)
-                    F3_BEQ, F3_BNE: ctrl.alu_op = SUB;
-                    F3_BLT, F3_BGE: ctrl.alu_op = SLT;
-                    default:        ctrl.alu_op = ADD;
+                    F3_BEQ, F3_BNE: ctrl.alu_op = ALU_OP_SUB;
+                    F3_BLT, F3_BGE: ctrl.alu_op = ALU_OP_SLT;
+                    default:        ctrl.alu_op = ALU_OP_ADD;
                 endcase
             end
 
@@ -159,7 +159,7 @@ module control_unit
                 ctrl.wb_src    = WB_SRC_PC4;
                 ctrl.alu_src_a = ALU_A_RS1;
                 ctrl.alu_src_b = ALU_B_IMM;
-                ctrl.alu_op    = ADD;
+                ctrl.alu_op    = ALU_OP_ADD;
                 ctrl.pc_src    = (opcode == OPC_JAL) ? PC_SRC_JAL : PC_SRC_JALR;
             end
 

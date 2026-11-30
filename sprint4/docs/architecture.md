@@ -32,7 +32,7 @@ graph LR
         ROUT["ram_m10k IMG_OUT 16384x32"]
         RH["ram_m10k HIST 256x32"]
         LH["registros LEDR [9:0] / HEX [31:0]"]
-        CR["control_regs - CTRL, STATUS, THRESHOLD, IMG_SIZE"]
+        CR["control_regs_rv32i - CTRL, STATUS, THRESHOLD, IMG_SIZE"]
     end
 
     PC_Host -->|"USB"| VJ
@@ -70,7 +70,7 @@ Relojes: `tck` (generado por el IP vJTAG), `CLOCK_50` (bus, memorias, registros 
 | Subordinate | `ram_m10k` (imagen salida) | — | 16384 palabras |
 | Subordinate | `ram_m10k` (histograma) | — | 256 contadores de 32 bits |
 | Subordinate | Registros LEDR y HEX (`system_top`) | — | 10 LEDs y 6 displays |
-| Subordinate | `control_regs` | — | CTRL, STATUS, THRESHOLD e IMG_SIZE |
+| Subordinate | `control_regs_rv32i` | — | CTRL, STATUS, THRESHOLD e IMG_SIZE |
 
 Todos los subordinates usan el handshake `valid/ready`. Un manager mantiene `addr`, `wdata` y `we` estables mientras `ready = 0`.
 
@@ -246,21 +246,21 @@ El PC solo se actualiza cuando `pc_write = 1` y, en las escrituras a memoria, cu
   <sub> = imem, img_in, img_out, hist, ledr, hex, ctrl
 ```
 
-### 3.6 `control_regs`
+### 3.6 `control_regs_rv32i`
 
 ```text
                        ┌──────────────────────────────┐
                 clk ──►│                              │──► ready
               rst_n ──►│                              │──► rdata [31:0]
       reg_idx [2:0] ──►│                              │
-     wdata [31:0] ──►│        control_regs          │──► start
+     wdata [31:0] ──►│     control_regs_rv32i       │──► start
                we ──►│                              │──► soft_reset
             valid ──►│                              │──► done_sticky
              busy ──►│                              │
                        └──────────────────────────────┘
 ```
 
-`reg_idx` es `bus_addr[4:2]`. THRESHOLD e IMG_SIZE no tienen salida física: el firmware los lee por el bus.
+El adaptador instancia `control_regs` del Sprint 3, que guarda CTRL, `done` y THRESHOLD. `reg_idx` es `bus_addr[4:2]`. THRESHOLD e IMG_SIZE no tienen salida física: el firmware los lee por el bus.
 
 ### 3.7 `step_clock`
 
@@ -292,8 +292,9 @@ El PC solo se actualiza cuando `pc_write = 1` y, en las escrituras a memoria, cu
 
 | Módulo | Origen | Función |
 |---|---|---|
-| `alu` | Sprint 1, adaptada | ALU de 32 bits con 10 operaciones y banderas `{Z, N, C, V}` |
-| `regfile_32` | Sprint 3, adaptado | Dos lecturas combinacionales y una escritura; x0 cableado a 0 y x1 a x31 como 31 instancias de `register_nb` |
+| `alu` | Sprint 1, por referencia | ALU con `WIDTH` = 32, 8 operaciones y banderas `{Z, N, C, V}` |
+| `alu_rv32i` | Nuevo | Adaptador de la ALU: código de 4 bits; resuelve `SLT` y `SLTU` y delega el resto en `alu` |
+| `regfile_32` | Sprint 3, por referencia | Dos lecturas combinacionales y una escritura por el puerto de la FSM, con el puerto MMIO inactivo; x0 cableado a 0 y x1 a x31 como 31 instancias de `register_nb` |
 | `register_nb` | Sprint 3, por referencia | Registro de `WIDTH` bits con habilitación de escritura |
 | `ram_m10k` | Nuevo | Memoria con lectura síncrona (`DEPTH`, `INIT_FILE`); se instancia cuatro veces |
 | `hex_view` | Nuevo | Selecciona entre el registro HEX y `estado * 10000 + PC` (sección 11) |
@@ -547,23 +548,25 @@ top_level.sv
 │   ├── sync_double_flop.sv × 2, edge_detector.sv   (Sprint 2)
 │   └── ALTCLKCTRL            (habilitación de cpu_clk)
 ├── vjtag (IP)                (Virtual JTAG, instancia 0)
-├── vjtag_interface.sv        (Sprint 3, ajustes menores de estilo)
-├── vjtag_bus_bridge.sv       (Sprint 3, ajustes menores de estilo)
+├── vjtag_interface.sv        (Sprint 3, por referencia)
+├── vjtag_bus_bridge.sv       (Sprint 3, por referencia)
 ├── hex_view.sv               (SW[1]: índice del firmware o estado y PC)
 ├── hex_display.sv            (decimal en HEX0 a HEX5)
 └── system_top.sv
     ├── rv32i_cpu.sv
-    │   ├── control_unit.sv   (cpu_pkg.sv, alu_types_pkg.sv)
+    │   ├── control_unit.sv   (cpu_pkg.sv)
     │   └── datapath.sv
-    │       ├── regfile_32.sv (adaptado Sprint 3: sin puerto MMIO)
+    │       ├── regfile_32.sv (Sprint 3, por referencia; puerto MMIO inactivo)
     │       │   └── register_nb.sv × 31 (Sprint 3, por referencia)
-    │       ├── alu.sv        (adaptado Sprint 1)
+    │       ├── alu_rv32i.sv  (adaptador: SLT y SLTU)
+    │       │   └── alu.sv    (Sprint 1, por referencia; alu_types_pkg.sv)
     │       └── PC, IR, muxes, lógica de branch
     ├── cpu_step_adapter.sv × 2 (bus de instrucciones y bus de datos)
     ├── bus_arbiter.sv        (adaptado Sprint 3: 3 managers + lock; bus_pkg.sv)
     ├── mmio_router.sv        (adaptado Sprint 3: Tabla 2 + permisos)
     ├── ram_m10k.sv × 4       (instrucciones, entrada, salida, histograma)
-    ├── control_regs.sv       (adaptado Sprint 3: CTRL, STATUS, THRESHOLD, IMG_SIZE)
+    ├── control_regs_rv32i.sv (adaptador: STATUS, IMG_SIZE y protección de start)
+    │   └── control_regs.sv   (Sprint 3, por referencia: CTRL y THRESHOLD)
     └── registros LEDR / HEX
 ```
 
@@ -605,7 +608,7 @@ Se reutiliza el selector de modo del Sprint 2 (`sync_double_flop`, `edge_detecto
 | `cpu_ce` | Igual a `advance`. Indica a los adaptadores que el flanco actual de `CLOCK_50` también llega al CPU. |
 | `SW[1]` | Con `1`, los HEX muestran el estado de la FSM y el PC (ver abajo). |
 
-**Alcance.** El paso a paso detiene solo el CPU. `bus_arbiter`, `mmio_router`, las cuatro memorias, `control_regs`, los registros LEDR y HEX y `vjtag_bus_bridge` siguen con `CLOCK_50`, de modo que el host lee y escribe MMIO mientras se observa el procesador. En modo automático `ena = 1`, `cpu_clk` tiene los mismos flancos que `CLOCK_50` y los adaptadores son transparentes. El ALTCLKCTRL registra `ena` en el flanco de bajada, por lo que `cpu_ce` muestreado en un flanco de subida coincide con la presencia de ese flanco en `cpu_clk`.
+**Alcance.** El paso a paso detiene solo el CPU. `bus_arbiter`, `mmio_router`, las cuatro memorias, `control_regs_rv32i`, los registros LEDR y HEX y `vjtag_bus_bridge` siguen con `CLOCK_50`, de modo que el host lee y escribe MMIO mientras se observa el procesador. En modo automático `ena = 1`, `cpu_clk` tiene los mismos flancos que `CLOCK_50` y los adaptadores son transparentes. El ALTCLKCTRL registra `ena` en el flanco de bajada, por lo que `cpu_ce` muestreado en un flanco de subida coincide con la presencia de ese flanco en `cpu_clk`.
 
 **Un pulso = un estado de la FSM.** Entre dos pulsaciones los adaptadores completan la transacción pendiente, así que cada pulso encuentra `ready = 1` y la FSM avanza al estado siguiente.
 

@@ -4,8 +4,8 @@ import shlex
 import sys
 from pathlib import Path
 
-import jtag_fpga
 import run_system as rs
+import jtag_fpga
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 DEFAULT_THRESHOLD = 128

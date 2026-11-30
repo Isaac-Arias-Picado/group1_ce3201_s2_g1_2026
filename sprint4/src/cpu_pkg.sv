@@ -51,6 +51,19 @@ package cpu_pkg;
     localparam logic [1:0] WB_SRC_PC4 = 2'b10;
     localparam logic [1:0] WB_SRC_IMM = 2'b11;
 
+    // Codigo de operacion de la ALU: las 8 del Sprint 1 con op[3] = 0 y las
+    // comparaciones del adaptador alu_rv32i con op[3] = 1
+    localparam logic [3:0] ALU_OP_ADD  = {1'b0, alu_types_pkg::ADD};
+    localparam logic [3:0] ALU_OP_SUB  = {1'b0, alu_types_pkg::SUB};
+    localparam logic [3:0] ALU_OP_AND  = {1'b0, alu_types_pkg::AND};
+    localparam logic [3:0] ALU_OP_OR   = {1'b0, alu_types_pkg::OR};
+    localparam logic [3:0] ALU_OP_XOR  = {1'b0, alu_types_pkg::XOR};
+    localparam logic [3:0] ALU_OP_SLL  = {1'b0, alu_types_pkg::SLL};
+    localparam logic [3:0] ALU_OP_SRL  = {1'b0, alu_types_pkg::SRL};
+    localparam logic [3:0] ALU_OP_SRA  = {1'b0, alu_types_pkg::SRA};
+    localparam logic [3:0] ALU_OP_SLT  = 4'b1000;
+    localparam logic [3:0] ALU_OP_SLTU = 4'b1001;
+
     localparam logic [1:0] ALU_A_PC  = 2'b00;
     localparam logic [1:0] ALU_A_RS1 = 2'b01;
 

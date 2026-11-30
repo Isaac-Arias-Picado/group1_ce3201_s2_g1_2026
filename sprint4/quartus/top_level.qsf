@@ -229,31 +229,33 @@ set_global_assignment -name SDC_FILE top_level.sdc
 set_global_assignment -name SYSTEMVERILOG_FILE ../../sprint3/src/register_nb.sv
 
 # Paquetes
-set_global_assignment -name SYSTEMVERILOG_FILE ../src/alu_types_pkg.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../sprint1/src/alu_types_pkg.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../src/bus_pkg.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../src/cpu_pkg.sv
 
 # RTL
-set_global_assignment -name SYSTEMVERILOG_FILE ../src/alu.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../sprint1/src/alu.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../src/alu_rv32i.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../src/bus_arbiter.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../src/control_regs.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../sprint3/src/control_regs.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../src/control_regs_rv32i.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../src/control_unit.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../src/datapath.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../src/edge_detector.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../sprint2/src/edge_detector.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../src/hex_display.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../src/hex_view.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../src/mmio_router.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../src/ram_m10k.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../src/regfile_32.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../src/reset_bridge.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../sprint3/src/regfile_32.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../sprint2/src/reset_bridge.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../src/rv32i_cpu.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../src/step_clock.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../src/sync_double_flop.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../sprint2/src/sync_double_flop.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../src/system_top.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../src/cpu_step_adapter.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../src/top_level.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../src/vjtag_bus_bridge.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../src/vjtag_interface.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../sprint3/src/vjtag_bus_bridge.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../sprint3/blocks/vjtag_interface/vjtag_interface.sv
 set_global_assignment -name POWER_PRESET_COOLING_SOLUTION "23 MM HEAT SINK WITH 200 LFPM AIRFLOW"
 set_global_assignment -name POWER_BOARD_THERMAL_MODEL "NONE (CONSERVATIVE)"
 set_global_assignment -name POST_FLOW_SCRIPT_FILE "quartus_sh:fix_report.tcl"
