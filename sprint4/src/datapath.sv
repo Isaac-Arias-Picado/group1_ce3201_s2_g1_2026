@@ -99,7 +99,7 @@ module datapath
     end
 
     alu_rv32i #(.WIDTH(32)) u_alu (
-        .src_a(alu_src_a), .src_b(alu_src_b), .op(ctrl.alu_op),
+        .src_a(alu_src_b), .src_b(alu_src_a), .op(ctrl.alu_op),
         .result(alu_result), .flags(alu_flags)
     );
 
